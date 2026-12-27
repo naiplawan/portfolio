@@ -1,4 +1,5 @@
 import '@/app/globals.css'
+import { Suspense } from 'react'
 import type { Locale } from '@/lib/i18n'
 import { Providers } from '@/components/layout/providers'
 import nextDynamic from 'next/dynamic'
@@ -98,7 +99,9 @@ export default function RootDocument({ children, locale }: RootLayoutProps) {
       <body className="antialiased bg-background text-foreground min-h-screen font-body overflow-x-hidden max-w-full">
         <Providers>
           <SkipLink locale={locale} />
-          <Analytics />
+          <Suspense fallback={null}>
+            <Analytics webAnalytics={process.env.VERCEL_ENV === 'production'} />
+          </Suspense>
           <NavBar locale={locale} />
           <main id="main-content" tabIndex={-1} className="min-h-screen pt-14 focus:outline-none">
             <ClientErrorBoundary>{children}</ClientErrorBoundary>

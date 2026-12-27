@@ -39,3 +39,9 @@ export const trackContactFormSubmit = (success: boolean) => {
     label: success ? 'Form submitted successfully' : 'Form submission failed',
   });
 };
+
+export function trackArticle(action: 'copy_code' | 'copy_link' | 'read_90' | 'demo' | 'contact', slug: string, locale: string) {
+  if (!location.pathname.startsWith('/studio')) {
+    event({ action, category: 'Journal', label: locale + '/' + slug })
+  }
+}

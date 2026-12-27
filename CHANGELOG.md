@@ -4,6 +4,9 @@
 
 ### Added
 
+- Launch a searchable bilingual blog with topic filters, interactive examples, highlighted code, article sharing, related posts, RSS feeds and social images.
+- Add a Thai Journal Studio for browser drafts, backup, preview, archiving and GitHub review. The optional local connector uses GitHub CLI.
+- Check the published feeds and article share images during deployment, exclude archived posts, and enable first-party Vercel analytics on production pages.
 - Verify Vercel previews before merging and check the deployed commit, bilingual pages and interactive 3D lab on the public domain after release.
 - Publish English and Thai routes for every portfolio page with localized metadata and a language switcher.
 - Add four project detail pages, interactive screenshot previews, a six-month Perd Wai example and an Engineering Journal with measured results.

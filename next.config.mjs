@@ -95,6 +95,12 @@ const nextConfig = {
   // Screenshots moved into per-project folders managed by Keystatic
   async redirects() {
     return [
+      ['/blog', '/journal'],
+      ['/blog/:slug', '/journal/:slug'],
+      ['/th/blog', '/th/journal'],
+      ['/th/blog/:slug', '/th/journal/:slug'],
+      ['/rss.xml', '/journal/feed.xml'],
+      ['/th/rss.xml', '/th/journal/feed.xml'],
       ['/assets/projects/perd-wai.png', '/assets/projects/perd-wai/image.png'],
       ['/assets/projects/layer-3d.png', '/assets/projects/layer-3d/image.png'],
       ['/assets/projects/cafe-nme.webp', '/assets/projects/cafe-nme/image.webp'],

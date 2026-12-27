@@ -7,19 +7,27 @@
   "sections": [
     {
       "heading": "A question for the first screen",
-      "body": "I opened my portfolio at 390 × 844 pixels and followed the page from the top. I saw a headline, two paragraphs, three links, a pixel portrait and a configuration file. By then, I knew the author used React. I still had no idea what his work looked like."
+      "body": "I opened my portfolio at 390 × 844 pixels and followed the page from the top. I saw a headline, two paragraphs, three links, a pixel portrait and a configuration file. By then, I knew the author used React. I still had no idea what his work looked like.",
+      "language": "typescript",
+      "code": ""
     },
     {
       "heading": "Deciding what to keep",
-      "body": "The line about switching from biology to development earned its space. It explains the lab coat, the terminal and the experiments further down. The configuration file repeated much of the introduction, so I moved it to About. I put the pixel portrait beside the command prompt. That brought the first screenshot up to 583 pixels on the English page.\n\nThe first screenshot needed another edit. Perd Wai’s page is over 3,000 pixels tall. Its heading used up most of the preview. I made the default crop show the six-month chart, then added a control for switching to the inputs on that same screenshot."
+      "body": "The line about switching from biology to development earned its space. It explains the lab coat, the terminal and the experiments further down. The configuration file repeated much of the introduction, so I moved it to About. I put the pixel portrait beside the command prompt. That brought the first screenshot up to 583 pixels on the English page.\n\nThe first screenshot needed another edit. Perd Wai’s page is over 3,000 pixels tall. Its heading used up most of the preview. I made the default crop show the six-month chart, then added a control for switching to the inputs on that same screenshot.",
+      "language": "typescript",
+      "code": "const image = page.locator('#projects .preview-window img').first()\nawait page.evaluate(() => document.fonts.ready)\nconst top = await image.evaluate(el =>\n  el.getBoundingClientRect().top + window.scrollY\n)"
     },
     {
       "heading": "Making room for a 3D lab",
-      "body": "I replaced the portrait with a miniature lab you can rotate, and moved the pixel animation to About. In my first layout, the screenshot started at 690 pixels in English and 725 in Thai. I put the view controls beside the lab and the project type beside the title. The screenshot now starts at 633 pixels in English and 662 in Thai. That leaves 211 and 182 pixels of the project visible before scrolling."
+      "body": "I replaced the portrait with a miniature lab you can rotate, and moved the pixel animation to About. In my first layout, the screenshot started at 690 pixels in English and 725 in Thai. I put the view controls beside the lab and the project type beside the title. The screenshot now starts at 633 pixels in English and 662 in Thai. That leaves 211 and 182 pixels of the project visible before scrolling.",
+      "language": "typescript",
+      "code": ""
     },
     {
       "heading": "Measuring the change",
-      "body": "In a Chromium production build I set each language version to 390 × 844, scrolled to the top, enabled reduced motion and waited for the fonts. I read the top coordinate of the first project image with getBoundingClientRect().top, rounded to the nearest CSS pixel.\n\nThat tells me when the picture becomes visible. To learn whether it helps people choose a project, I’d ask someone to find an example of a tool I built and watch which link they use."
+      "body": "In a Chromium production build I set each language version to 390 × 844, scrolled to the top, enabled reduced motion and waited for the fonts. I read the top coordinate of the first project image with getBoundingClientRect().top, rounded to the nearest CSS pixel.\n\nThat tells me when the picture becomes visible. To learn whether it helps people choose a project, I’d ask someone to find an example of a tool I built and watch which link they use.",
+      "language": "typescript",
+      "code": ""
     }
   ],
   "date": "2026-12-27",
@@ -32,20 +40,52 @@
     "sections": [
       {
         "heading": "จอแรกบอกอะไรคนอ่าน",
-        "body": "ผมเปิดเว็บที่ขนาด 390 × 844 พิกเซล แล้วไล่ดูจากบนลงล่าง ผ่านหัวเรื่อง ข้อความสองย่อหน้า ลิงก์สามอัน ตัวละครพิกเซล และข้อมูลแนะนำตัวแบบไฟล์ตั้งค่า ถึงตรงนั้นคนอ่านรู้แล้วว่าผมใช้ React แต่ยังไม่เห็นเลยว่าผมทำอะไรด้วย React บ้าง"
+        "body": "ผมเปิดเว็บที่ขนาด 390 × 844 พิกเซล แล้วไล่ดูจากบนลงล่าง ผ่านหัวเรื่อง ข้อความสองย่อหน้า ลิงก์สามอัน ตัวละครพิกเซล และข้อมูลแนะนำตัวแบบไฟล์ตั้งค่า ถึงตรงนั้นคนอ่านรู้แล้วว่าผมใช้ React แต่ยังไม่เห็นเลยว่าผมทำอะไรด้วย React บ้าง",
+        "language": "typescript",
+        "code": ""
       },
       {
         "heading": "เลือกว่าจะเก็บอะไรไว้",
-        "body": "ผมเก็บเรื่องเปลี่ยนสายจากชีววิทยามาเขียนเว็บไว้ เพราะประโยคเดียวนี้อธิบายได้ทั้งเสื้อกาวน์ หน้าจอเทอร์มินัล และการทดลองที่อยู่ด้านล่าง ส่วนไฟล์ตั้งค่ามีข้อมูลซ้ำกับบทนำ ผมจึงย้ายไปไว้ในส่วนเกี่ยวกับผม แล้ววางตัวละครพิกเซลไว้ข้างบรรทัดคำสั่ง บนจอมือถือหน้าอังกฤษ ภาพผลงานแรกเลยขยับขึ้นมาอยู่ที่ 583 พิกเซล\n\nภาพหน้าจอของ Perd Wai สูงกว่า 3,000 พิกเซล เดิมพื้นที่เกือบทั้งหมดในภาพตัวอย่างเป็นหัวเว็บ ผมเลยเลือกแสดงกราฟหกเดือนก่อน และเพิ่มปุ่มให้สลับไปดูช่องกรอกข้อมูลจากภาพเดียวกัน"
+        "body": "ผมเก็บเรื่องเปลี่ยนสายจากชีววิทยามาเขียนเว็บไว้ เพราะประโยคเดียวนี้อธิบายได้ทั้งเสื้อกาวน์ หน้าจอเทอร์มินัล และการทดลองที่อยู่ด้านล่าง ส่วนไฟล์ตั้งค่ามีข้อมูลซ้ำกับบทนำ ผมจึงย้ายไปไว้ในส่วนเกี่ยวกับผม แล้ววางตัวละครพิกเซลไว้ข้างบรรทัดคำสั่ง บนจอมือถือหน้าอังกฤษ ภาพผลงานแรกเลยขยับขึ้นมาอยู่ที่ 583 พิกเซล\n\nภาพหน้าจอของ Perd Wai สูงกว่า 3,000 พิกเซล เดิมพื้นที่เกือบทั้งหมดในภาพตัวอย่างเป็นหัวเว็บ ผมเลยเลือกแสดงกราฟหกเดือนก่อน และเพิ่มปุ่มให้สลับไปดูช่องกรอกข้อมูลจากภาพเดียวกัน",
+        "language": "typescript",
+        "code": "const image = page.locator('#projects .preview-window img').first()\nawait page.evaluate(() => document.fonts.ready)\nconst top = await image.evaluate(el =>\n  el.getBoundingClientRect().top + window.scrollY\n)"
       },
       {
         "heading": "เพิ่มห้องแล็บ 3 มิติในจอแรก",
-        "body": "ผมเปลี่ยนภาพตัวละครเป็นห้องแล็บจิ๋วที่หมุนดูได้ แล้วย้ายแอนิเมชันพิกเซลไปไว้ในส่วนเกี่ยวกับผม พอลองจัดหน้าครั้งแรก ภาพผลงานเริ่มที่ 690 พิกเซลในหน้าอังกฤษ และ 725 พิกเซลในหน้าไทย ผมวางปุ่มเลือกมุมไว้ข้างห้องแล็บ แล้วจัดประเภทผลงานให้อยู่แถวเดียวกับชื่อ ภาพจึงเริ่มที่ 633 และ 662 พิกเซล ทำให้เห็นภาพผลงาน 211 พิกเซลในหน้าอังกฤษ และ 182 พิกเซลในหน้าไทยก่อนเลื่อนจอ"
+        "body": "ผมเปลี่ยนภาพตัวละครเป็นห้องแล็บจิ๋วที่หมุนดูได้ แล้วย้ายแอนิเมชันพิกเซลไปไว้ในส่วนเกี่ยวกับผม พอลองจัดหน้าครั้งแรก ภาพผลงานเริ่มที่ 690 พิกเซลในหน้าอังกฤษ และ 725 พิกเซลในหน้าไทย ผมวางปุ่มเลือกมุมไว้ข้างห้องแล็บ แล้วจัดประเภทผลงานให้อยู่แถวเดียวกับชื่อ ภาพจึงเริ่มที่ 633 และ 662 พิกเซล ทำให้เห็นภาพผลงาน 211 พิกเซลในหน้าอังกฤษ และ 182 พิกเซลในหน้าไทยก่อนเลื่อนจอ",
+        "language": "typescript",
+        "code": ""
       },
       {
         "heading": "วัดผลด้วยพิกเซล",
-        "body": "ผมเปิดเว็บทั้งสองภาษาที่บิลด์สำหรับใช้งานจริงใน Chromium ตั้งหน้าจอ 390 × 844 เลื่อนไปบนสุด เปิดโหมดลดการเคลื่อนไหว และรอให้ฟอนต์โหลดเสร็จ จากนั้นอ่านค่า getBoundingClientRect().top ของภาพโปรเจกต์แรก แล้วปัดเป็นจำนวนพิกเซลเต็ม\n\nค่านี้บอกตำแหน่งภาพ ถ้าอยากรู้ว่าคนเลือกผลงานได้ง่ายขึ้นจริงไหม ขั้นต่อไปคือให้คนลองหาเครื่องมือที่ผมเคยสร้าง แล้วสังเกตว่าเขาเลือกลิงก์ไหน"
+        "body": "ผมเปิดเว็บทั้งสองภาษาที่บิลด์สำหรับใช้งานจริงใน Chromium ตั้งหน้าจอ 390 × 844 เลื่อนไปบนสุด เปิดโหมดลดการเคลื่อนไหว และรอให้ฟอนต์โหลดเสร็จ จากนั้นอ่านค่า getBoundingClientRect().top ของภาพโปรเจกต์แรก แล้วปัดเป็นจำนวนพิกเซลเต็ม\n\nค่านี้บอกตำแหน่งภาพ ถ้าอยากรู้ว่าคนเลือกผลงานได้ง่ายขึ้นจริงไหม ขั้นต่อไปคือให้คนลองหาเครื่องมือที่ผมเคยสร้าง แล้วสังเกตว่าเขาเลือกลิงก์ไหน",
+        "language": "typescript",
+        "code": ""
+      }
+    ],
+    "answer": "ผมย้ายรายการทักษะไปไว้หลังผลงานและย่อคำแนะนำตัว เมื่อใส่แล็บ 3D แล้ว ภาพผลงานแรกบนหน้าจอ 390 × 844 เริ่มที่ 633 CSS พิกเซลในหน้าอังกฤษ และ 662 ในหน้าไทย",
+    "links": [
+      {
+        "label": "ดูผลงานบนหน้าแรก",
+        "href": "/#projects"
       }
     ]
-  }
+  },
+  "visual": "window",
+  "category": "notes",
+  "demo": "none",
+  "tags": [
+    "UX",
+    "Mobile",
+    "Portfolio"
+  ],
+  "status": "published",
+  "featured": false,
+  "answer": "I brought the first work sample up by moving the skills list below the projects and shortening the introduction. With the 3D lab included, the English image now starts at 633 CSS pixels on a 390 × 844 viewport. The Thai one starts at 662.",
+  "links": [
+    {
+      "label": "Explore the featured work",
+      "href": "/#projects"
+    }
+  ]
 }

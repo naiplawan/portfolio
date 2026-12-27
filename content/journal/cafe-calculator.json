@@ -1,0 +1,96 @@
+{
+  "status": "published",
+  "featured": false,
+  "category": "business",
+  "tags": [
+    "UX",
+    "React",
+    "Planning",
+    "Perd Wai"
+  ],
+  "visual": "chart",
+  "demo": "cafe",
+  "date": "2026-12-27",
+  "title": "When a spreadsheet deserves a web interface",
+  "topic": "Perd Wai case study",
+  "summary": "The useful part of a café forecast is changing one assumption and seeing what it does to the rest. Here is how I chose the controls.",
+  "answer": "Keep the spreadsheet while you are still debating the formula. Build a small interface when several people ask the same question, use the same inputs and need a consistent explanation of the result. Start with one scenario that a colleague can check by hand.",
+  "measurement": "",
+  "caption": "",
+  "sections": [
+    {
+      "heading": "Pick one question for the first screen",
+      "body": "The smaller Perd Wai demo asks how a change in rent affects the daily sales target. It assumes 26 days of trading, ฿30 per cup in variable costs and ฿40,000 in monthly fixed costs before rent. Those numbers stay visible so a visitor can challenge them. The example deliberately leaves out taxes, debt and changes in stock.",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Find two values on opposite sides of zero",
+      "body": "At ฿75 per cup and ฿25,000 rent, monthly fixed costs are ฿65,000. Each additional cup sold every day contributes ฿45 × 26, or ฿1,170 a month. Selling 55 cups per day leaves a shortfall of ฿650. At 56 cups the simplified model shows ฿520 left over.\n\nThose two inputs make a useful acceptance test. Rounding the break-even figure down would tell someone that an outcome still below zero was enough.",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Let readers challenge the answer",
+      "body": "Move the daily volume control one cup at a time below. Compare 55 and 56, then raise the rent and try again. I want the result to show the sign and the units without relying on colour. The full case study keeps the six-month table available for people who want to inspect each step.",
+      "language": "typescript",
+      "code": ""
+    }
+  ],
+  "links": [
+    {
+      "label": "Try the six-month model",
+      "href": "/projects/perd-wai#playground"
+    },
+    {
+      "label": "Calculation code",
+      "href": "https://github.com/naiplawan/portfolio/blob/main/lib/cafe-model.ts"
+    },
+    {
+      "label": "Discuss a web application",
+      "href": "/services"
+    }
+  ],
+  "th": {
+    "title": "เมื่อไรควรเปลี่ยนสเปรดชีตเป็นเว็บแอป",
+    "topic": "กรณีศึกษา Perd Wai",
+    "summary": "สิ่งที่มีประโยชน์ตอนลองเปิดร้านกาแฟคือการขยับสมมติฐานทีละตัวแล้วดูผล ผมเลือกว่าจะให้คนปรับค่าไหนบ้างอย่างไร",
+    "answer": "ถ้ายังตกลงสูตรกันไม่ได้ ให้เก็บไว้ในชีตก่อน เมื่อหลายคนถามคำถามเดิม กรอกค่าชุดเดิม และต้องอ่านคำอธิบายไปในทางเดียวกัน ค่อยลองทำหน้าจอเล็ก ๆ เริ่มจากสถานการณ์หนึ่งที่เพื่อนร่วมทีมตรวจด้วยมือได้",
+    "measurement": "",
+    "caption": "",
+    "sections": [
+      {
+        "heading": "เลือกหนึ่งคำถามสำหรับหน้าจอแรก",
+        "body": "Perd Wai ฉบับย่อในพอร์ตนี้ถามว่า เมื่อค่าเช่าเปลี่ยน เป้าจำนวนแก้วต่อวันขยับแค่ไหน ผมตั้งสมมติฐานว่าเปิด 26 วัน ต้นทุนผันแปรแก้วละ 30 บาท และมีค่าใช้จ่ายคงที่เดือนละ 40,000 บาทก่อนรวมค่าเช่า ตัวเลขเหล่านี้ควรอยู่ใกล้คำตอบให้คนตรวจได้ ตัวอย่างตัดเรื่องภาษี หนี้ และการเปลี่ยนแปลงของสต็อกออกเพื่อสาธิตการออกแบบ",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "หาเลขสองค่าที่อยู่คนละฝั่งของศูนย์",
+        "body": "ถ้าขายแก้วละ 75 บาทและค่าเช่า 25,000 บาท ค่าใช้จ่ายคงที่รวมเป็น 65,000 บาท ขายเพิ่มวันละหนึ่งแก้วทุกวันที่เปิดร้าน จะเหลือส่วนต่างเพิ่ม 45 × 26 หรือ 1,170 บาทต่อเดือน วันละ 55 แก้วยังขาดอยู่ 650 บาท พอเป็น 56 แก้ว แบบจำลองอย่างง่ายจะเหลือ 520 บาท\n\nเลขสองค่านี้ใช้เป็นโจทย์ตรวจรับได้ ถ้าปัดจุดคุ้มทุนลง เครื่องมือจะบอกว่าขายพอแล้วทั้งที่ผลคำนวณยังติดลบ",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "เปิดโอกาสให้คนลองแย้งผลลัพธ์",
+        "body": "ลองปรับปริมาณขายด้านล่างทีละแก้ว เทียบ 55 กับ 56 แล้วจึงขึ้นค่าเช่าและลองใหม่ ผมอยากให้ผลลัพธ์บอกเครื่องหมายกับหน่วยได้โดยไม่ต้องคอยดูสี ในหน้ากรณีศึกษาจะมีตารางหกเดือนให้คนที่อยากตรวจเลขไล่ดูได้ทีละช่วง",
+        "language": "typescript",
+        "code": ""
+      }
+    ],
+    "links": [
+      {
+        "label": "ลองแบบจำลองหกเดือน",
+        "href": "/projects/perd-wai#playground"
+      },
+      {
+        "label": "โค้ดคำนวณฉบับเต็ม",
+        "href": "https://github.com/naiplawan/portfolio/blob/main/lib/cafe-model.ts"
+      },
+      {
+        "label": "คุยเรื่องการทำเว็บแอป",
+        "href": "/services"
+      }
+    ]
+  }
+}

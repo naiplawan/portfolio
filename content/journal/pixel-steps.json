@@ -7,15 +7,21 @@
   "sections": [
     {
       "heading": "A small animation with a large loop",
-      "body": "The DNA divider has two strands of 160 pixels each and 20 connecting rungs. Each update used to set the height position and colour class on both strands, then the opacity of each rung. That made 660 attribute writes per update.\n\nThe illustration unwinds in eight steps. Several scroll events in a row often land on exactly the same picture."
+      "body": "The DNA divider has two strands of 160 pixels each and 20 connecting rungs. Each update used to set the height position and colour class on both strands, then the opacity of each rung. That made 660 attribute writes per update.\n\nThe illustration unwinds in eight steps. Several scroll events in a row often land on exactly the same picture.",
+      "language": "typescript",
+      "code": ""
     },
     {
       "heading": "Remember the previous step",
-      "body": "I rounded scroll progress to the nearest eighth and kept the last step. If it matched, the renderer returned immediately. Otherwise it compared the previous and next column heights. A pixel changed colour only when the moving boundary crossed its column.\n\nThis also works in reverse. A visitor can scroll up, jump across several steps or turn on reduced motion midway. The renderer can go directly to the right picture."
+      "body": "I rounded scroll progress to the nearest eighth and kept the last step. If it matched, the renderer returned immediately. Otherwise it compared the previous and next column heights. A pixel changed colour only when the moving boundary crossed its column.\n\nThis also works in reverse. A visitor can scroll up, jump across several steps or turn on reduced motion midway. The renderer can go directly to the right picture.",
+      "language": "typescript",
+      "code": "let previous = -1\nfunction draw(progress: number) {\n  const step = Math.round(progress * 8)\n  if (step === previous) return\n  updateChangedPixels(previous, step)\n  previous = step\n}"
     },
     {
       "heading": "Checking the pixels",
-      "body": "In the divider test, I drove the real renderer through 52 equal changes in progress from zero to one. The original loop would write 660 × 52 = 34,320 attributes. The new loop wrote 1,080. At every step the test checks the pixel positions and colours against a full redraw.\n\nThis measures work inside one SVG. Frame time and page load speed need separate measurements."
+      "body": "In the divider test, I drove the real renderer through 52 equal changes in progress from zero to one. The original loop would write 660 × 52 = 34,320 attributes. The new loop wrote 1,080. At every step the test checks the pixel positions and colours against a full redraw.\n\nThis measures work inside one SVG. Frame time and page load speed need separate measurements.",
+      "language": "typescript",
+      "code": ""
     }
   ],
   "date": "2026-12-27",
@@ -28,16 +34,46 @@
     "sections": [
       {
         "heading": "ภาพเล็ก ๆ ที่วนทำงานหลายครั้ง",
-        "body": "เส้น DNA มีสองสาย สายละ 160 พิกเซล และมีเส้นเชื่อมอีก 20 เส้น เดิมทุกครั้งที่อัปเดต ผมกำหนดตำแหน่งแนวตั้งและคลาสสีให้ทุกพิกเซล แล้วกำหนดความทึบของเส้นเชื่อม รวมแล้วเขียนค่า 660 ครั้งต่อรอบ\n\nภาพนี้คลายเกลียวเพียงแปดขั้น การเลื่อนหลายครั้งติดกันจึงมักได้ภาพเดิม"
+        "body": "เส้น DNA มีสองสาย สายละ 160 พิกเซล และมีเส้นเชื่อมอีก 20 เส้น เดิมทุกครั้งที่อัปเดต ผมกำหนดตำแหน่งแนวตั้งและคลาสสีให้ทุกพิกเซล แล้วกำหนดความทึบของเส้นเชื่อม รวมแล้วเขียนค่า 660 ครั้งต่อรอบ\n\nภาพนี้คลายเกลียวเพียงแปดขั้น การเลื่อนหลายครั้งติดกันจึงมักได้ภาพเดิม",
+        "language": "typescript",
+        "code": ""
       },
       {
         "heading": "จำขั้นที่เพิ่งวาดไป",
-        "body": "ผมปัดระยะที่เลื่อนให้ตรงกับขั้นที่ใกล้ที่สุดแล้วเทียบกับขั้นก่อนหน้า ถ้ายังอยู่ขั้นเดิมก็จบการทำงานได้เลย ถ้าขั้นเปลี่ยน ค่อยเทียบความสูงทีละคอลัมน์และเปลี่ยนสีเฉพาะพิกเซลที่เส้นแบ่งเพิ่งเลื่อนผ่าน\n\nวิธีนี้ใช้ได้ทั้งตอนเลื่อนย้อนขึ้น ข้ามหลายขั้น และเปิดโหมดลดการเคลื่อนไหวกลางทาง เพราะวาดภาพปลายทางได้โดยตรง"
+        "body": "ผมปัดระยะที่เลื่อนให้ตรงกับขั้นที่ใกล้ที่สุดแล้วเทียบกับขั้นก่อนหน้า ถ้ายังอยู่ขั้นเดิมก็จบการทำงานได้เลย ถ้าขั้นเปลี่ยน ค่อยเทียบความสูงทีละคอลัมน์และเปลี่ยนสีเฉพาะพิกเซลที่เส้นแบ่งเพิ่งเลื่อนผ่าน\n\nวิธีนี้ใช้ได้ทั้งตอนเลื่อนย้อนขึ้น ข้ามหลายขั้น และเปิดโหมดลดการเคลื่อนไหวกลางทาง เพราะวาดภาพปลายทางได้โดยตรง",
+        "language": "typescript",
+        "code": "let previous = -1\nfunction draw(progress: number) {\n  const step = Math.round(progress * 8)\n  if (step === previous) return\n  updateChangedPixels(previous, step)\n  previous = step\n}"
       },
       {
         "heading": "ตรวจว่าภาพยังเหมือนเดิม",
-        "body": "ในการทดสอบ ผมส่งระยะเลื่อนจากศูนย์ถึงหนึ่งให้โค้ดวาดภาพจริง 52 ครั้งในระยะเท่ากัน โค้ดเดิมต้องเขียนค่า 660 × 52 เท่ากับ 34,320 ครั้ง ส่วนโค้ดใหม่เขียน 1,080 ครั้ง ทุกขั้นมีการเทียบตำแหน่งและสีของพิกเซลกับการวาดใหม่ทั้งหมด\n\nสิ่งที่วัดคือจำนวนครั้งที่เขียนค่าใน SVG หนึ่งภาพ ถ้าจะวัดเวลาแสดงผลแต่ละเฟรมหรือความเร็วโหลดหน้าเว็บ ต้องทดสอบแยกกัน"
+        "body": "ในการทดสอบ ผมส่งระยะเลื่อนจากศูนย์ถึงหนึ่งให้โค้ดวาดภาพจริง 52 ครั้งในระยะเท่ากัน โค้ดเดิมต้องเขียนค่า 660 × 52 เท่ากับ 34,320 ครั้ง ส่วนโค้ดใหม่เขียน 1,080 ครั้ง ทุกขั้นมีการเทียบตำแหน่งและสีของพิกเซลกับการวาดใหม่ทั้งหมด\n\nสิ่งที่วัดคือจำนวนครั้งที่เขียนค่าใน SVG หนึ่งภาพ ถ้าจะวัดเวลาแสดงผลแต่ละเฟรมหรือความเร็วโหลดหน้าเว็บ ต้องทดสอบแยกกัน",
+        "language": "typescript",
+        "code": ""
+      }
+    ],
+    "answer": "แบ่งระยะเลื่อนให้ตรงกับแอนิเมชัน 8 ขั้น ข้ามขั้นที่ภาพยังเหมือนเดิม แล้วเขียนเฉพาะพิกเซลที่เปลี่ยน ในการทดสอบ 52 ครั้ง จำนวนครั้งที่เขียนค่า SVG ลดจาก 34,320 เหลือ 1,080 ตัวเลขนี้วัดงานที่เบราว์เซอร์ได้รับ ส่วนเวลาต่อเฟรมต้องวัดแยกกัน",
+    "links": [
+      {
+        "label": "ดูโค้ดส่วนวาดภาพ",
+        "href": "https://github.com/naiplawan/portfolio/blob/main/components/motion/DnaDivider.tsx"
       }
     ]
-  }
+  },
+  "visual": "dna",
+  "category": "engineering",
+  "demo": "pixel",
+  "tags": [
+    "SVG",
+    "Animation",
+    "Performance"
+  ],
+  "status": "published",
+  "featured": false,
+  "answer": "Round the scroll position to the eight frames the animation can actually draw. Skip repeated frames, then write only the pixels that changed. In 52 updates that cut SVG attribute writes from 34,320 to 1,080. This counts writes, not frame time.",
+  "links": [
+    {
+      "label": "See the renderer",
+      "href": "https://github.com/naiplawan/portfolio/blob/main/components/motion/DnaDivider.tsx"
+    }
+  ]
 }

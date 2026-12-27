@@ -1,0 +1,87 @@
+{
+  "status": "published",
+  "featured": false,
+  "category": "business",
+  "tags": [
+    "Planning",
+    "Scope",
+    "Freelance"
+  ],
+  "visual": "budget",
+  "demo": "budget",
+  "date": "2026-12-27",
+  "title": "How much should a small business website cost?",
+  "topic": "Project planning",
+  "summary": "Two five-page briefs can lead to very different estimates. Here is the worksheet I would use to compare them.",
+  "answer": "Start by counting distinct layouts, content work and connections to other systems. For a worked example, five days at an assumed ฿4,000 per day gives ฿20,000 before ongoing costs. These are editable sample values. A quote depends on the brief.",
+  "measurement": "",
+  "caption": "",
+  "sections": [
+    {
+      "heading": "Count decisions, not menu items",
+      "body": "Imagine a café with five pages. Three share the same menu layout. The owner has photos and needs only a map and a link to LINE. Now replace the menu with live stock, two languages and a pickup calendar. The number of pages stays at five. The second brief adds inventory rules, translation and tests for unavailable times.\n\nA useful first page of the brief is a list of actions. What can the visitor do? What must the staff be able to change after launch?",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Make one estimate you can disagree with",
+      "body": "For the simple brief, try one day to agree on the structure, one for layouts, two to implement and load the content, and one to test and hand it over. At the example rate, another two days for a second language would add ฿8,000. Change both the effort and rate below. This is an arithmetic exercise, not a market price or a fixed offer.",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Ask what happens after handover",
+      "body": "Keep a second column for the domain, hosting, software licenses, future edits and support. Ask who owns the accounts and how to restore a previous version. For a live demo, ask the person who will update the menu to change a price, preview it on a phone and undo the change.\n\nSend the same brief and sample content to each team. You can then compare what is included, the number of revisions and the acceptance test before comparing totals.",
+      "language": "typescript",
+      "code": ""
+    }
+  ],
+  "links": [
+    {
+      "label": "Explore website services",
+      "href": "/services"
+    },
+    {
+      "label": "Discuss a brief",
+      "href": "/contact"
+    }
+  ],
+  "th": {
+    "title": "ทำเว็บไซต์ธุรกิจต้องใช้งบเท่าไหร่ ลองคิดจากขอบเขตงาน",
+    "topic": "วางแผนโปรเจกต์",
+    "summary": "เว็บห้าหน้าเหมือนกัน ใบเสนอราคาอาจต่างกันมาก ลองแยกสิ่งที่ต้องทำและปรับตัวเลขด้วยเครื่องคำนวณในบทความ",
+    "answer": "เริ่มจากจำนวนหน้าที่ต้องออกแบบต่างกัน งานเตรียมเนื้อหา และระบบที่ต้องเชื่อม สมมติใช้ 5 วัน วันละ 4,000 บาท จะได้ 20,000 บาทก่อนค่าใช้จ่ายต่อเนื่อง ตัวอย่างนี้เอาไว้ลองปรับสมมติฐาน ราคาจริงขึ้นกับขอบเขตที่ตกลงกัน",
+    "measurement": "",
+    "caption": "",
+    "sections": [
+      {
+        "heading": "เริ่มจากสิ่งที่คนทำบนเว็บได้",
+        "body": "ลองนึกถึงเว็บคาเฟ่ห้าหน้า สามหน้าใช้แบบเดียวกันเพื่อแสดงเมนู เจ้าของมีภาพพร้อม ขอเพียงแผนที่กับปุ่มไป LINE เปลี่ยนโจทย์เป็นเมนูที่เช็กสต็อกสด สองภาษา และมีปฏิทินเลือกเวลารับสินค้า จำนวนหน้ายังเท่าเดิม แต่งานเพิ่มทั้งกติกาสต็อก การแปล และการทดสอบช่วงเวลาที่เต็มแล้ว\n\nผมชอบเริ่มบรีฟด้วยคำถามสองข้อ ลูกค้าทำอะไรได้บ้าง และพอเปิดเว็บแล้วพนักงานต้องแก้อะไรเองได้บ้าง",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "เขียนตัวเลขตั้งต้นที่คุยกันต่อได้",
+        "body": "สำหรับโจทย์แรก ลองแบ่งเป็นสรุปโครงสร้าง 1 วัน ออกแบบ 1 วัน พัฒนาและใส่ข้อมูล 2 วัน ทดสอบพร้อมส่งมอบอีก 1 วัน ถ้าประเมินว่างานภาษาที่สองเพิ่มอีก 2 วัน ด้วยอัตราตัวอย่างก็จะเพิ่ม 8,000 บาท ลองเปลี่ยนจำนวนวันกับอัตราต่อวันด้านล่าง ตัวเลขนี้ใช้ฝึกวางขอบเขตงานเท่านั้น ราคาตลาดและใบเสนอราคาของแต่ละทีมอาจต่างออกไป",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "แยกงบดูแลหลังส่งมอบ",
+        "body": "จดค่าโดเมน โฮสติ้ง ลิขสิทธิ์ซอฟต์แวร์ ค่าแก้ไขภายหลังและการซัพพอร์ตแยกอีกช่อง ถามด้วยว่าบัญชีอยู่กับใครและย้อนเวอร์ชันอย่างไร วันส่งงานให้คนดูแลเมนูลองแก้ราคา ดูตัวอย่างบนมือถือ แล้วย้อนกลับค่าก่อนแก้\n\nส่งบรีฟและเนื้อหาตัวอย่างชุดเดียวกันให้ทุกทีม จะเห็นง่ายขึ้นว่าแต่ละราคารวมอะไร แก้ไขได้กี่รอบ และตรวจรับจากอะไร",
+        "language": "typescript",
+        "code": ""
+      }
+    ],
+    "links": [
+      {
+        "label": "ดูขอบเขตบริการทำเว็บไซต์",
+        "href": "/services"
+      },
+      {
+        "label": "ส่งโจทย์ให้ช่วยประเมิน",
+        "href": "/contact"
+      }
+    ]
+  }
+}

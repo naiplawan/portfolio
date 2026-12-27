@@ -7,15 +7,21 @@
   "sections": [
     {
       "heading": "A successful request can still show a loading screen",
-      "body": "In an earlier build, five of the six public pages stayed on a loading message with scripts disabled. The browser had received a successful response. The actual content depended on a script swapping out a loading boundary.\n\nI removed that boundary and checked the visible heading on every route. That made the test closer to what a reader experiences."
+      "body": "In an earlier build, five of the six public pages stayed on a loading message with scripts disabled. The browser had received a successful response. The actual content depended on a script swapping out a loading boundary.\n\nI removed that boundary and checked the visible heading on every route. That made the test closer to what a reader experiences.",
+      "language": "typescript",
+      "code": ""
     },
     {
       "heading": "Give each control a useful default",
-      "body": "Before the mobile menu hydrates, a native disclosure holds the links. The project screenshot is an ordinary link to the image. JavaScript adds a dialog with zoom. The café calculator has a pre-rendered table so its example stays readable without sliders.\n\nThe contact form needs extra care. A native form can send names and messages through the address bar when its script is unavailable. The form uses POST and waits for its handler. An email link remains available independently."
+      "body": "Before the mobile menu hydrates, a native disclosure holds the links. The project screenshot is an ordinary link to the image. JavaScript adds a dialog with zoom. The café calculator has a pre-rendered table so its example stays readable without sliders.\n\nThe contact form needs extra care. A native form can send names and messages through the address bar when its script is unavailable. The form uses POST and waits for its handler. An email link remains available independently.",
+      "language": "typescript",
+      "code": "const context = await browser.newContext({\n  javaScriptEnabled: false,\n  viewport: { width: 390, height: 844 },\n})\nconst page = await context.newPage()\nawait page.goto(new URL('/th', baseURL).href)\nawait expect(page.locator('main h1')).toBeVisible()\nawait context.close()"
     },
     {
       "heading": "A check worth keeping",
-      "body": "I run the production build in Chromium with scripts disabled. I check the language, the visible page heading and the mobile links, then follow a case study and open the balance table. The test separates content that should always be readable from controls that need JavaScript."
+      "body": "I run the production build in Chromium with scripts disabled. I check the language, the visible page heading and the mobile links, then follow a case study and open the balance table. The test separates content that should always be readable from controls that need JavaScript.",
+      "language": "typescript",
+      "code": ""
     }
   ],
   "date": "2026-12-27",
@@ -28,16 +34,46 @@
     "sections": [
       {
         "heading": "ได้คำตอบจากเซิร์ฟเวอร์ แต่คนอ่านยังรอ",
-        "body": "เว็บรุ่นก่อนมีหน้าสาธารณะห้าจากหกหน้าค้างอยู่ที่ข้อความกำลังโหลดเมื่อปิดสคริปต์ เบราว์เซอร์ได้รับคำตอบสำเร็จแล้ว แต่การสลับจากหน้าโหลดไปเป็นเนื้อหาจริงยังต้องใช้สคริปต์\n\nผมเอาส่วนครอบที่แสดงหน้าโหลดออก แล้วเปลี่ยนมาทดสอบว่าคนมองเห็นหัวเรื่องของทุกหน้าจริงหรือเปล่า"
+        "body": "เว็บรุ่นก่อนมีหน้าสาธารณะห้าจากหกหน้าค้างอยู่ที่ข้อความกำลังโหลดเมื่อปิดสคริปต์ เบราว์เซอร์ได้รับคำตอบสำเร็จแล้ว แต่การสลับจากหน้าโหลดไปเป็นเนื้อหาจริงยังต้องใช้สคริปต์\n\nผมเอาส่วนครอบที่แสดงหน้าโหลดออก แล้วเปลี่ยนมาทดสอบว่าคนมองเห็นหัวเรื่องของทุกหน้าจริงหรือเปล่า",
+        "language": "typescript",
+        "code": ""
       },
       {
         "heading": "ให้แต่ละส่วนมีวิธีใช้งานพื้นฐาน",
-        "body": "ก่อนที่ JavaScript จะพร้อม เมนูมือถือเปิดด้วยองค์ประกอบพับเก็บของ HTML และภาพโปรเจกต์เป็นลิงก์ไปยังไฟล์ภาพ เมื่อสคริปต์พร้อมจึงเพิ่มหน้าต่างขยายภาพ ส่วนเครื่องมือจำลองร้านกาแฟมีตารางตัวอย่างที่อ่านได้เลยแม้ปรับแถบเลื่อนไม่ได้\n\nแบบฟอร์มติดต่อต้องระวังเป็นพิเศษ ถ้าสคริปต์ไม่ทำงาน ชื่อและข้อความอาจไปปรากฏในแถบที่อยู่ ผมจึงใช้ POST และเปิดให้ส่งเมื่อระบบพร้อมรับข้อมูลเท่านั้น โดยยังมีลิงก์ส่งอีเมลให้ใช้อยู่เสมอ"
+        "body": "ก่อนที่ JavaScript จะพร้อม เมนูมือถือเปิดด้วยองค์ประกอบพับเก็บของ HTML และภาพโปรเจกต์เป็นลิงก์ไปยังไฟล์ภาพ เมื่อสคริปต์พร้อมจึงเพิ่มหน้าต่างขยายภาพ ส่วนเครื่องมือจำลองร้านกาแฟมีตารางตัวอย่างที่อ่านได้เลยแม้ปรับแถบเลื่อนไม่ได้\n\nแบบฟอร์มติดต่อต้องระวังเป็นพิเศษ ถ้าสคริปต์ไม่ทำงาน ชื่อและข้อความอาจไปปรากฏในแถบที่อยู่ ผมจึงใช้ POST และเปิดให้ส่งเมื่อระบบพร้อมรับข้อมูลเท่านั้น โดยยังมีลิงก์ส่งอีเมลให้ใช้อยู่เสมอ",
+        "language": "typescript",
+        "code": "const context = await browser.newContext({\n  javaScriptEnabled: false,\n  viewport: { width: 390, height: 844 },\n})\nconst page = await context.newPage()\nawait page.goto(new URL('/th', baseURL).href)\nawait expect(page.locator('main h1')).toBeVisible()\nawait context.close()"
       },
       {
         "heading": "เก็บไว้เป็นการทดสอบประจำ",
-        "body": "ผมเปิดเว็บที่บิลด์แล้วใน Chromium โดยปิดสคริปต์ ตรวจภาษา หัวเรื่องที่คนเห็น และลิงก์ในเมนูมือถือ จากนั้นลองเปิดกรณีศึกษาและตารางเงินคงเหลือ จึงรู้ว่าส่วนไหนต้องอ่านได้เสมอ และส่วนไหนต้องอาศัย JavaScript ในการโต้ตอบ"
+        "body": "ผมเปิดเว็บที่บิลด์แล้วใน Chromium โดยปิดสคริปต์ ตรวจภาษา หัวเรื่องที่คนเห็น และลิงก์ในเมนูมือถือ จากนั้นลองเปิดกรณีศึกษาและตารางเงินคงเหลือ จึงรู้ว่าส่วนไหนต้องอ่านได้เสมอ และส่วนไหนต้องอาศัย JavaScript ในการโต้ตอบ",
+        "language": "typescript",
+        "code": ""
+      }
+    ],
+    "answer": "ใส่หัวข้อ เมนู ที่อยู่ติดต่อ และลิงก์ผลงานลงใน HTML แล้วลองใช้งานทุกเส้นทางบน production build ที่ปิดสคริปต์ ผล 28 หน้านี้มาจากรุ่นก่อนเพิ่มบทความชุดใหม่",
+    "links": [
+      {
+        "label": "ดูชุดทดสอบในเบราว์เซอร์",
+        "href": "https://github.com/naiplawan/portfolio/blob/main/e2e/portfolio.e2e.ts"
       }
     ]
-  }
+  },
+  "visual": "terminal",
+  "category": "engineering",
+  "demo": "none",
+  "tags": [
+    "Accessibility",
+    "Playwright",
+    "HTML"
+  ],
+  "status": "published",
+  "featured": false,
+  "answer": "Keep the heading, navigation, contact address and project links in the HTML. Then open each production route with scripts disabled and try the actions. The 28-page check here records the release before the journal expanded.",
+  "links": [
+    {
+      "label": "Read the browser tests",
+      "href": "https://github.com/naiplawan/portfolio/blob/main/e2e/portfolio.e2e.ts"
+    }
+  ]
 }

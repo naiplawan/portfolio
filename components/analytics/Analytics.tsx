@@ -1,6 +1,7 @@
 'use client';
 
 import Script from 'next/script';
+import { Analytics as WebAnalytics, type BeforeSendEvent } from '@vercel/analytics/next';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { GA_TRACKING_ID } from './constants';
@@ -12,7 +13,13 @@ declare global {
   }
 }
 
-export function Analytics() {
+function publicPage(event: BeforeSendEvent) {
+  const url = new URL(event.url, window.location.origin)
+  if (/^\/(studio|keystatic|api)(\/|$)/.test(url.pathname)) return null
+  return { ...event, url: url.origin + url.pathname }
+}
+
+export function Analytics({ webAnalytics = false }: { webAnalytics?: boolean }) {
   const pathname = usePathname();
   const lastPage = useRef<string | null>(null);
 
@@ -29,14 +36,13 @@ export function Analytics() {
     pageview(pathname);
   }, [pathname]);
 
-  if (!GA_TRACKING_ID) return null;
-
-  return (
-    <Script
+  return <>
+    {webAnalytics && <WebAnalytics beforeSend={publicPage} />}
+    {GA_TRACKING_ID && <Script
       src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_TRACKING_ID)}`}
       strategy="afterInteractive"
-    />
-  );
+    />}
+  </>;
 }
 
 export default Analytics;

@@ -225,20 +225,4 @@ export const bookingSchema = z.object({
   preparation: titled,
 })
 
-const articleTranslation = z.object({
-  measurement: z.string().trim(),
-  caption: z.string().trim(),
-  title: text,
-  summary: text.max(200),
-  sections: z.array(z.object({ heading: text, body: text })).min(1),
-})
-
-const articleCopy = articleTranslation.extend({ topic: text })
-const completeMeasurement = (copy: { measurement: string; caption: string }) =>
-  Boolean(copy.measurement) === Boolean(copy.caption)
-const measurementError = 'Enter both a measurement and its context, or leave both blank'
-
-export const articleSchema = articleCopy.extend({
-  date: z.iso.date(),
-  th: articleCopy.refine(completeMeasurement, measurementError),
-}).refine(completeMeasurement, measurementError)
+export { articleSchema } from '../journal/model'

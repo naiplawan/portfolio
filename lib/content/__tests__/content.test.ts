@@ -88,16 +88,18 @@ describe('content', () => {
     const articles = getArticles('en')
     expect(articles.length).toBeGreaterThan(0)
     expect(getArticles('th').map(a => a.slug)).toEqual(articles.map(a => a.slug))
-    expect((await reader.collections.journal.list()).sort()).toEqual(articles.map(a => a.slug).sort())
-    for (const article of articles) {
-      const json = readJson('journal/' + article.slug + '.json')
+    const published: string[] = []
+    for (const slug of await reader.collections.journal.list()) {
+      const json = readJson('journal/' + slug + '.json')
       const parsed = articleSchema.parse(json)
-      expect(withoutNulls(await reader.collections.journal.readOrThrow(article.slug))).toEqual(withoutNulls(json))
+      if (parsed.status === 'published') published.push(slug)
+      expect(withoutNulls(await reader.collections.journal.readOrThrow(slug))).toEqual(withoutNulls(json))
       for (const copy of [parsed, parsed.th]) {
         expect(Boolean(copy.measurement)).toBe(Boolean(copy.caption))
         expect(new Set(copy.sections.map(s => s.heading)).size).toBe(copy.sections.length)
       }
     }
+    expect(published.sort()).toEqual(articles.map(a => a.slug).sort())
   })
 
   it.each(SEO_PAGE_PATHS)('builds metadata for %s', (pagePath) => {

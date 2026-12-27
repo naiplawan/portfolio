@@ -1,0 +1,95 @@
+{
+  "status": "published",
+  "featured": false,
+  "category": "notes",
+  "tags": [
+    "Career",
+    "Portfolio",
+    "Performance"
+  ],
+  "visual": "bio",
+  "demo": "none",
+  "date": "2026-12-27",
+  "title": "From biology to frontend development",
+  "topic": "Career notes",
+  "summary": "The clearest connection between my degree and my current work is a habit. Before changing anything, decide what evidence would change your mind.",
+  "answer": "My path went from Biological Sciences at Mahidol University to a coding bootcamp at TechUp, then full-stack work at Turfmapp and frontend development at Unixdev. The most useful part of that story in a portfolio is a concrete example of how I investigate a problem.",
+  "measurement": "",
+  "caption": "",
+  "sections": [
+    {
+      "heading": "The timeline is only the beginning",
+      "body": "I started studying Biological Sciences at Mahidol in 2015. TechUp appears on my timeline in June 2023. I joined Turfmapp in January 2024 and Unixdev in February 2025. That sequence explains the change in roles. It still leaves a hiring team with a reasonable question about how I work.\n\nFor that, I would open the DNA divider in this portfolio. It looks like a nod to my degree, but the interesting part is the decision behind one line of code.",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Ask a question small enough to test",
+      "body": "The animation changes in steps. If two scroll events produce the same picture, what does the program write twice? I counted changes to SVG attributes. I kept the input sequence fixed and compared the pixel positions and colours after each change.\n\nThe small decision was to remember the previous step. When the next one is identical the renderer can return early. The test also needed to run in reverse because readers scroll back up.",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Explain what the result cannot show",
+      "body": "A counter can tell me that I issued fewer writes. It cannot tell me what a particular phone felt like to use. For that I need a different test. I use the same distinction when writing up a project. I include the problem, the decision, the evidence and the question that remains.\n\nIf you are changing fields, try writing that sequence for one project. A reader can then see a skill from your previous work in the decisions you make today.",
+      "language": "typescript",
+      "code": ""
+    }
+  ],
+  "links": [
+    {
+      "label": "Read the SVG experiment",
+      "href": "/journal/pixel-steps"
+    },
+    {
+      "label": "See my timeline",
+      "href": "/about"
+    },
+    {
+      "label": "Get in touch",
+      "href": "/contact"
+    }
+  ],
+  "th": {
+    "title": "จากชีววิทยาสู่ Frontend Developer ผมเอาอะไรติดตัวมาบ้าง",
+    "topic": "เส้นทางการทำงาน",
+    "summary": "สิ่งที่ผมยังใช้จากสายวิทยาศาสตร์คือการตั้งคำถามก่อนลงมือ ถ้าจะเปลี่ยนวิธีทำงาน เราต้องเห็นหลักฐานอะไร",
+    "answer": "ผมเริ่มจากวิทยาศาสตร์ชีวภาพที่มหิดล เรียนเขียนโค้ดที่ TechUp ทำงาน Full Stack ที่ Turfmapp แล้วมาทำ Frontend ที่ Unixdev สิ่งที่ผมอยากให้คนอ่านพอร์ตเห็นคือวิธีที่ผมไล่หาคำตอบจากปัญหาจริง",
+    "measurement": "",
+    "caption": "",
+    "sections": [
+      {
+        "heading": "เส้นเวลาเล่าได้แค่ส่วนหนึ่ง",
+        "body": "ผมเริ่มเรียนวิทยาศาสตร์ชีวภาพที่มหิดลในปี 2015 จากนั้นมีชื่อ TechUp บนเส้นเวลาในเดือนมิถุนายน 2023 ต่อด้วย Turfmapp ในเดือนมกราคม 2024 และ Unixdev ในเดือนกุมภาพันธ์ 2025 ลำดับนี้เล่าการเปลี่ยนบทบาทได้ แต่ยังเหลือคำถามสำคัญสำหรับคนที่อยากร่วมงานกัน ผมทำงานอย่างไร\n\nถ้าจะตอบ ผมอยากเปิดเส้น DNA ที่คั่นระหว่างส่วนต่าง ๆ ในพอร์ตให้ดู ภาพนี้ทำให้นึกถึงสาขาที่เรียนมา ส่วนเรื่องที่ผมอยากเล่าอยู่ในโค้ดเพียงบรรทัดเดียว",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "ตั้งคำถามให้เล็กพอจะทดสอบ",
+        "body": "แอนิเมชันขยับเป็นขั้น ถ้าเลื่อนสองครั้งแล้วได้ภาพเดิม โปรแกรมกำลังเขียนอะไรซ้ำ ผมนับจำนวนครั้งที่เปลี่ยนแอตทริบิวต์ของ SVG คงลำดับการเลื่อนเดิมไว้ แล้วตรวจตำแหน่งกับสีของแต่ละพิกเซลหลังเปลี่ยนทุกครั้ง\n\nการตัดสินใจเล็ก ๆ ครั้งนั้นคือจำขั้นก่อนหน้าเอาไว้ ถ้าได้ขั้นเดิมก็ออกจากฟังก์ชันได้เลย ส่วนการทดสอบต้องคิดถึงตอนย้อนทาง เพราะคนอ่านเลื่อนกลับขึ้นไปได้เสมอ",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "บอกด้วยว่าผลนี้ตอบอะไรไม่ได้",
+        "body": "ตัวนับบอกได้ว่าผมสั่งเขียนค่าน้อยลง แต่ตอบไม่ได้ว่าคนที่ถือโทรศัพท์รุ่นหนึ่งจะรู้สึกอย่างไร เรื่องนั้นต้องออกแบบการทดสอบอีกแบบ เวลาเขียนเล่าโปรเจกต์ผมจึงแยกปัญหา วิธีที่เลือก หลักฐาน และคำถามที่ยังเหลือออกจากกัน\n\nถ้ากำลังย้ายสาย ลองเขียนลำดับนี้ให้กับโปรเจกต์เดียวก่อน คนอ่านจะได้เห็นทักษะจากงานเดิมผ่านการตัดสินใจที่เราทำในวันนี้",
+        "language": "typescript",
+        "code": ""
+      }
+    ],
+    "links": [
+      {
+        "label": "อ่านผลทดลองกับ SVG",
+        "href": "/journal/pixel-steps"
+      },
+      {
+        "label": "ดูประวัติการทำงาน",
+        "href": "/about"
+      },
+      {
+        "label": "ติดต่อผม",
+        "href": "/contact"
+      }
+    ]
+  }
+}
