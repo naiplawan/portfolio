@@ -10,7 +10,34 @@
         "Source code and a guide to updating the content"
       ],
       "exampleName": "Layer 3D — services, material comparison and LINE quote requests",
-      "exampleHref": "/#project-layer-3d"
+      "exampleHref": "/projects/layer-3d",
+      "slug": "business-websites",
+      "heading": "Business website design and development",
+      "summary": "I build mobile-friendly service websites that help customers compare options, see past work and request a quote by form, email or LINE.",
+      "questions": [
+        {
+          "question": "What should a business website include?",
+          "answer": "Start with the questions customers ask before they contact you. Show what you offer, who it suits, an example of completed work and the next step. For Layer 3D, a material comparison helps customers decide what to ask the studio before they request a quote on LINE."
+        },
+        {
+          "question": "Do I need a content management system?",
+          "answer": "A CMS is useful if staff update prices, add projects or write articles regularly. For a small site with a stable service list, a simpler editing workflow may be enough. List who will edit each page and how often so the proposal can include the right tools."
+        },
+        {
+          "question": "What affects the cost of a bilingual site?",
+          "answer": "Count the distinct page layouts, languages and forms. A translated service page can reuse the layout, but it still needs reviewed copy, its own URL and checks for text wrapping and language switching. Specify who provides translations, photographs and ongoing edits."
+        }
+      ],
+      "brief": [
+        "Your main service and one question customers often ask",
+        "A sample project, photos or an existing website",
+        "The languages you need and where enquiries should go"
+      ],
+      "guides": [
+        "website-budget",
+        "nextjs-or-wordpress",
+        "bilingual-nextjs-seo"
+      ]
     },
     {
       "title": "Interactive web products",
@@ -22,7 +49,34 @@
         "Tests for critical behavior and a documented handoff"
       ],
       "exampleName": "Perd Wai — planning inputs, scenario comparisons and forecasts",
-      "exampleHref": "/#project-perd-wai"
+      "exampleHref": "/projects/perd-wai",
+      "slug": "web-app-development",
+      "heading": "Custom web application development",
+      "summary": "I build interactive web apps for tasks such as comparing scenarios, estimating costs or turning a multi-step form into a result the user can act on.",
+      "questions": [
+        {
+          "question": "When is a web app worth building?",
+          "answer": "Choose a web app when the answer changes with the user’s input. A café owner can read an explanation of break-even sales on a page. To compare two rents and see how many drinks each shop needs to sell, an interactive calculator is more useful."
+        },
+        {
+          "question": "What belongs in a first release?",
+          "answer": "Pick one decision the user needs to make. Define the inputs, the rule that connects them and one clear result. In Perd Wai, changing a cost assumption updates the forecast. Features such as shared accounts and exports can be scoped separately."
+        },
+        {
+          "question": "How do we check the calculations?",
+          "answer": "Bring an example with a known result and the rules for units and rounding. We can compare it with the interface, then test edge cases such as missing inputs and zero sales. The result should explain what happens when a calculation has no meaningful answer."
+        }
+      ],
+      "brief": [
+        "The decision a user needs to make",
+        "Sample inputs and the expected result, with units",
+        "Whether users need to save, share or export a result"
+      ],
+      "guides": [
+        "cafe-calculator",
+        "first-screen",
+        "without-javascript"
+      ]
     },
     {
       "title": "Connected business tools",
@@ -34,7 +88,33 @@
         "Deployment, documentation and team walkthrough"
       ],
       "exampleName": "Cafe’nMe — checkout, shop admin and LINE membership",
-      "exampleHref": "/#project-cafe-nme"
+      "exampleHref": "/projects/cafe-nme",
+      "slug": "business-systems",
+      "heading": "Internal tools and business system integration",
+      "summary": "I connect staff dashboards, APIs and databases so teams can follow an order, update a record and see the appropriate information for each role.",
+      "questions": [
+        {
+          "question": "How do we decide which task to automate first?",
+          "answer": "Trace one real transaction from start to finish. Mark where someone copies the same data twice, checks a second system or waits for approval. Start with a handoff where the team can verify the result, such as a sale appearing in a manager’s report."
+        },
+        {
+          "question": "Can the system work with tools we already use?",
+          "answer": "That depends on the data and interfaces the existing tools make available. Share the product names and public integration documentation. I check which records can be read or updated and where a manual step may be needed before agreeing on scope."
+        },
+        {
+          "question": "How should staff permissions be planned?",
+          "answer": "List the roles involved and the actions each one can perform. For a café, a cashier might create an order while a manager edits menu prices. We can turn those expectations into separate checks for each screen and API action."
+        }
+      ],
+      "brief": [
+        "A sample workflow with personal information removed",
+        "Who creates, approves, updates and views each record",
+        "The existing systems and a sample report or output"
+      ],
+      "guides": [
+        "github-actions-vercel",
+        "website-budget"
+      ]
     }
   ],
   "process": [

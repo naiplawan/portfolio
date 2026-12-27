@@ -20,7 +20,12 @@ export default async function JournalPage({ locale }: LocalizedProps) {
         '@context': 'https://schema.org', '@type': 'Blog', '@id': SITE_URL + path + '#blog',
         name: title, url: SITE_URL + path, inLanguage: locale, author: { '@id': SCHEMA_IDS.person },
         isPartOf: { '@id': SCHEMA_IDS.website },
-        blogPost: articles.map(post => ({ '@id': SITE_URL + path + '/' + post.slug + '#post' })),
+        publisher: { '@id': SCHEMA_IDS.person },
+        blogPost: articles.map(post => ({
+          '@type': 'BlogPosting', '@id': SITE_URL + path + '/' + post.slug + '#post',
+          url: SITE_URL + path + '/' + post.slug, headline: post.title, datePublished: post.date,
+          author: { '@id': SCHEMA_IDS.person }, inLanguage: locale,
+        })),
       }} />
       <header className="j-header">
         <div>

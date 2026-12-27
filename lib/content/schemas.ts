@@ -154,7 +154,7 @@ const yearMonth = z.string().regex(MONTH_PATTERN, 'Use YYYY-MM')
 const titled = z.array(z.object({ title: text, description: text }))
 
 // Only the home page can use relative case-study fragments.
-const pages = ['/', ...SEO_PAGE_PATHS, '/projects/[a-z0-9-]+', '/journal/[a-z0-9-]+'].join('|')
+const pages = ['/', ...SEO_PAGE_PATHS, '/projects/[a-z0-9-]+', '/journal/[a-z0-9-]+', '/services/[a-z0-9-]+'].join('|')
 const linkPattern = (home: boolean) => new RegExp(
   `^(?:${pages}|${home ? '/?' : '/'}#project-[a-z0-9-]+|/about#[a-z0-9-]+|https://\\S+)$`
 )
@@ -208,14 +208,22 @@ export const timelineSchema = z.object({
 export const servicesSchema = z.object({
   offers: z.array(
     z.object({
+      slug: text.max(72).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
       title: text,
+      heading: text.max(95),
+      summary: text.max(200),
+      questions: z.array(z.object({ question: text, answer: text })).min(1),
+      brief: z.array(text).min(1),
+      guides: z.array(text.regex(SLUG_PATTERN)).refine(items => new Set(items).size === items.length, 'Duplicate article slug'),
       suitableFor: text,
       deliverable: text,
       features: z.array(text),
       exampleName: text,
       exampleHref: link(SERVICE_LINK_PATTERN),
     })
-  ),
+  ).min(1).refine(offers => new Set(offers.map(item => item.slug)).size === offers.length, {
+    message: 'Each service needs a distinct URL',
+  }),
   process: titled,
 })
 

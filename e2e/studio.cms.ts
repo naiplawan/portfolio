@@ -13,7 +13,7 @@ const store = diskStorage(process.env.STUDIO_TEST_DIR!)
 const slug = 'studio-test-' + randomBytes(4).toString('hex')
 const title = 'บทความทดสอบการเผยแพร่บนเว็บ ' + slug.slice(-8)
 const englishTitle = 'Direct publishing test'
-const routes = ['/journal', '/th/journal', '/journal/feed.xml', '/th/journal/feed.xml', '/sitemap.xml', '/llms.txt']
+const routes = ['/journal', '/th/journal', '/journal/feed.xml', '/th/journal/feed.xml', '/sitemap.xml', '/llms.txt', '/th/llms.txt']
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
 test.beforeAll(async () => {
@@ -66,6 +66,32 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
   expect((await request.post(api, { headers, data: { action: 'activate', code: setup.code, password } })).status()).toBe(401)
   await accessible(page)
 
+  // Ownership values belong to this disposable catalog only. Never submit them to external services.
+  await button(page, 'ดูสถิติและการค้นหา').click()
+  await page.locator('.st-setup summary').first().click()
+  const proofForm = page.locator('.st-proofs')
+  const google = 'public-test-owner-00000000000000000000001'
+  const bing = 'abcdef0123456789abcdef0123456789'
+  const fake = { action: 'verifySite', current: 'incorrect', google, bing, revision: null }
+  expect((await request.post(api, { headers, data: fake })).status()).toBe(401)
+  expect((await page.request.post(api, { headers, data: fake })).status()).toBe(401)
+  expect((await page.request.post(api, { headers, data: { ...fake, google: '<script>' } })).status()).toBe(400)
+  await proofForm.locator('[name=google]').fill('<meta name="google-site-verification" content="' + google + '" />')
+  await proofForm.locator('[name=bing]').fill(bing)
+  await accessible(page)
+  await proofForm.locator('[name=current]').fill(password)
+  page.once('dialog', d => d.accept())
+  await button(page, 'บันทึกแท็กยืนยันเว็บไซต์').click()
+  await expect(page.locator('.st-setup [role=status]')).toContainText('บันทึกการตั้งค่าหน้าแรกแล้ว')
+  await expect(proofForm.locator('[name=current]')).toHaveValue('')
+  for (const home of ['/', '/th']) {
+    const html = await (await request.get(home)).text()
+    expect(html).toContain('name="google-site-verification" content="' + google + '"')
+    expect(html).toContain('name="msvalidate.01" content="' + bing + '"')
+    expect(html.includes(password)).toBe(false)
+  }
+  await button(page, 'ซ่อนสถิติ').click()
+
   async function verifyPublic(visible: boolean, text = title) {
     for (const path of routes) {
       const response = await request.get(path)
@@ -76,11 +102,20 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
       if (!visible) expect(body.includes(text), path).toBe(false)
     }
     for (const prefix of ['', '/th']) {
+      const service = prefix + '/services/' + (text === title ? 'business-websites' : 'business-systems')
+      for (const name of ['business-websites', 'business-systems']) {
+        const listing = prefix + '/services/' + name
+        const content = await request.get(listing)
+        expect(content.status()).toBe(200)
+        expect((await content.text()).includes('/journal/' + slug), listing).toBe(visible && service === listing)
+      }
       const path = prefix + '/journal/' + slug
       const response = await request.get(path)
       expect(response.status(), path).toBe(visible ? 200 : 404)
       if (visible) {
-        expect(await response.text()).toContain(prefix ? text : englishTitle)
+        const body = await response.text()
+        expect(body).toContain(prefix ? text : englishTitle)
+        expect(body).toContain('href="' + service + '"')
         const home = await request.get(prefix || '/')
         expect(await home.text()).toContain(path)
       }
@@ -108,18 +143,24 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
   await page.locator('input[type=file]').setInputFiles({
     name: slug + '.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)),
   })
+  await page.getByRole('checkbox', { name: 'เว็บไซต์ธุรกิจ' }).check()
   await expect(page.locator('.st-save')).toHaveText(/บันทึกร่างแล้ว/, { timeout: 9000 })
   await verifyPublic(false)
-  const second = await browser.newPage({ baseURL, reducedMotion: 'reduce' })
+  const device = await browser.newContext({ baseURL, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } })
+  const second = await device.newPage()
   await signIn(second)
   await button(second, 'ร่าง (2)').click()
   const entry = (p: Page) => p.locator('.st-rows li').filter({ hasText: slug })
   await entry(second).getByRole('button', { name: 'เปิดร่าง' }).click()
+  await expect(second.getByRole('checkbox', { name: 'เว็บไซต์ธุรกิจ' })).toBeChecked()
   await button(second, 'ตัวอย่าง').click()
   await expect(second.locator('.j-article h1')).toHaveText(title)
   await button(second, 'English').click()
   await expect(second.locator('.j-article h1')).toHaveText(englishTitle)
   await button(second, 'ตรวจและเผยแพร่').click()
+  await expect(second.locator('.st-tips')).toContainText('คำโปรยซ้ำกับ website-budget')
+  await expect(second.locator('.st-review')).toContainText('บริการที่เกี่ยวข้อง · เว็บไซต์ธุรกิจ')
+  await accessible(second)
   await button(second, 'เผยแพร่ทั้งสองภาษา').click()
   await expect(second.locator('.st-notice')).toContainText('เผยแพร่ทั้งสองภาษาแล้ว')
   await verifyPublic(true)
@@ -135,6 +176,8 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
   await entry(second).getByRole('button', { name: 'แก้ไข' }).click()
   const revised = title + ' รุ่นแก้ไข'
   await second.getByLabel('ชื่อบทความ', { exact: true }).fill(revised)
+  await second.getByRole('checkbox', { name: 'เว็บไซต์ธุรกิจ' }).uncheck()
+  await second.getByRole('checkbox', { name: 'ระบบจัดการธุรกิจ' }).check()
   await button(second, 'ตรวจและเผยแพร่').click()
   await button(second, 'อัปเดตบทความ').click()
   await expect(entry(second).locator('h2')).toHaveText(revised)
@@ -168,6 +211,18 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
   await button(second, 'ลบร่าง').click()
   await expect(button(second, 'ร่าง (0)')).toBeVisible()
 
+  await button(second, 'ดูสถิติและการค้นหา').click()
+  await second.locator('.st-setup summary').first().click()
+  await expect(second.locator('.st-proofs [name=google]')).toHaveValue(google)
+  for (const name of ['google', 'bing']) await second.locator('.st-proofs [name=' + name + ']').clear()
+  await second.locator('.st-proofs [name=current]').fill(password)
+  second.once('dialog', d => d.accept())
+  await button(second, 'บันทึกแท็กยืนยันเว็บไซต์').click()
+  await expect(second.locator('.st-setup [role=status]')).toBeVisible()
+  const clean = await (await request.get('/')).text()
+  expect(clean.includes(google) || clean.includes(bing)).toBe(false)
+  await button(second, 'ซ่อนสถิติ').click()
+
   await button(second, 'เปลี่ยนรหัสผ่าน').click()
   const updated = randomBytes(23).toString('hex')
   await second.locator('input[name=current]').fill(password)
@@ -179,6 +234,6 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
   await button(second, 'ออกจากระบบ').click()
   await expect(button(second, 'เข้าสู่ระบบ')).toBeVisible()
   expect((await second.request.post(api, { headers, data })).status()).toBe(401)
-  await second.close()
+  await device.close()
   expect(failed).toEqual([])
 })

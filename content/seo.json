@@ -1,8 +1,8 @@
 {
   "personSummary": "Rachaphol Plookaom is a Bangkok-based frontend developer at Unixdev Co., Ltd. who moved into software from biology: a B.Sc. in Biological Sciences from Mahidol University, then the TechUp coding bootcamp in 2023.",
-  "homeTitle": "Rachaphol Plookaom — Biologist turned Frontend Developer",
+  "homeTitle": "Rachaphol Plookaom | Frontend Developer in Bangkok",
   "defaultTitle": "Rachaphol Plookaom — Frontend Developer",
-  "defaultDescription": "Biologist turned frontend developer in Bangkok, building fast, accessible web and mobile products with React, Next.js, TypeScript, Go, and Flutter.",
+  "defaultDescription": "Bangkok frontend developer building business websites and web apps with React, Next.js and TypeScript. Explore projects, services and engineering notes.",
   "socialDescription": "Biologist turned frontend developer in Bangkok, building fast, accessible web and mobile products.",
   "keywords": [
     "frontend developer",
@@ -41,33 +41,33 @@
   "pages": [
     {
       "path": "/about",
-      "title": "About",
-      "description": "About Rachaphol Plookaom: B.Sc. Biological Sciences at Mahidol University, TechUp coding bootcamp in 2023, now a frontend developer at Unixdev in Bangkok."
+      "title": "About my work as a frontend developer",
+      "description": "From biological sciences at Mahidol University to frontend development in Bangkok. See the projects, experience and technical decisions behind my work."
     },
     {
       "path": "/projects",
-      "title": "Projects",
-      "description": "Web and mobile projects by Rachaphol Plookaom, built with React, Next.js, TypeScript, Go and Flutter, with live demos and source code on GitHub."
+      "title": "Web and mobile development projects",
+      "description": "Explore case studies with screenshots, code and design decisions, from a café planning tool to a 3D printing website and a point-of-sale system."
     },
     {
       "path": "/services",
-      "title": "Services",
-      "description": "Business websites, interactive web products and connected business tools by Rachaphol Plookaom. Clear deliverables, relevant project examples and a scoped handoff."
+      "title": "Web development services in Bangkok",
+      "description": "Choose a business website, interactive web app or internal business system. Compare deliverables, see real examples and prepare a project brief."
     },
     {
       "path": "/booking",
-      "title": "Book a call",
-      "description": "Book a 15 to 60 minute call with Rachaphol Plookaom to discuss a project, a collaboration or a technical review. Replies usually within 24 hours."
+      "title": "Book a web development consultation",
+      "description": "Choose a 15, 30, 45 or 60 minute call to discuss a website, app or technical review. See what to prepare and send a meeting request."
     },
     {
       "path": "/contact",
-      "title": "Contact",
-      "description": "Contact Rachaphol Plookaom, a frontend developer in Bangkok, about freelance projects or full-time roles by email, phone or the contact form."
+      "title": "Contact a Bangkok frontend developer",
+      "description": "Discuss a freelance website, web app or full-time role with Rachaphol Plookaom in Bangkok. Send a brief by email or use the contact form."
     },
     {
       "path": "/journal",
-      "title": "Engineering journal",
-      "description": "Practical notes on Next.js, mobile 3D, bilingual SEO and website planning. Explore code, calculators and lessons from Rachaphol’s projects."
+      "title": "Web development guides and case notes",
+      "description": "Practical guides to Next.js, bilingual SEO, accessibility and mobile 3D. Try working examples and learn how to scope a business website."
     }
   ]
 }

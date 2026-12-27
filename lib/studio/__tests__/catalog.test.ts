@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { seedDocuments } from '@/lib/content/journal'
-import { commitEdit, editCatalog, editSchema, loadCatalog, publicDocuments, seedCatalog } from '../catalog'
+import { commitEdit, editCatalog, editSchema, loadCatalog, publicDocuments, seedCatalog, updateVerification } from '../catalog'
 import { Conflict, configuredStorage, diskStorage, StoreUnavailable, type Storage } from '../storage'
 import { newEntry } from '../drafts'
 
@@ -81,13 +81,38 @@ describe('private journal catalogue', () => {
     } finally { vi.unstubAllEnvs() }
   })
 
+  it('only announces public URL transitions and never sends private catalog identifiers', async () => {
+    const directory = mkdtempSync(join(tmpdir(), 'journal-visibility-'))
+    try {
+      const storage = diskStorage(directory)
+      await storage.write('catalog', seed, null)
+      const proof = { google: 'local-test-012345678901234567', bing: '' }
+      const saved = await updateVerification(storage, proof, null)
+      await expect(updateVerification(storage, proof, null)).rejects.toThrow(Conflict)
+      const { slug } = original
+      let revision = version
+      for (const action of ['hide','trash','restore','show','trash','purge'] as const) {
+        const before = publicDocuments((await loadCatalog(storage)).value)
+        const result = await commitEdit(storage, { action, slug, revision })
+        const after = publicDocuments(result.catalog)
+        expect(result.publicChange).toBe(before.length === after.length ? null : slug)
+        expect(result.catalog.verification).toEqual(saved)
+        expect(JSON.stringify(after)).not.toContain(proof.google)
+        revision = result.catalog.articles[0]?.revision ?? revision
+      }
+      await updateVerification(storage, { google: '', bing: '' }, saved.revision)
+      expect((await loadCatalog(storage)).value.articles).toEqual([])
+    } finally { rmSync(directory, { recursive: true }) }
+  })
+
   it('conditionally writes the whole record when two editors load the same revision', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'journal-disk-'))
     try {
       const storage = diskStorage(directory)
       await storage.write('catalog', seed, null)
       const original = await loadCatalog(storage)
-      const changed = await commitEdit(storage, { ...initial, action: 'save' })
+      const { catalog: changed, publicChange } = await commitEdit(storage, { ...initial, action: 'save' })
+      expect(publicChange).toBeNull()
       await expect(storage.write('catalog', seed, original.etag)).rejects.toThrow(Conflict)
       expect((await loadCatalog(storage)).value).toEqual(changed)
     } finally { rmSync(directory, { recursive: true }) }

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { ProjectList } from '@/components/projects/ProjectList'
-import { BreadcrumbStructuredData, ProjectsStructuredData } from '@/components/seo/structured-data'
+import { PageStructuredData, BreadcrumbStructuredData, ProjectsStructuredData } from '@/components/seo/structured-data'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { getProjectArchive } from '@/lib/data/projects-data'
 import { getProjectStories } from '@/lib/data/featured-projects'
@@ -43,6 +43,7 @@ export default async function ProjectsPage({ locale = 'en' }: { locale?: Locale 
         </nav>
       )}
       {projects.length > 0 && <ProjectList projects={projects} locale={locale} />}
+      <PageStructuredData locale={locale} path="/projects" />
       <BreadcrumbStructuredData name={th ? 'ผลงาน' : 'Projects'} path="/projects" locale={locale} />
       <ProjectsStructuredData projects={projects} locale={locale} />
     </div>

@@ -1,5 +1,6 @@
 import { SITE_URL } from '@/lib/constants'
 import { liveArticles } from '@/lib/journal/live'
+import { serviceParams } from '@/lib/content/services'
 import { readProjects } from '@/lib/content/projects'
 import { SEO_PAGE_PATHS } from '@/lib/content/schemas'
 import { localPath } from '@/lib/i18n'
@@ -11,6 +12,7 @@ export async function GET() {
   if (dates.length) modified.set('/journal', dates[dates.length - 1])
   const paths = [
     '/', ...SEO_PAGE_PATHS,
+    ...serviceParams().map(({ slug }) => '/services/' + slug),
     ...readProjects().map(project => '/projects/' + project.slug),
     ...articles.map(article => '/journal/' + article.slug),
   ]

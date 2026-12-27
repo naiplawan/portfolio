@@ -19,7 +19,7 @@ Live: https://rachaphol.vercel.app
 - **Project archive** — public GitHub repositories refresh hourly. Local corrections, Thai descriptions and a labeled fallback keep the archive useful when GitHub is unavailable.
 - **Contact** — send via EmailJS when configured. Otherwise, use the email link or copy the address. Booking and project links prefill the subject.
 - **Accessibility and motion** — keyboard navigation, an interactive pixel guide, light and dark themes, reduced motion and a native mobile menu before hydration.
-- **Discovery** — structured data, a bilingual sitemap, `llms.txt`, a web manifest and a generated Open Graph image.
+- **[Search and discovery](#search-and-discovery)** — bilingual service guides with linked answers, author and project data, localized share images, a sitemap and IndexNow updates.
 
 ## Getting started
 
@@ -43,7 +43,7 @@ Use Node.js 24 and pnpm 10.29.2. The default build works without credentials. Pr
 | `GITHUB_TOKEN` | Optional server-side token for GitHub API requests |
 | `BLOB_READ_WRITE_TOKEN` | Server only. Connect a private Vercel Blob store to Production for [Journal Studio](#blog-and-journal-studio). Keep this out of previews, CI and client bundles. |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Optional Google Analytics ID |
-| `GOOGLE_VERIFICATION_CODE`, `BING_VERIFICATION_CODE` | Optional public HTML verification values for Search Console and Bing Webmaster Tools |
+| `GOOGLE_VERIFICATION_CODE`, `BING_VERIFICATION_CODE` | Optional host-level HTML verification values. The owner can also add public tags in Studio. |
 | `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | [Production editor](#editing-content). Missing credentials disable both the admin and the API with HTTP 404. |
 | `NEXT_PUBLIC_KEYSTATIC_STORAGE` | Set to `github` to use the GitHub-mode admin under `pnpm dev` |
 
@@ -126,9 +126,9 @@ The simulator on the home page follows the featured Perd Wai entry. Its full cas
 
 ### Blog and Journal Studio
 
-The owner can [sign in to Studio](https://rachaphol.vercel.app/studio) to write, preview, back up, publish, hide or restore bilingual posts. See the [Thai editorial guide](docs/journal-studio.md). A content edit needs no GitHub account, pull request or deployment. Drafts autosave separately from live articles. Publishing refreshes both language pages, the home pages, feeds, sitemap, social images and `llms.txt`. Dates are display values and do not schedule publication.
+The owner can [sign in to Studio](https://rachaphol.vercel.app/studio) to write, preview, back up, publish, hide or restore bilingual posts. See the [Thai editorial guide](docs/journal-studio.md). A content edit needs no GitHub account, pull request or deployment. Drafts autosave separately from live articles. Publishing refreshes both language pages, related service guides, the home pages, feeds, sitemap, social images and both search profiles. Dates are display values and do not schedule publication.
 
-**Provisioning a new production store** requires a private [Vercel Blob](https://vercel.com/docs/vercel-blob/using-blob-sdk) store linked only to Production. Supply its `BLOB_READ_WRITE_TOKEN` to a trusted local process through a protected environment, then run `pnpm exec tsx scripts/setup-studio.ts --production` before deployment. The script creates the catalog from `content/journal/` only when missing and leaves an existing account alone. The initial link is written to `~/Downloads/Journal-Studio-Access/Activate.html`. Keep this private, open it locally, set a password of at least 15 characters and delete the used file. The production origin is `https://rachaphol.vercel.app`. Keep the provisioning script and canonical site URL in sync if the domain changes.
+**Provisioning a new production store** requires a private [Vercel Blob](https://vercel.com/docs/vercel-blob/using-blob-sdk) store linked only to Production. Supply its `BLOB_READ_WRITE_TOKEN` to a trusted local process through a protected environment, then run `pnpm exec tsx scripts/setup-studio.ts --production` before deployment. The script creates the catalog from `content/journal/` only when missing and leaves an existing account alone. The initial link is written to `~/Downloads/Journal-Studio-Access/Activate.html`. Keep this private, open it locally, set a password of at least 15 characters and delete the used file. The production origin is `https://rachaphol.vercel.app`. Keep the production origin and canonical site URL in sync if the domain changes.
 
 **Account recovery** is reserved for a trusted owner with the store credential. Use `pnpm exec tsx scripts/setup-studio.ts --production --reset-access` to revoke the current password, pending activation and all sessions. Open the new timestamped activation file in the same directory. This preserves the article catalog. Routine password changes are available inside Studio. Sessions expire after 12 hours.
 
@@ -137,6 +137,14 @@ The owner can [sign in to Studio](https://rachaphol.vercel.app/studio) to write,
 **Local testing.** Run `pnpm studio`, then open `.studio-local/Activate.html` to set a separate development password for [the sandbox](http://127.0.0.1:3377/studio). Development data stays in the ignored `.studio-local/` directory. Normal builds without production access and Vercel previews read seed articles with the management API disabled. After `pnpm build`, use `pnpm test:studio` to test publishing against a disposable local catalog.
 
 The canonical lists remain `/journal` and `/th/journal`. The short links `/blog`, `/th/blog`, `/rss.xml` and `/th/rss.xml` redirect to the corresponding lists or feeds. Vercel Web Analytics runs only on the production deployment. Configure the optional GA4 ID for article completion, copy, example and contact events. The Studio runs outside the analytics layout.
+
+### Search and discovery
+
+- Edit service questions, short answers, example projects and default article links in `content/services.json` and `content/th/services.json` or through Keystatic. Keep the same URL slug and example project in both languages. The service page and its structured data use the same copy. In Studio, select **บริการที่เกี่ยวข้อง** to override the defaults for an article in both languages. An empty selection removes its links. Hidden or removed articles drop out automatically. The review step flags repeated titles and descriptions without blocking publication.
+- Use [the sitemap](https://rachaphol.vercel.app/sitemap.xml) to find public URLs and their language equivalents. The [English](https://rachaphol.vercel.app/llms.txt) and [Thai](https://rachaphol.vercel.app/th/llms.txt) Markdown profiles link to the same services, articles, project sources and answers. The HTML pages remain the primary source.
+- To verify ownership, add the URL prefix `https://rachaphol.vercel.app/` in [Google Search Console](https://search.google.com/search-console) and the site in [Bing Webmaster Tools](https://www.bing.com/webmasters/). Choose HTML tag verification. In [Studio](https://rachaphol.vercel.app/studio) open **ดูสถิติและการค้นหา** → **ตั้งค่าการค้นหาและส่งแผนผังเว็บไซต์**. Paste your own tag or its public `content` value for each service, confirm your Studio password and save. Only public tag values belong in those fields. Studio updates both home pages without a deployment and preserves host-level tags.
+- Return to each provider to finish verification, leave the tags in place and submit `https://rachaphol.vercel.app/sitemap.xml` under **Sitemaps**. Compare queries, clicks, referrals and citations in the available reports. A successful submission does not guarantee indexing, rank or citation.
+- On production, changes to a public article notify [IndexNow](https://www.indexnow.org/documentation) of both article URLs and the two journal lists after the edit succeeds. Private draft saves do not send updates. The public proof at `/indexnow.txt` only identifies the site for IndexNow. Keep the production origin in `lib/constants.ts` in sync with the canonical domain. Provider outages do not block publishing.
 
 ### Keystatic
 
@@ -172,7 +180,7 @@ The navigation labels, form labels, section headings, 404 text and résumé PDF 
 
 Keep the pull request requirement and **Verify** on `main`. In the Vercel project, keep `main` as the production branch, Git deployment status events enabled and [system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables) exposed to builds. The build writes `VERCEL_GIT_COMMIT_SHA` into the public `X-Portfolio-Revision` response header. If the production domain changes, update `NEXT_PUBLIC_APP_URL` and [the smoke test URL](playwright.production.config.ts) together.
 
-The live checks use read-only requests. They verify the deployed revision on both home pages, exercise the 3D lab, compare the sitemap with the content files, open each listed page and check the social card and fallback images. To check a specific release locally, run `EXPECTED_REVISION=$(git rev-parse origin/main) pnpm test:production` with an up-to-date `origin/main`.
+The live checks use read-only requests. They verify the deployed revision on both home pages, exercise the 3D lab, compare the sitemap with the content files, open each listed page and check its title, canonical URL, language alternates, structured data and social images. They also check both discovery profiles, the IndexNow proof, the journal feeds and access restrictions for Studio. To check a specific release locally, run `EXPECTED_REVISION=$(git rev-parse origin/main) pnpm test:production` with an up-to-date `origin/main`.
 
 ### If a check fails
 

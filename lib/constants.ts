@@ -27,7 +27,8 @@ export const PHONE = {
 export const FIRST_NAME = SITE.name.trim().split(/\s+/)[0];
 
 // Site URLs
-export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://rachaphol.vercel.app').replace(/\/+$/, '');
+export const PRODUCTION_URL = 'https://rachaphol.vercel.app';
+export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || PRODUCTION_URL).replace(/\/+$/, '');
 
 // Resume Path
 export const RESUME_PATH = '/Rachaphol_Resume.pdf';

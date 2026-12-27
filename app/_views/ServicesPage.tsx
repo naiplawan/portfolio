@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/ui/section-heading';
-import { BreadcrumbStructuredData } from '@/components/seo/structured-data';
+import { BreadcrumbStructuredData, JsonLd } from '@/components/seo/structured-data';
 import { ROUTES } from '@/lib/constants/routes';
+import { serviceCatalog } from '@/lib/service-schema'
+import { servicePath } from '@/lib/content/services'
 import { contentFor } from '@/lib/content'
 import { localPath, type LocalizedProps } from '@/lib/i18n'
 
@@ -13,10 +15,11 @@ export default function ServicesPage({ locale }: LocalizedProps) {
 
   return (
     <>
+      <JsonLd data={serviceCatalog(locale)} />
       <BreadcrumbStructuredData locale={locale} name={th ? 'บริการ' : 'Services'} path="/services" />
       <section className="container-premium pt-[clamp(4rem,10vw,8rem)]">
-        <SectionHeading as="h1" label={th ? 'บริการ' : 'Services'} title={th ? 'จากโจทย์ของคุณสู่เว็บที่พร้อมใช้' : 'From a clear brief to a working product'}>
-          {th ? 'ผมช่วยธุรกิจและทีมผลิตภัณฑ์วางแผนและพัฒนาซอฟต์แวร์ ก่อนเริ่มงานเราจะตกลงขอบเขตงาน สิ่งที่ส่งมอบ และกำหนดเวลาร่วมกัน' : 'I help businesses and product teams plan and build software. We agree on scope, deliverables and a timeline before work starts.'}
+        <SectionHeading as="h1" label={th ? 'บริการ' : 'Services'} title={th ? 'บริการทำเว็บไซต์และเว็บแอป' : 'Web development services'}>
+          {th ? 'ผมเป็นนักพัฒนาเว็บในกรุงเทพฯ รับทำเว็บไซต์ธุรกิจ เว็บแอป และระบบหลังบ้าน เลือกดูตัวอย่างงาน สิ่งที่จะได้รับ และข้อมูลที่ควรเตรียมก่อนขอราคา' : 'I’m a frontend developer in Bangkok. I build business websites, interactive web apps and internal tools. Compare the deliverables, see a working example and find out what to include in your brief.'}
         </SectionHeading>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
           <Link href={contact} className="inline-flex h-11 items-center gap-2 rounded-lg bg-foreground px-5 text-background transition-opacity hover:opacity-85 motion-safe:active:translate-y-px">
@@ -33,7 +36,13 @@ export default function ServicesPage({ locale }: LocalizedProps) {
             <li key={service.title} className="grid gap-6 border-b border-[hsl(var(--rule))] py-10 md:grid-cols-[1fr_2fr] md:gap-12">
               <div>
                 <span className="pixel-label text-[hsl(var(--accent))]">0{index + 1}</span>
-                <h3 className="mt-3 font-display text-3xl tracking-tight">{service.title}</h3>
+                <h3 className="mt-3 font-display text-3xl tracking-tight">
+                  <Link className="hover:text-accent" href={servicePath(service, locale)}>{service.title}</Link>
+                </h3>
+                <Link href={servicePath(service, locale)} className="ed-link mt-3 inline-flex min-h-11 items-center gap-2 text-sm">
+                  {th ? 'รายละเอียดและคำถามที่พบบ่อย' : 'Scope and common questions'}
+                  <span className="sr-only">{service.title}</span><ArrowUpRight size={15} aria-hidden />
+                </Link>
               </div>
               <div>
                 <dl className="space-y-5 leading-relaxed">

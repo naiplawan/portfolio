@@ -292,9 +292,31 @@ test('walking guide changes equipment and jumps to the next section without moti
 })
 
 test('unknown content has a localized HTTP 404 instead of a soft success', async ({ page }) => {
-  for (const path of ['/nothing', '/th/unlisted', '/projects/missing-case', '/th/journal/no-such-entry']) {
+  for (const path of ['/nothing', '/th/unlisted', '/projects/missing-case', '/th/journal/no-such-entry',
+    '/services/missing', '/th/services/missing']) {
     expect((await page.goto(path))?.status()).toBe(404)
     await expect(page.locator('html')).toHaveAttribute('lang', path.startsWith('/th') ? 'th' : 'en')
     await expect(page.locator('main h1')).toContainText(path.startsWith('/th') ? 'ไม่พบ' : 'Specimen')
   }
+})
+
+test('a buyer can follow a service answer across languages and request a quote', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/services')
+  const path = '/services/business-websites'
+  await page.locator('main a[href="' + path + '"]').first().click()
+  await expect(page).toHaveURL(path)
+  await page.locator('#question-1 h3 a').click()
+  await expect(page).toHaveURL(path + '#question-1')
+  await page.locator('a[hreflang=th]').click()
+  await expect(page).toHaveURL('/th' + path + '#question-1')
+  await expect(page.locator('#question-1 p')).toBeVisible()
+  await expect(page.locator('main a[href="/th/projects/layer-3d"]')).toBeVisible()
+  await page.getByRole('link', { name: 'ขอประเมินงาน' }).click()
+  await expect(page).toHaveURL(/\/th\/contact\?subject=/)
+  const subject = new URL(page.url()).searchParams.get('subject')
+  expect(subject).toBe('สนใจเว็บไซต์ธุรกิจ')
+  const mail = page.locator('main a[href^="mailto:"]').first()
+  await expect(mail).toHaveAttribute('href', /\?subject=/)
+  expect(decodeURIComponent((await mail.getAttribute('href'))!)).toContain(subject)
 })

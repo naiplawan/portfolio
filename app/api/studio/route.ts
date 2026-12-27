@@ -1,8 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { SITE_URL } from '@/lib/constants'
-import { refreshJournal } from '@/lib/journal/live'
+import { notifyArticleChange } from '@/lib/indexnow'
+import { refreshJournal, refreshVerification } from '@/lib/journal/live'
 import { authenticate, authSchema, requireSession, sessionSeconds, Throttled, Unauthorized } from '@/lib/studio/auth'
-import { commitEdit, editSchema, loadCatalog } from '@/lib/studio/catalog'
+import { commitEdit, editSchema, loadCatalog, updateVerification } from '@/lib/studio/catalog'
+import { proofRequest } from '@/lib/studio/verification'
 import { configuredStorage, Conflict, LimitExceeded } from '@/lib/studio/storage'
 
 export const runtime = 'nodejs'
@@ -49,13 +51,13 @@ export async function POST(request: NextRequest) {
     const production = process.env.VERCEL_ENV === 'production'
     if (!trustedRequest(request.headers, production)) return reply({ error: 'origin' }, 403)
     const name = production ? '__Host-journal' : 'journal-sandbox'
+    const address = production ? request.headers.get('x-vercel-forwarded-for') || 'unknown' : 'sandbox'
     const session = request.cookies.get(name)?.value
     const body = await payload(request)
     if (!body || typeof body.action !== 'string') return reply({ error: 'invalid' }, 400)
     if (['activate', 'login', 'logout', 'changePassword'].includes(body.action)) {
       const input = authSchema.safeParse(body)
       if (!input.success) return reply({ error: 'invalid' }, 400)
-      const address = production ? request.headers.get('x-vercel-forwarded-for') || 'unknown' : 'sandbox'
       const token = await authenticate(store, input.data, address, session)
       const response = reply({ ok: true })
       response.cookies.set(name, token ?? '', {
@@ -74,12 +76,24 @@ export async function POST(request: NextRequest) {
     }
     await requireSession(store, session)
     if (body.action === 'read') return reply((await loadCatalog(store)).value)
+    if (body.action === 'verifySite') {
+      const proof = proofRequest.safeParse(body)
+      if (!proof.success) return reply({ error: 'invalid' }, 400)
+      const { current, revision, google, bing } = proof.data
+      await authenticate(store, { action: 'confirm', current }, address, session)
+      const updated = await updateVerification(store, { google, bing }, revision)
+      refreshVerification()
+      return reply(updated)
+    }
     const parsed = editSchema.safeParse(body)
     if (!parsed.success) return reply({ error: 'invalid' }, 400)
     const edit = parsed.data
-    const catalog = await commitEdit(store, edit)
+    const { catalog, publicChange } = await commitEdit(store, edit)
     if (edit.action === 'save') return reply(catalog.drafts[0])
-    if (edit.action !== 'discard') refreshJournal(edit.slug)
+    if (publicChange) {
+      refreshJournal(publicChange)
+      if (production) after(() => notifyArticleChange(publicChange))
+    }
     return reply(catalog)
   } catch (error) {
     if (error instanceof Unauthorized) return reply({ error: 'unauthorized' }, 401)

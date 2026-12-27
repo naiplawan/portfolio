@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { PRODUCTION_URL } from '../lib/constants'
 import { seedDocuments } from '../lib/content/journal'
 import { seedCatalog, loadCatalog } from '../lib/studio/catalog'
 import { newOwner } from '../lib/studio/auth'
@@ -14,7 +15,7 @@ async function main() {
   }
   const dir = resolve('.studio-local')
   const store = local ? diskStorage(dir) : privateStorage(process.env.BLOB_READ_WRITE_TOKEN!)
-  const site = local ? 'http://127.0.0.1:3377' : 'https://rachaphol.vercel.app'
+  const site = local ? 'http://127.0.0.1:3377' : PRODUCTION_URL
   const output = local ? dir : join(homedir(), 'Downloads', 'Journal-Studio-Access')
   const existing = await store.read('catalog')
   if (!existing) await store.write('catalog', seedCatalog(seedDocuments()), null)

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/ui/section-heading';
-import { BreadcrumbStructuredData } from '@/components/seo/structured-data';
+import { PageStructuredData, BreadcrumbStructuredData } from '@/components/seo/structured-data';
 import { ROUTES } from '@/lib/constants/routes';
 import { contentFor } from '@/lib/content'
 import { localPath, type LocalizedProps } from '@/lib/i18n'
@@ -17,6 +17,7 @@ export default function BookingPage({ locale }: LocalizedProps) {
 
   return (
     <div className="container-premium section-padding">
+      <PageStructuredData locale={locale} path="/booking" />
       <BreadcrumbStructuredData locale={locale} name={th ? 'นัดคุย' : 'Book a call'} path="/booking" />
       <SectionHeading as="h1" label={th ? 'นัดหมาย' : 'Booking'} title={th ? 'นัดเวลาคุยกัน' : 'Schedule a call'}>
         {th ? 'เลือกเวลาที่ต้องการแล้วส่งข้อความสั้น ๆ ผมจะยืนยันวันเวลาที่สะดวกตรงกัน ปกติผมตอบภายใน 24 ชั่วโมง' : 'Choose a call length and send a short request. I’ll confirm a time that works for both of us. I usually reply within 24 hours.'}

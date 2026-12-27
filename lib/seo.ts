@@ -1,3 +1,4 @@
+import { pageTitle } from './page-title';
 import type { Metadata } from 'next';
 import { FIRST_NAME, PROFESSIONAL_INFO, SITE_URL, SOCIAL_LINKS } from './constants';
 import { localPath, type Locale } from './i18n';
@@ -26,6 +27,7 @@ interface PageMetadataInput {
   description: string;
   /** Path from the site root, e.g. `/about` */
   path: string;
+  image?: { url: string; alt: string };
 }
 
 export function alternates(path: string, locale: Locale) {
@@ -36,25 +38,42 @@ export function alternates(path: string, locale: Locale) {
   };
 }
 
-export function pageMetadata({ title, description, path }: PageMetadataInput, locale: Locale = 'en'): Metadata {
-  const fullTitle = path === '/' ? title : `${title} | ${PROFESSIONAL_INFO.name}`;
+export function pageMetadata({ title, description, path, image }: PageMetadataInput, locale: Locale = 'en'): Metadata {
+  const images = [{ width: 1200, height: 630, ...(image ?? { url: OG_IMAGE, alt: PROFESSIONAL_INFO.name + ' — Portfolio' }) }]
+  const fullTitle = path === '/' ? title : pageTitle(title);
   return {
     title: { absolute: fullTitle },
     description,
     alternates: alternates(path, locale),
     openGraph: {
       title: fullTitle, description, url: localPath(locale, path),
-      type: path === '/' ? 'profile' : 'website',
+      type: path === '/' || path === '/about' ? 'profile' : 'website',
+      siteName: PROFESSIONAL_INFO.name,
+      alternateLocale: locale === 'th' ? 'en_US' : 'th_TH',
       locale: locale === 'th' ? 'th_TH' : 'en_US',
-      images: [OG_IMAGE],
+      images,
     },
-    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [OG_IMAGE] },
+    twitter: { card: 'summary_large_image', title: fullTitle, description, images },
   };
 }
 
-export function homeMetadata(locale: Locale): Metadata {
-  const { homeTitle, personSummary } = contentFor(locale).seo;
-  return pageMetadata({ title: homeTitle, description: personSummary, path: '/' }, locale);
+// Verification values are public by design. Preserve any values already installed by the host.
+function verificationTags(proofs?: { google: string; bing: string } | null): Metadata['verification'] {
+  const unique = (...values: (string | undefined)[]) => [...new Set(values.filter((v): v is string => !!v))]
+  const google = unique(process.env.GOOGLE_VERIFICATION_CODE, proofs?.google)
+  const bing = unique(process.env.BING_VERIFICATION_CODE, proofs?.bing)
+  return {
+    google: google.length ? google : undefined,
+    other: bing.length ? { 'msvalidate.01': bing } : undefined,
+  }
+}
+
+export function homeMetadata(locale: Locale, proofs?: { google: string; bing: string } | null): Metadata {
+  const { homeTitle, defaultDescription } = contentFor(locale).seo;
+  return {
+    ...pageMetadata({ title: homeTitle, description: defaultDescription, path: '/' }, locale),
+    verification: verificationTags(proofs),
+  };
 }
 
 export function pageSeo(path: SeoPagePath, locale: Locale = 'en'): Metadata {
@@ -75,8 +94,8 @@ export function siteGraph(locale: Locale = 'en') {
         '@type': 'Person',
         '@id': SCHEMA_IDS.person,
         name: PROFESSIONAL_INFO.name,
-        url: SITE_URL,
-        image: `${SITE_URL}/opengraph-image`,
+        url: SITE_URL + localPath(locale, '/about'),
+        mainEntityOfPage: [SITE_URL + '/about', SITE_URL + '/th/about'],
         jobTitle: PROFESSIONAL_INFO.title,
         description: personSummary,
         email: `mailto:${SOCIAL_LINKS.email}`,
@@ -95,7 +114,7 @@ export function siteGraph(locale: Locale = 'en') {
             recognizedBy: { '@type': 'CollegeOrUniversity', name: degree.organization },
           },
         }),
-        knowsAbout: KNOWS_ABOUT,
+        knowsAbout: contentFor(locale).seo.knowsAbout,
         sameAs: SAME_AS,
       },
       {
@@ -128,7 +147,7 @@ export function rootMetadata(locale: Locale): Metadata {
     },
     description: SEO.defaultDescription,
     keywords: SEO.keywords,
-    authors: [{ name: PROFESSIONAL_INFO.name, url: SITE_URL }],
+    authors: [{ name: PROFESSIONAL_INFO.name, url: SITE_URL + localPath(locale, '/about') }],
     creator: PROFESSIONAL_INFO.name,
     publisher: PROFESSIONAL_INFO.name,
     formatDetection: {
@@ -161,10 +180,7 @@ export function rootMetadata(locale: Locale): Metadata {
         'max-snippet': -1,
       },
     },
-    verification: {
-      google: process.env.GOOGLE_VERIFICATION_CODE || undefined,
-      other: process.env.BING_VERIFICATION_CODE ? { 'msvalidate.01': process.env.BING_VERIFICATION_CODE } : undefined,
-    },
+    verification: verificationTags(),
     icons: {
       icon: [
         { url: '/icons/icon.svg', sizes: 'any', type: 'image/svg+xml' },
