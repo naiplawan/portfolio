@@ -4,6 +4,7 @@
 
 ### Added
 
+- Verify Vercel previews before merging and check the deployed commit, bilingual pages and interactive 3D lab on the public domain after release.
 - Publish English and Thai routes for every portfolio page with localized metadata and a language switcher.
 - Add four project detail pages, interactive screenshot previews, a six-month Perd Wai example and an Engineering Journal with measured results.
 - Add a scroll-aware pixel guide, browser tests for both languages and editable translations in Keystatic.

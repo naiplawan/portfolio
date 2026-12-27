@@ -4,6 +4,8 @@ Personal portfolio of a frontend developer in Bangkok, built with Next.js 16, Re
 
 Live: https://rachaphol.vercel.app
 
+[![CI/CD](https://github.com/naiplawan/portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/naiplawan/portfolio/actions/workflows/ci.yml)
+
 ![Portfolio home page in light mode, with the interactive miniature 3D lab](docs/home.png)
 
 ## Features
@@ -56,7 +58,8 @@ In the [EmailJS template](https://www.emailjs.com/docs/user-guide/dynamic-variab
 | `pnpm test` / `pnpm test:run` | Vitest (watch / single run) |
 | `pnpm test:coverage` | Run Vitest with V8 coverage across the app, components and libraries |
 | `pnpm lab:posters` | Render the light and dark fallback images and the local Open Graph illustration with Chromium |
-| `pnpm test:browser` | Check the built production site in headless Chromium |
+| `pnpm test:browser` | Check a local production build in headless Chromium |
+| `pnpm test:production` | Run the read-only release checks on the public site |
 | `pnpm audit` / `pnpm audit --prod` | Check the lockfile against the package registry |
 
 Install the browser once with `pnpm exec playwright install --only-shell chromium`. Run `pnpm build` before `pnpm test:browser`. The suite starts its own local server on port 3310 and blocks external browser requests. It visits every published page, including the case studies and journal in both languages. Run other browser engines separately after installing them.
@@ -135,9 +138,25 @@ The navigation labels, form labels, section headings, 404 text and résumé PDF 
 4. Copy `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` from `.env` into the Vercel project's environment variables (Production, and Preview if you want to edit on previews), then redeploy.
 5. Protect `main` (require a pull request and the `Verify` check) so content changes always go through review and CI.
 
-## Deployment
+## CI/CD
 
-Deployed on Vercel. Set the environment variables above in the project settings, then push to the production branch or run `vercel --prod`.
+[GitHub Actions](.github/workflows/ci.yml) tests each pull request to `main`. [Vercel for GitHub](https://vercel.com/docs/git/vercel-for-github) builds previews on branch pushes and publishes the production branch. This integration is the only deployer. GitHub Actions uses the built-in read-only token and requires no Vercel token.
+
+| Event | What happens |
+| --- | --- |
+| Pull request | The required **Verify** job runs lint, TypeScript, unit tests with coverage, a Next.js build and Chromium tests against the merge result. For branches in this repository it also checks that Vercel successfully deployed the exact PR head to Preview. Protected previews can keep Vercel login enabled. Forks run the local checks without a preview requirement. |
+| Merge to `main` | Vercel starts publishing the merge commit. Actions reruns **Verify**, then **Check production** matches the Vercel deployment to that commit and checks the public domain. |
+| Manual run on `main` | [Run workflow](https://github.com/naiplawan/portfolio/actions/workflows/ci.yml) repeats both checks without publishing another build. |
+
+Keep the pull request requirement and **Verify** on `main`. In the Vercel project, keep `main` as the production branch, Git deployment status events enabled and [system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables) exposed to builds. The build writes `VERCEL_GIT_COMMIT_SHA` into the public `X-Portfolio-Revision` response header. If the production domain changes, update `NEXT_PUBLIC_APP_URL` and [the smoke test URL](playwright.production.config.ts) together.
+
+The live checks use read-only requests. They verify the deployed revision on both home pages, exercise the 3D lab, compare the sitemap with the content files, open each listed page and check the social card and fallback images. To check a specific release locally, run `EXPECTED_REVISION=$(git rev-parse origin/main) pnpm test:production` with an up-to-date `origin/main`.
+
+### If a check fails
+
+- Open the failed job. Actions retains coverage reports and failed browser screenshots and traces for seven days. Open a downloaded trace with `pnpm exec playwright show-trace path/to/trace.zip`.
+- On a deployment timeout, compare the commit and environment in Vercel with the job log. On a revision mismatch, check the live domain with `curl -sSI https://rachaphol.vercel.app/th`. Re-run the failed job after the correct version is live.
+- **Check production** runs after publication. If a release breaks the site, restore the previous working production deployment in Vercel and revert or fix the change through a new pull request.
 
 ## Author
 

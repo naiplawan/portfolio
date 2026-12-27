@@ -1,5 +1,7 @@
 import { env } from 'node:process'
 
+// The public site's response must identify the build that actually reached the domain.
+const revision = env.VERCEL_GIT_COMMIT_SHA
 const analyticsEnabled = Boolean(env.NEXT_PUBLIC_GA_MEASUREMENT_ID || env.NEXT_PUBLIC_GA_ID)
 const tagManager = analyticsEnabled ? ' https://www.googletagmanager.com' : ''
 const analytics = analyticsEnabled ? ' https://*.google-analytics.com https://*.analytics.google.com' : ''
@@ -106,6 +108,9 @@ const nextConfig = {
       {
         source: '/(.*)',
         headers: [
+          ...(revision && /^[0-9a-f]{40}$/.test(revision)
+            ? [{ key: 'X-Portfolio-Revision', value: revision }]
+            : []),
           {
             key: 'X-Content-Type-Options',
             value: 'nosniff',

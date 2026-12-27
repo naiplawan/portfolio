@@ -1,49 +1,106 @@
-name: CI
+name: CI/CD
 
 on:
-  push:
   pull_request:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  deployments: read
+  statuses: read
+
+concurrency:
+  group: portfolio-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
   verify:
+    # Required by branch protection. Keep this name stable.
     name: Verify
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          version: 10.29.2
+          persist-credentials: false
+      - uses: ./.github/actions/setup
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Type check
-        run: pnpm exec tsc --noEmit
-
-      - name: Run unit tests with coverage
-        run: pnpm test:coverage
-
-      - name: Build
-        run: pnpm build
+      - run: pnpm lint
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm test:coverage
+      - run: pnpm build
+        env:
+          VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
 
       - name: Install headless Chromium
         run: pnpm exec playwright install --with-deps --only-shell chromium
-
-      - name: Check the production site
+      - name: Test the local production build
         run: pnpm test:browser
+        env:
+          EXPECTED_REVISION: ${{ github.sha }}
+
+      # Vercel builds the PR head. Actions tests the synthetic merge commit.
+      # Forks may need separate Vercel approval and never need project secrets.
+      - name: Confirm Vercel preview
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: node scripts/check-vercel.ts Preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_SHA: ${{ github.event.pull_request.head.sha }}
+
+      - name: Save coverage and browser failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-${{ github.run_attempt }}
+          path: |
+            coverage/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  production:
+    name: Check production
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      # The existing Vercel Git integration deploys main once. This job verifies
+      # that exact release and its public domain, including on a manual recheck.
+      - name: Confirm Vercel production deployment
+        run: node scripts/check-vercel.ts Production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_SHA: ${{ github.sha }}
+
+      - name: Install headless Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Exercise the live site in English and Thai
+        run: |
+          pnpm test:production
+          echo 'Live checks passed on the [English](https://rachaphol.vercel.app/) and [Thai](https://rachaphol.vercel.app/th) sites.' >> "$GITHUB_STEP_SUMMARY"
+        env:
+          EXPECTED_REVISION: ${{ github.sha }}
+
+      - name: Save production failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-${{ github.run_attempt }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
