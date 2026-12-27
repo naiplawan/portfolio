@@ -1,7 +1,8 @@
-import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
+import { cardOptions, cardText } from '@/lib/card-graphics'
 import sharp from 'sharp'
+import { renderPageCard } from '@/app/opengraph-image/render'
 import { PROFESSIONAL_INFO, SITE_URL } from '@/lib/constants'
 import { contentFor } from '@/lib/content'
 import { getProjectStories } from '@/lib/data/featured-projects'
@@ -15,11 +16,11 @@ function cards(locale: Locale) {
   const cases = projects.map(project => ({
     slug: project.slug, kind: 'projects', project, heading: project.title, caption: project.headline,
   }))
-  const services = contentFor(locale).services.offers.flatMap(offer => {
+  const services = contentFor(locale).services.offers.map(offer => {
     const project = projects.find(p => offer.exampleHref === '/projects/' + p.slug)
-    return project ? [{
+    return {
       slug: offer.slug, kind: 'services', project, heading: offer.heading, caption: offer.exampleName,
-    }] : []
+    }
   })
   return [...cases, ...services]
 }
@@ -28,8 +29,6 @@ export function generateStaticParams() {
   return (['en', 'th'] as const).flatMap(locale =>
     cards(locale).map(({ kind, slug }) => ({ locale, kind, slug })))
 }
-
-const fontDir = join(process.cwd(), 'node_modules/@fontsource/noto-sans-thai/files')
 
 async function preview(file: string, slug: string) {
   const image = sharp(join(process.cwd(), 'public', file))
@@ -48,14 +47,12 @@ export async function GET(_request: Request, { params }: Props) {
   if (locale !== 'en' && locale !== 'th') return new Response(null, { status: 404 })
   const card = cards(locale).find(item => item.kind === kind && item.slug === slug)
   if (!card) return new Response(null, { status: 404 })
-  const [latin, thai, image] = await Promise.all([
-    readFile(join(fontDir, 'noto-sans-thai-latin-700-normal.woff')),
-    readFile(join(fontDir, 'noto-sans-thai-thai-700-normal.woff')),
+  if (!card.project) return renderPageCard('/services', locale, { heading: card.heading, title: card.caption })
+  const [options, image] = await Promise.all([
+    cardOptions(),
     preview(card.project.image, card.project.slug),
   ])
   const th = locale === 'th'
-  const words = (text: string) => th ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(text)]
-    .map(part => part.segment).join('\u200b') : text
   const size = card.heading.length > 52 ? 42 : card.heading.length > 21 ? 55 : 78
   const green = '#186736'
   return new ImageResponse(
@@ -69,9 +66,9 @@ export async function GET(_request: Request, { params }: Props) {
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexDirection: 'column', width: 538 }}>
           <div style={{ display: 'flex', fontSize: size, lineHeight: th ? 1.29 : 1.14, letterSpacing: th ? 0 : -1.6,
-            lineClamp: 4, wordBreak: 'break-word' }}>{words(card.heading)}</div>
+            lineClamp: 4, wordBreak: 'break-word' }}>{cardText(card.heading, locale)}</div>
           <div style={{ display: 'flex', color: '#55514b', fontSize: 26, marginTop: 20, lineHeight: 1.4,
-            lineClamp: 3, wordBreak: 'break-word' }}>{words(card.caption)}</div>
+            lineClamp: 3, wordBreak: 'break-word' }}>{cardText(card.caption, locale)}</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid #ccc8be', borderRadius: 10, overflow: 'hidden' }}>
           <div style={{ display: 'flex', alignItems: 'center', padding: '10px 14px', gap: 6, background: '#edeae5' }}>
@@ -85,9 +82,7 @@ export async function GET(_request: Request, { params }: Props) {
         <span>{new URL(SITE_URL).host}</span>
         <span style={{ color: green }}>{card.project.technologies.slice(0, 3).join(' · ')}</span>
       </div>
-    </div>, {
-      width: 1200, height: 630,
-      fonts: [{ name: 'Display', data: latin, weight: 700 }, { name: 'Thai', data: thai, weight: 700 }],
-    },
+    </div>,
+    options,
   )
 }

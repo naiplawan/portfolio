@@ -92,6 +92,7 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
   }
   await button(page, 'ซ่อนสถิติ').click()
 
+  const previewUrls = new Map<string, string>()
   async function verifyPublic(visible: boolean, text = title) {
     for (const path of routes) {
       const response = await request.get(path)
@@ -110,16 +111,22 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
         expect((await content.text()).includes('/journal/' + slug), listing).toBe(visible && service === listing)
       }
       const path = prefix + '/journal/' + slug
+      const imagePath = '/journal-card/' + (prefix ? 'th' : 'en') + '/' + slug
       const response = await request.get(path)
       expect(response.status(), path).toBe(visible ? 200 : 404)
       if (visible) {
         const body = await response.text()
         expect(body).toContain(prefix ? text : englishTitle)
         expect(body).toContain('href="' + service + '"')
+        const preview = new URL(body.match(/<meta property="og:image" content="([^"]+)"/)?.[1] || '')
+        expect(preview.pathname).toBe(imagePath)
+        expect(preview.search).toMatch(/^\?v=[a-f0-9]{12}$/)
+        previewUrls.set(prefix, preview.pathname + preview.search)
         const home = await request.get(prefix || '/')
         expect(await home.text()).toContain(path)
       }
-      const image = await request.get('/journal-card/' + (prefix ? 'th' : 'en') + '/' + slug)
+      // A hidden article must no longer serve its previously advertised URL.
+      const image = await request.get(previewUrls.get(prefix) ?? imagePath)
       expect(image.status(), 'social image for ' + path).toBe(visible ? 200 : 404)
       if (visible) expect(image.headers()['content-type']).toMatch(/^image\/png/)
     }
@@ -164,6 +171,7 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
   await button(second, 'เผยแพร่ทั้งสองภาษา').click()
   await expect(second.locator('.st-notice')).toContainText('เผยแพร่ทั้งสองภาษาแล้ว')
   await verifyPublic(true)
+  const initialUrls = new Map(previewUrls)
   // The old window still has the draft, but must not overwrite the publication.
   await page.getByLabel('ชื่อบทความ', { exact: true }).fill('Stale tab')
   await button(page, 'บันทึกร่าง').click()
@@ -182,6 +190,8 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
   await button(second, 'อัปเดตบทความ').click()
   await expect(entry(second).locator('h2')).toHaveText(revised)
   await verifyPublic(true, revised)
+  expect(previewUrls.get('/th')).not.toBe(initialUrls.get('/th'))
+  expect(previewUrls.get('')).toBe(initialUrls.get(''))
   await entry(second).getByRole('button', { name: 'ประวัติ' }).click()
   await expect(second.locator('.st-history')).toContainText(title)
 

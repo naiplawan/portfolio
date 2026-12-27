@@ -120,7 +120,7 @@ for (const path of publicPaths) {
     await page.setViewportSize(mobile)
     await page.goto(path)
     await page.locator('nav button[aria-label]').waitFor()
-    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.json')
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', path.startsWith('/th') ? '/th/manifest.json' : '/manifest.json')
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([])
