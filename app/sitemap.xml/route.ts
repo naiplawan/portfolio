@@ -1,11 +1,11 @@
 import { SITE_URL } from '@/lib/constants'
-import { getArticles } from '@/lib/content/journal'
+import { liveArticles } from '@/lib/journal/live'
 import { readProjects } from '@/lib/content/projects'
 import { SEO_PAGE_PATHS } from '@/lib/content/schemas'
 import { localPath } from '@/lib/i18n'
 
-export function GET() {
-  const articles = getArticles('en')
+export async function GET() {
+  const articles = await liveArticles('en')
   const modified = new Map(articles.map(a => ['/journal/' + a.slug, a.updated || a.date]))
   const dates = [...modified.values()].sort()
   if (dates.length) modified.set('/journal', dates[dates.length - 1])

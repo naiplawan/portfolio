@@ -5,14 +5,14 @@ import { ArticleContent } from '@/components/journal/ArticleContent'
 import { Illustration } from '@/components/journal/Illustration'
 import { BreadcrumbStructuredData, JsonLd } from '@/components/seo/structured-data'
 import { SITE_URL } from '@/lib/constants'
-import { getArticles } from '@/lib/content/journal'
+import { liveArticles } from '@/lib/journal/live'
 import { localPath, type Locale } from '@/lib/i18n'
 import { relatedTo } from '@/lib/journal/model'
 import { SCHEMA_IDS } from '@/lib/seo'
 import '@/components/journal/journal.css'
 
-export default function ArticlePage({ slug, locale }: { slug: string; locale: Locale }) {
-  const articles = getArticles(locale)
+export default async function ArticlePage({ slug, locale }: { slug: string; locale: Locale }) {
+  const articles = await liveArticles(locale)
   const article = articles.find(item => item.slug === slug)
   if (!article) notFound()
   const related = relatedTo(article, articles)

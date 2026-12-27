@@ -99,11 +99,11 @@ export function Settings({ item, change }: { item: Draft; change: (patch: Partia
       <Field label="ชื่อใน URL" value={item.slug} limit={86} placeholder="my-first-post" change={slug => change({ slug })} hint="ใช้ตัวพิมพ์เล็ก a–z ตัวเลข หรือขีดกลาง" />}
     <Select label="หมวดหมู่" value={entry.category} choices={categoryLabels} change={category => update({ category })} />
     <Field label="แท็ก" value={entry.tags.join(',')} change={s => update({ tags: s.split(',') })} placeholder="React, UX" hint="ใช้จุลภาคคั่น 1–8 แท็ก" />
-    <Field label="วันที่เผยแพร่" date value={entry.date} change={date => update({ date })} hint="วันที่แสดงในบทความ การเผยแพร่จะเกิดหลัง merge เท่านั้น" />
+    <Field label="วันที่เผยแพร่" date value={entry.date} change={date => update({ date })} hint="วันที่แสดงบนเว็บ กดเผยแพร่แล้วขึ้นเว็บทันที ไม่มีการตั้งเวลาล่วงหน้า" />
     <Field label="วันที่แก้ไข (ถ้ามี)" date value={entry.updated || ''} change={date => update({ updated: date || null })} />
     <label className="st-check"><input type="checkbox" checked={entry.featured} onChange={e => update({ featured: e.target.checked })} />แนะนำบนหน้ารวม</label>
     <small>ถ้าเลือกหลายเรื่อง ระบบจะแนะนำเรื่องล่าสุด</small>
-    {item.original && <Select label="เมื่อการเปลี่ยนแปลงนี้ขึ้นเว็บ" value={entry.status} choices={{ published: 'เผยแพร่', draft: 'ซ่อนจากเว็บ' }}
+    {item.original && <Select label="สถานะหลังบันทึกบทความ" value={entry.status} choices={{ published: 'เผยแพร่', draft: 'ซ่อนจากเว็บ' }}
       change={status => update({ status })} />}
   </aside>
 }

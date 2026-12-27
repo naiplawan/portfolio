@@ -1,33 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { articleSchema, isArticleLink, localize, relatedTo } from '@/lib/journal/model'
-import { draftEntry, loadDrafts, newEntry, persist, serialize, validate, type Draft } from '../drafts'
+import { draftEntry, legacyDrafts, newEntry, serialize, validate, type Draft } from '../drafts'
 
 const copy = { title: 'A test', topic: 'Topic', answer: 'An answer', summary: 'Summary',
   measurement: '', caption: '', sections: [{ heading: 'Start', body: 'Body', code: '', language: 'bash' }], links: [] }
 const entry = articleSchema.parse({ ...newEntry(), ...copy, tags: ['UX'], th: { ...copy, title: 'บทความทดสอบ' } })
-const item: Draft = { id: 'one', original: null, saved: '2026-12-27T14:00:00.000Z', entry, slug: 'hello-world' }
+const item: Draft = { id: 'one', original: null, base: null, revision: null, saved: '2026-12-27T14:00:00.000Z', entry, slug: 'hello-world' }
 
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear() })
 
 describe('drafts and validation', () => {
-  it('saves separate partial drafts, restores the latest first and deletes only the selected one', () => {
+  it('keeps old incomplete local drafts available without changing browser storage', () => {
     const partial = { ...item, entry: newEntry() }
-    const second = { ...item, id: 'two', saved: '2026-12-27T14:05:00.000Z' }
-    expect(persist(partial)).toBe(true)
-    expect(persist(second)).toBe(true)
-    expect(loadDrafts()).toEqual({ items: [second, partial], failed: false })
-    expect(persist(second, true)).toBe(true)
-    expect(loadDrafts().items).toEqual([partial])
+    localStorage.setItem('journal-studio.v1.one', JSON.stringify(partial))
+    localStorage.setItem('journal-studio.v1.bad', '{')
+    expect(legacyDrafts()).toHaveLength(1)
+    expect(legacyDrafts()[0].entry).toEqual(partial.entry)
+    expect(localStorage.length).toBe(2)
     expect(draftEntry.parse(JSON.parse(serialize(partial.entry)))).toEqual(partial.entry)
-  })
-
-  it('reports damaged and unavailable storage without losing the other draft', () => {
-    persist(item)
-    localStorage.setItem('journal-studio.v1.broken', '{')
-    expect(loadDrafts()).toEqual({ items: [item], failed: true })
     vi.stubGlobal('localStorage', undefined)
-    expect(loadDrafts().failed).toBe(true)
-    expect(persist(item)).toBe(false)
+    expect(legacyDrafts()).toEqual([])
   })
 
   it('reports each language independently and validates before export for publication', () => {
@@ -36,11 +28,11 @@ describe('drafts and validation', () => {
     expect(partial.issues.map(i => i.locale)).toEqual(expect.arrayContaining(['en', 'th']))
     expect(validate(item, []).clean).toEqual(entry)
     expect(validate(item, [item]).clean).toBeNull()
-    expect(validate({ ...item, original: entry }, [item]).clean).toBeNull()
+    expect(validate({ ...item, base: 'old', original: entry }, [item]).clean).toBeNull()
     const hidden = { ...entry, status: 'draft' as const }
     expect(validate({ ...item, entry: hidden }, []).clean).toBeNull()
-    expect(validate({ ...item, original: entry, entry: hidden }, [item]).clean).toEqual(hidden)
-    expect(validate({ ...item, original: hidden }, [item]).clean).toEqual(entry)
+    expect(validate({ ...item, base: 'old', original: entry, entry: hidden }, [item]).clean).toEqual(hidden)
+    expect(validate({ ...item, base: 'old', original: hidden }, [item]).clean).toEqual(entry)
   })
 
   it('refuses path traversal, inconsistent dates, duplicate tags and duplicate headings', () => {

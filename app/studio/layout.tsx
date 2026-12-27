@@ -12,6 +12,7 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
 export const metadata: Metadata = {
   title: 'จัดการบทความ · Journal Studio',
   robots: { index: false, follow: false },
+  referrer: 'no-referrer',
 }
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {

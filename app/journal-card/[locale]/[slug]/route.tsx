@@ -2,14 +2,14 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { PROFESSIONAL_INFO } from '@/lib/constants'
-import { getArticles } from '@/lib/content/journal'
+import { liveArticles } from '@/lib/journal/live'
 import { categories } from '@/lib/journal/model'
 
 export const dynamic = 'force-static'
-export const dynamicParams = false
+export const dynamicParams = true
 
-export function generateStaticParams() {
-  return getArticles('en').flatMap(({ slug }) => [{ locale: 'en', slug }, { locale: 'th', slug }])
+export async function generateStaticParams() {
+  return (await liveArticles('en')).flatMap(({ slug }) => [{ locale: 'en', slug }, { locale: 'th', slug }])
 }
 
 const fontDir = join(process.cwd(), 'node_modules/@fontsource/noto-sans-thai/files')
@@ -17,7 +17,7 @@ const fontDir = join(process.cwd(), 'node_modules/@fontsource/noto-sans-thai/fil
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params
   if (locale !== 'en' && locale !== 'th') return new Response(null, { status: 404 })
-  const post = getArticles(locale).find(item => item.slug === slug)
+  const post = (await liveArticles(locale)).find(item => item.slug === slug)
   if (!post) return new Response(null, { status: 404 })
   const [thai, latin, image] = await Promise.all([
     readFile(join(fontDir, 'noto-sans-thai-thai-700-normal.woff')),

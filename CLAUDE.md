@@ -129,7 +129,7 @@ export function Component({ prop }: ComponentProps) {
 - Curated projects are a collection (`content/projects/<slug>.json`, loaded by `lib/content/projects.ts`); screenshots live in `public/assets/projects/<slug>/` so Keystatic never renames them
 - `lib/content` is server-only (zod). Client components that need site facts import `lib/constants.ts`, which reads the raw `content/site.json`
 - For home features, enable both `showOnHome` and `caseStudy`. The full detail page uses the project slug. Check the preview crops when changing screenshots.
-- Bilingual journal entries belong in `content/journal/<slug>.json`. Pair measurements with a caption and document the method in the article.
+- Live bilingual posts are managed at `/studio` and stored in a private production Blob store. `content/journal/<slug>.json` contains the seeds for setup, tests and previews. Pair measurements with a caption and document the method in the article.
 - The Thai archive in `content/th/archive.json` uses lowercase repository names belonging to the site owner. Curated project translations take priority.
 
 ### GitHub Integration

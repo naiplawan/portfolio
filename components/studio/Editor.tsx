@@ -1,25 +1,45 @@
 import dynamic from 'next/dynamic'
-import { useState } from 'react'
-import { ArrowLeft, Check, Download, Eye, PenLine, Send } from 'lucide-react'
-import { isArticleLink, localize, type Document } from '@/lib/journal/model'
+import { useCallback, useEffect, useState } from 'react'
+import { ArrowLeft, Check, Cloud, Download, Eye, PenLine, Send } from 'lucide-react'
+import { isArticleLink, localize, type Entry } from '@/lib/journal/model'
 import type { Locale } from '@/lib/i18n'
+import type { Catalog, SavedDraft } from '@/lib/studio/catalog'
 import { validate, type Draft, type Translation } from '@/lib/studio/drafts'
+import { downloadEntry, errorMessage, studioAction, StudioError } from '@/lib/studio/client'
 import { CopyFields, Settings } from './Fields'
-import { downloadEntry } from '@/lib/studio/client'
 import { Publish } from './Publish'
 
 const ArticleContent = dynamic(() => import('@/components/journal/ArticleContent').then(m => m.ArticleContent))
 type Mode = 'write' | 'preview' | 'review'
+type Props = {
+  initial: Draft
+  imported: boolean
+  catalog: Catalog
+  onSave: (saved: SavedDraft) => void
+  onPublish: (catalog: Catalog, slug: string) => void
+  back: (saved: boolean) => void
+  expired: () => void
+}
 
-export function Editor({ draft, docs, local, back, save, failed }: {
-  draft: Draft; docs: Document[]; local: boolean; back: () => void; save: (draft: Draft) => void; failed: boolean
-}) {
+export function Editor({ initial, imported, catalog, onSave, onPublish, back, expired }: Props) {
+  const [draft, setDraft] = useState(initial)
   const [lang, setLang] = useState<Locale>('th')
-  const [mode, setMode] = useState<Mode>(draft.review ? 'review' : 'write')
-  const [busy, setBusy] = useState(false)
+  const [mode, setMode] = useState<Mode>('write')
+  const [saving, setSaving] = useState(false)
+  const [publishing, setPublishing] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const [error, setError] = useState('')
+  const [edits, setEdits] = useState(imported ? 1 : 0)
+  const [synced, setSynced] = useState(0)
+  const dirty = edits !== synced
+  const busy = saving || publishing
   const { entry } = draft
+  const stale = !!draft.base && !catalog.articles.some(d => !d.trashed && d.slug === draft.slug && d.revision === draft.base)
+
   function change(patch: Partial<Draft>) {
-    save({ ...draft, review: undefined, ...patch, saved: new Date().toISOString() })
+    setDraft(current => ({ ...current, ...patch }))
+    setEdits(n => n + 1)
+    setError('')
   }
   function edit(patch: Partial<Translation>) {
     change({ entry: lang === 'th' ? { ...entry, th: { ...entry.th, ...patch } } : { ...entry, ...patch } })
@@ -28,38 +48,109 @@ export function Editor({ draft, docs, local, back, save, failed }: {
     setMode(next)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
+  const save = useCallback(async () => {
+    if (busy) return false
+    if (!dirty) return true
+    setSaving(true)
+    setError('')
+    try {
+      const { id, entry, slug, revision, base } = draft
+      const result = await studioAction<SavedDraft>({ action: 'save', id, entry, slug, revision, base })
+      // Keep edits typed while this request was in flight.
+      setDraft(current => ({ ...current, revision: result.revision, saved: result.saved }))
+      setSynced(edits)
+      onSave(result)
+      return true
+    } catch (e) {
+      if (e instanceof StudioError && e.status === 401) expired()
+      setError(errorMessage(e))
+      return false
+    } finally { setSaving(false) }
+  }, [busy, dirty, draft, edits, onSave, expired])
+
+  useEffect(() => {
+    if (!dirty || busy || error) return
+    const timer = window.setTimeout(() => { void save() }, 3500)
+    return () => window.clearTimeout(timer)
+  }, [dirty, busy, error, save])
+
+  useEffect(() => {
+    function warn(e: BeforeUnloadEvent) {
+      if (dirty || busy) { e.preventDefault(); e.returnValue = true }
+    }
+    function shortcut(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        void save()
+      }
+    }
+    window.addEventListener('beforeunload', warn)
+    window.addEventListener('keydown', shortcut)
+    return () => {
+      window.removeEventListener('beforeunload', warn)
+      window.removeEventListener('keydown', shortcut)
+    }
+  }, [busy, dirty, save])
+
+  async function publish(clean: Entry) {
+    if (busy || stale) return
+    setPublishing(true)
+    setError('')
+    try {
+      const { id, slug, revision, base } = draft
+      const data = await studioAction<Catalog>({ action: 'publish', id, slug, entry: clean, base, revision })
+      onPublish(data, slug)
+    } catch (e) {
+      if (e instanceof StudioError && e.status === 401) expired()
+      setError(errorMessage(e))
+    } finally { setPublishing(false) }
+  }
   function preview() {
     const post = localize(draft, lang)
     const links = post.links.filter(l => isArticleLink(l.href))
     return <div className="j-article" lang={lang}><ArticleContent post={{ ...post, links }} locale={lang} preview /></div>
   }
   return <div className="st-editor">
-    {mode !== 'preview' && <h1 className="sr-only">{mode === 'review' ? 'ตรวจและส่งบทความ' :
+    {mode !== 'preview' && <h1 className="sr-only">{mode === 'review' ? 'ตรวจและเผยแพร่บทความ' :
       draft.original ? 'แก้ไขบทความ' : 'เขียนบทความใหม่'}</h1>}
     <div className="st-toolbar">
       <div className="st-actions">
-        <button className="st-icon" aria-label="กลับคลังบทความ" disabled={busy} onClick={back}><ArrowLeft size={20} /></button>
-        <span className="st-save" aria-live="polite">{failed ? 'เก็บร่างไม่สำเร็จ โปรดดาวน์โหลด' :
-          draft.saved ? <><Check size={14} />เก็บร่างในเบราว์เซอร์แล้ว</> : 'กำลังดูต้นฉบับ'}</span>
+        <button className="st-icon" aria-label="กลับคลังบทความ" disabled={busy} onClick={async () => {
+          setLeaving(true)
+          if (await save()) back(Boolean(draft.revision || dirty))
+          else setLeaving(false)
+        }}><ArrowLeft size={20} /></button>
+        <span className="st-save" role="status">{saving ? 'กำลังบันทึกร่าง…' : dirty ? 'ยังไม่ได้บันทึก' :
+          draft.revision ? <><Check size={14} /> บันทึกร่างแล้ว</> : draft.original ? 'ฉบับปัจจุบัน' : 'บทความใหม่'}</span>
       </div>
-      <div className="st-actions">
+      <div className="st-actions st-edit-actions">
         <button className="st-icon" title="สำรองไฟล์" aria-label="สำรองไฟล์" onClick={() => downloadEntry(draft.slug, entry)}><Download size={18} /></button>
-        <button disabled={busy} aria-pressed={mode === 'write'} className="st-button" onClick={() => view('write')}><PenLine size={16} />เขียน</button>
-        <button disabled={busy} aria-pressed={mode === 'preview'} className="st-button" onClick={() => view('preview')}><Eye size={16} />ตัวอย่าง</button>
-        <button disabled={busy} className="st-button st-primary" onClick={() => view('review')}><Send size={16} />ตรวจและส่ง</button>
+        <button disabled={busy || !dirty} className="st-button" onClick={() => void save()}><Cloud size={16} />บันทึกร่าง</button>
+        <button disabled={publishing} aria-pressed={mode === 'write'} className="st-button" onClick={() => view('write')}><PenLine size={16} />เขียน</button>
+        <button disabled={publishing} aria-pressed={mode === 'preview'} className="st-button" onClick={() => view('preview')}><Eye size={16} />ตัวอย่าง</button>
+        <button disabled={publishing} className="st-button st-primary" onClick={() => view('review')}><Send size={16} />ตรวจและเผยแพร่</button>
       </div>
     </div>
+    {(stale || error) && <div className="st-error" role="alert">
+      <p>{error || 'ฉบับจริงมีการเปลี่ยนแปลงแล้ว ร่างนี้ยังอยู่ครบ แต่ไม่สามารถเขียนทับฉบับใหม่ได้'}</p>
+      <div className="st-actions">
+        <button className="st-text" onClick={() => downloadEntry(draft.slug, entry)}>สำรองร่างนี้</button>
+        <button className="st-text" disabled={busy} onClick={() => {
+          if (!dirty || confirm('ออกโดยไม่บันทึกการเปลี่ยนแปลงที่ยังค้างอยู่?')) back(false)
+        }}>กลับคลังโดยไม่บันทึก</button>
+      </div>
+    </div>}
     {mode !== 'review' && <div className="st-languages" role="group" aria-label="ภาษาเนื้อหา">
       <button aria-pressed={lang === 'th'} onClick={() => setLang('th')}>ภาษาไทย</button>
       <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>
     </div>}
-    {mode === 'write' && <div className="st-edit-grid">
+    {mode === 'write' && <div inert={leaving} className="st-edit-grid">
       <CopyFields key={lang} data={lang === 'th' ? entry.th : entry} change={edit} />
       <Settings item={draft} change={change} />
     </div>}
     {mode === 'preview' && preview()}
-    {mode === 'review' && <Publish local={local} item={draft} validation={validate(draft, docs)}
-      busy={busy} setBusy={setBusy} fix={language => { if (language) setLang(language); view('write') }}
-      success={review => change({ review })} />}
+    {mode === 'review' && <Publish item={draft} validation={validate(draft, catalog.articles)}
+      pending={busy || stale} publishing={publishing} fix={language => { if (language) setLang(language); view('write') }}
+      submit={publish} />}
   </div>
 }

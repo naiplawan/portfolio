@@ -1,5 +1,5 @@
 import { PROFESSIONAL_INFO, SITE_URL, SOCIAL_LINKS } from '@/lib/constants';
-import { getArticles } from '@/lib/content/journal'
+import { liveArticles } from '@/lib/journal/live'
 import { getProjectStories } from '@/lib/data/featured-projects'
 import { FAQ_ITEMS } from '@/lib/data/faq-data';
 import { formatTimelinePeriod, getTimelineSorted } from '@/lib/data/timeline-data';
@@ -50,7 +50,7 @@ ${getProjectStories('en').map(p => `- [${p.title}](${SITE_URL}/projects/${p.slug
 
 ## Journal
 
-${getArticles('en').map(a => `- [${a.title}](${SITE_URL}/journal/${a.slug}) — ${a.summary} ([ภาษาไทย](${SITE_URL}/th/journal/${a.slug}))`).join('\n')}
+${(await liveArticles('en')).map(a => `- [${a.title}](${SITE_URL}/journal/${a.slug}) — ${a.summary} ([ภาษาไทย](${SITE_URL}/th/journal/${a.slug}))`).join('\n')}
 
 ## ${source === 'github' ? 'Projects' : 'Selected projects (GitHub temporarily unavailable)'}
 

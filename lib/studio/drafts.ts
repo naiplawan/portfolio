@@ -8,7 +8,8 @@ export type Draft = Document & {
   id: string
   original: Entry | null
   saved: string
-  review?: string
+  base: string | null
+  revision: string | null
 }
 
 export const section = (): Section => ({ heading: '', body: '', code: '', language: 'typescript' })
@@ -38,41 +39,30 @@ export const draftEntry = copy.extend({
   visual: articleSchema.shape.visual, demo: articleSchema.shape.demo, tags: z.array(text),
   updated: text.nullish(), th: copy,
 })
-const draft = z.object({
+// Legacy browser-only drafts can be copied into the signed-in workspace.
+const legacy = z.object({
   id: z.string().regex(/^[\w-]+$/), saved: z.iso.datetime(), slug: text,
   entry: draftEntry, original: articleSchema.nullable(),
-  review: z.string().regex(/^https:\/\/github\.com\/naiplawan\/portfolio\/(pull|compare)\//).optional(),
 })
 
 const prefix = 'journal-studio.v1.'
-export function loadDrafts() {
-  const items: Draft[] = []
-  let failed = false
+export function legacyDrafts() {
+  const items: z.infer<typeof legacy>[] = []
   try {
     for (const key of Object.keys(localStorage)) {
       if (!key.startsWith(prefix)) continue
-      try { items.push(draft.parse(JSON.parse(localStorage.getItem(key) || ''))) } catch { failed = true }
+      try { items.push(legacy.parse(JSON.parse(localStorage.getItem(key) || ''))) } catch { continue }
     }
-  } catch { failed = true }
-  return { items: items.sort((a,b) => b.saved.localeCompare(a.saved)), failed }
-}
-
-export function persist(item: Draft, remove = false) {
-  try {
-    if (remove) localStorage.removeItem(prefix + item.id)
-    else localStorage.setItem(prefix + item.id, JSON.stringify(item))
-    return true
-  } catch {
-    return false
-  }
+  } catch { return [] }
+  return items.sort((a, b) => b.saved.localeCompare(a.saved))
 }
 
 export function validate(item: Draft, articles: Document[]) {
   const issues: { label: string; locale?: Locale }[] = []
   const slug = item.slug
   if (!articleSlug.test(slug) || slug.length > 86) issues.push({ label: 'URL ต้องใช้ a–z ตัวเล็ก เลข และขีดกลาง ไม่เกิน 86 ตัว' })
-  if (!item.original && articles.some(p => p.slug === slug)) issues.push({ label: 'URL นี้มีบทความแล้ว กรุณาเปลี่ยน URL' })
-  if (!item.original && item.entry.status === 'draft') issues.push({ label: 'เก็บฉบับร่างในเครื่อง หรือเลือกเผยแพร่ก่อนส่งบทความใหม่' })
+  if (!item.base && articles.some(p => p.slug === slug)) issues.push({ label: 'URL นี้มีบทความแล้ว กรุณาเปลี่ยน URL' })
+  if (!item.base && item.entry.status === 'draft') issues.push({ label: 'สำหรับบทความใหม่ ให้บันทึกร่างหรือเปิดเผยแพร่' })
   const result = articleSchema.safeParse(item.entry)
   if (!result.success) {
     for (const issue of result.error.issues) {
@@ -94,7 +84,7 @@ export function validate(item: Draft, articles: Document[]) {
     }
   }
   if (result.success && item.original && JSON.stringify(result.data) === JSON.stringify(item.original)) {
-    issues.push({ label: 'เนื้อหายังตรงกับเวอร์ชันที่เผยแพร่' })
+    issues.push({ label: 'ยังไม่มีการเปลี่ยนแปลงจากฉบับที่บันทึกไว้' })
   }
   return { issues: issues.filter((v, i) => issues.findIndex(a => a.label === v.label && a.locale === v.locale) === i),
     clean: result.success && !issues.length ? result.data : null }
