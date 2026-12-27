@@ -59,12 +59,14 @@ async function releasePaths(request: APIRequestContext, baseURL?: string) {
   return paths
 }
 
-test('all sitemap pages expose the correct canonical URL, language and structured data in HTML', async ({ request, page, baseURL }) => {
-  test.setTimeout(90_000)
+test('all sitemap pages include localized metadata and readable social images for link previews', async ({ request, page, baseURL }) => {
+  test.setTimeout(120_000)
   const paths = await releasePaths(request, baseURL)
+  const cards = new Set<string>()
+  const options = { maxRedirects: 0, timeout: 15_000, headers: { 'User-Agent': 'facebookexternalhit/1.1' } }
   for (let i = 0; i < paths.length; i += 3) {
     await Promise.all(paths.slice(i, i + 3).map(async path => {
-      const response = await request.get(path, { maxRedirects: 0, timeout: 15_000 })
+      const response = await request.get(path, options)
       expect(response.status(), path).toBe(200)
       const lang = path === '/th' || path.startsWith('/th/') ? 'th' : 'en'
       // Parse the HTTP response itself. There is no hydration or client-side rewriting here.
@@ -72,9 +74,11 @@ test('all sitemap pages expose the correct canonical URL, language and structure
         const doc = new DOMParser().parseFromString(html, 'text/html')
         const url = (selector: string, attribute = 'href') => {
           const nodes = doc.querySelectorAll(selector)
-          if (nodes.length !== 1) return ''
+          if (nodes.length !== 1 || !doc.head.contains(nodes[0])) return ''
           return nodes[0].getAttribute(attribute) || ''
         }
+        const og = (key: string) => url('meta[property="og:' + key + '"]', 'content')
+        const twitter = (key: string) => url('meta[name="twitter:' + key + '"]', 'content')
         const graphs = [...doc.querySelectorAll('script[type="application/ld+json"]')]
           .flatMap(node => {
             const value = JSON.parse(node.textContent!)
@@ -96,9 +100,16 @@ test('all sitemap pages expose the correct canonical URL, language and structure
           abstractMatches: !!article?.abstract && clean(article.abstract) === clean(doc.querySelector('#answer p')?.textContent),
           lang: doc.documentElement.lang, title: doc.title, headings: doc.querySelectorAll('main h1').length,
           description: url('meta[name=description]', 'content'),
-          card: url('meta[property="og:image"]', 'content'),
+          manifest: url('link[rel=manifest]'), titleCount: doc.head.querySelectorAll('title').length,
+          ogTitle: og('title'), ogDescription: og('description'), ogType: og('type'),
+          locale: og('locale'), alternateLocale: og('locale:alternate'),
+          card: og('image'), alt: og('image:alt'), imageType: og('image:type'),
+          width: og('image:width'), height: og('image:height'),
+          twitter: [twitter('card'), twitter('title'), twitter('description'), twitter('image'), twitter('image:alt')],
+          articleImage: article?.image, author: url('meta[property="article:author"]', 'content'),
+          published: url('meta[property="article:published_time"]', 'content'), articleDate: article?.datePublished,
           canonical: url('link[rel=canonical]'), en: url('link[hreflang=en]'), th: url('link[hreflang=th]'),
-          fallback: url('link[hreflang=x-default]'), social: url('meta[property="og:url"]', 'content'),
+          fallback: url('link[hreflang=x-default]'), social: og('url'),
           blocked: [...doc.querySelectorAll('meta[name=robots],meta[name=googlebot]')].some(n =>
             /noindex|nosnippet/.test(n.getAttribute('content') || '')),
           types: graphs.map(node => node['@type']),
@@ -109,9 +120,18 @@ test('all sitemap pages expose the correct canonical URL, language and structure
       const href = (input: string) => new URL(input).href
       expect(result.lang, path).toBe(lang)
       expect(result.headings, path).toBe(1)
+      expect(result.titleCount, path).toBe(1)
       expect(result.title.trim(), path).toBeTruthy()
       expect(result.description.trim(), path).toBeTruthy()
       expect(result.blocked, path).toBe(false)
+      expect(response.headers()['x-robots-tag'] || '', path).not.toMatch(/noindex|nosnippet/i)
+      expect(result.manifest, path).toBe(lang === 'th' ? '/th/manifest.json' : '/manifest.json')
+      expect([result.locale, result.alternateLocale], path).toEqual(lang === 'th' ? ['th_TH', 'en_US'] : ['en_US', 'th_TH'])
+      const type = english === '/' || english === '/about' ? 'profile' : english.startsWith('/journal/') ? 'article' : 'website'
+      expect([result.ogTitle, result.ogDescription, result.ogType], path).toEqual([result.title, result.description, type])
+      expect(result.alt.trim(), path).toBeTruthy()
+      expect([result.imageType, result.width, result.height], path).toEqual(['image/png', '1200', '630'])
+      expect(result.twitter, path).toEqual(['summary_large_image', result.title, result.description, result.card, result.alt])
       expect(href(result.canonical), path).toBe(origin + path)
       expect(href(result.social), path).toBe(origin + path)
       expect(href(result.en), path).toBe(origin + english)
@@ -127,32 +147,50 @@ test('all sitemap pages expose the correct canonical URL, language and structure
       if (english.startsWith('/journal/')) {
         expect(result.types, path).toContain('BlogPosting')
         expect(result.abstractMatches, path).toBe(true)
+        expect(result.articleImage, path).toBe(result.card)
+        expect(result.author, path).toBe(origin + (lang === 'th' ? '/th/about' : '/about'))
+        expect(result.published, path).toBe(result.articleDate)
       }
-      if (english.startsWith('/projects/') || english.startsWith('/services/')) {
-        const card = new URL(result.card)
-        expect(card.origin, path).toBe(origin)
-        const image = await request.get(card.pathname, { maxRedirects: 0, timeout: 15_000 })
-        expect(image.status(), path).toBe(200)
-        expect(image.headers()['content-type'], path).toMatch(/^image\/png/)
-        const file = await image.body()
-        expect([file.readUInt32BE(16), file.readUInt32BE(20)], path).toEqual([1200, 630])
-        await image.dispose()
-      }
+      const card = new URL(result.card)
+      expect(card.origin, path).toBe(origin)
+      expect(card.hash, path).toBe('')
+      expect(cards.has(card.href), path + ' reuses an image URL').toBe(false)
+      cards.add(card.href)
+      // Request the exact URL a crawler receives, including the article image revision.
+      const image = await request.get(card.pathname + card.search, options)
+      expect(image.status(), path).toBe(200)
+      expect(image.headers()['content-type'], path).toMatch(/^image\/png/)
+      const file = await image.body()
+      expect(file.subarray(0, 8).toString('hex'), path).toBe('89504e470d0a1a0a')
+      expect([file.readUInt32BE(16), file.readUInt32BE(20)], path).toEqual([1200, 630])
+      await image.dispose()
       await response.dispose()
     }))
   }
 })
 
-test('the share image and lab posters are served as images', async ({ request }) => {
-  for (const path of ['/opengraph-image', '/assets/lab/lab.webp', '/assets/lab/lab-mobile.webp']) {
+test('app manifests preserve the language of the page, start URL and shortcuts', async ({ request }) => {
+  for (const prefix of ['', '/th']) {
+    const response = await request.get(prefix + '/manifest.json', { maxRedirects: 0 })
+    expect(response.status()).toBe(200)
+    expect(response.headers()['content-type']).toMatch(/^application\/manifest\+json/)
+    const manifest = await response.json()
+    expect(manifest.lang).toBe(prefix ? 'th-TH' : 'en-US')
+    expect(manifest.start_url).toBe(prefix || '/')
+    expect(manifest.shortcuts.map((item: { url: string }) => item.url)).toEqual([prefix + '/projects', prefix + '/contact'])
+  }
+})
+
+test('the lab posters are served as images', async ({ request }) => {
+  for (const path of ['/assets/lab/lab.webp', '/assets/lab/lab-mobile.webp']) {
     const response = await request.get(path, { maxRedirects: 0 })
     expect(response.status(), path).toBe(200)
-    expect(response.headers()['content-type'], path).toMatch(path.endsWith('.webp') ? /^image\/webp/ : /^image\/png/)
+    expect(response.headers()['content-type'], path).toMatch(/^image\/webp/)
     expect((await response.body()).length, path).toBeGreaterThan(0)
   }
 })
 
-test('both journal feeds and their article images match the public content', async ({ request, page, baseURL }) => {
+test('both journal feeds match the public content', async ({ request, page, baseURL }) => {
   const sitemap = await releasePaths(request, baseURL)
   for (const lang of ['en', 'th']) {
     const index = (lang === 'th' ? '/th' : '') + '/journal/'
@@ -172,12 +210,6 @@ test('both journal feeds and their article images match the public content', asy
     const paths = feed.urls.map(url => new URL(url).pathname)
     expect([...paths].sort()).toEqual(sitemap.filter(p => p.startsWith(index)).sort())
     if (baseURL?.startsWith('https:')) expect(feed.urls.every(url => new URL(url).origin === baseURL)).toBe(true)
-    if (!paths.length) continue
-    const image = await request.get('/journal-card/' + lang + '/' + paths[0].slice(index.length), { maxRedirects: 0 })
-    expect(image.status()).toBe(200)
-    expect(image.headers()['content-type']).toMatch(/^image\/png/)
-    const file = await image.body()
-    expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([1200, 630])
   }
 })
 

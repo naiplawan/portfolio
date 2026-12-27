@@ -101,7 +101,7 @@ const singletons = {
       personSummary: fields.text({
         label: 'Person summary',
         description:
-          'One citable sentence in the third person. Used as the home description, the first FAQ answer, JSON-LD and llms.txt.',
+          'One citable sentence in the third person. Used in the first FAQ answer, JSON-LD and llms.txt.',
         multiline: true,
         validation: { isRequired: true, length: { max: 320 } },
       }),

@@ -9,6 +9,7 @@ import { PROFESSIONAL_INFO, SITE_URL } from '@/lib/constants'
 import { liveArticles } from '@/lib/journal/live'
 import { localPath, type Locale } from '@/lib/i18n'
 import { relatedTo } from '@/lib/journal/model'
+import { articleCard } from '@/lib/share-images'
 import { SCHEMA_IDS } from '@/lib/seo'
 import '@/components/journal/journal.css'
 
@@ -29,7 +30,7 @@ export default async function ArticlePage({ slug, locale }: { slug: string; loca
         '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': url + '#post', headline: article.title,
         description: article.summary, abstract: article.answer, datePublished: article.date, inLanguage: locale,
         ...(article.updated && { dateModified: article.updated }),
-        url, mainEntityOfPage: url, image: SITE_URL + '/journal-card/' + locale + '/' + slug,
+        url, mainEntityOfPage: url, image: SITE_URL + articleCard(article, locale).url,
         articleSection: article.topic, keywords: article.tags,
         author: {
           '@type': 'Person', '@id': SCHEMA_IDS.person, name: PROFESSIONAL_INFO.name,

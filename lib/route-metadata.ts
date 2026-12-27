@@ -4,6 +4,7 @@ import { serviceFor } from '@/lib/content/services'
 import { getProjectStories } from '@/lib/data/featured-projects'
 import { localPath, type Locale } from '@/lib/i18n'
 import { SITE_URL } from '@/lib/constants'
+import { articleCard } from '@/lib/share-images'
 import { pageMetadata } from '@/lib/seo'
 
 export function projectParams() {
@@ -15,7 +16,10 @@ export function projectMetadata(slug: string, locale: Locale) {
   if (!story) notFound()
   return pageMetadata({
     title: story.title + ' — ' + story.label,
-    image: { url: '/share-card/' + locale + '/projects/' + slug, alt: story.title + ' — ' + story.headline },
+    image: {
+      url: '/share-card/' + locale + '/projects/' + slug,
+      alt: (locale === 'th' ? 'หน้าจอ ' : 'Screenshot of ') + story.title + ' — ' + story.headline,
+    },
     path: '/projects/' + slug, description: story.description,
   }, locale)
 }
@@ -23,10 +27,9 @@ export function projectMetadata(slug: string, locale: Locale) {
 export function serviceMetadata(slug: string, locale: Locale) {
   const service = serviceFor(slug, locale)
   if (!service) notFound()
-  const project = getProjectStories(locale).find(p => service.exampleHref === '/projects/' + p.slug)
   return pageMetadata({
     title: service.heading, description: service.summary, path: '/services/' + slug,
-    image: project ? { url: '/share-card/' + locale + '/services/' + slug, alt: service.heading + ' · ' + project.title } : undefined,
+    image: { url: '/share-card/' + locale + '/services/' + slug, alt: service.heading + ' — ' + service.exampleName },
   }, locale)
 }
 
@@ -37,16 +40,16 @@ export async function articleParams() {
 export async function articleMetadata(slug: string, locale: Locale) {
   const article = (await liveArticles(locale)).find(item => item.slug === slug)
   if (!article) notFound()
-  const metadata = pageMetadata({ title: article.title, description: article.summary, path: '/journal/' + slug }, locale)
-  const images = [{ url: '/journal-card/' + locale + '/' + slug, width: 1200, height: 630, alt: article.title }]
+  const metadata = pageMetadata({
+    title: article.title, description: article.summary, path: '/journal/' + slug, image: articleCard(article, locale),
+  }, locale)
   return {
     ...metadata,
     keywords: article.tags,
     openGraph: {
-      ...metadata.openGraph, type: 'article', images, publishedTime: article.date,
+      ...metadata.openGraph, type: 'article', publishedTime: article.date,
       authors: [SITE_URL + localPath(locale, '/about')],
       modifiedTime: article.updated || undefined, section: article.topic, tags: article.tags,
     },
-    twitter: { ...metadata.twitter, images },
   }
 }

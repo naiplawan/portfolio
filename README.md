@@ -87,7 +87,9 @@ app/
   (en)/ th/              English and Thai routes, layouts and error pages
   _views/                Shared page components and document shell
   api/github/projects/   Public GitHub projects API
-  opengraph-image/       Generated social preview at /opengraph-image
+  opengraph-image/       Localized home and section previews with the 3D lab artwork
+  share-card/            Service and project previews with real screenshots
+  journal-card/          Live article previews in both languages
   globals.css home.css   Theme tokens, shared controls and home layout
 components/
   sections/              Home page and journal sections
@@ -140,6 +142,8 @@ The canonical lists remain `/journal` and `/th/journal`. The short links `/blog`
 
 ### Search and discovery
 
+- Each public page declares its own 1200 × 630 PNG in Open Graph and X metadata. Main previews take their headings from localized SEO titles or the home headline. Keep the English home image at `/opengraph-image` for existing links. The other main images use `/opengraph-image/{locale}/{section}`. A saved app opens its selected language.
+- An article's image URL includes a revision derived from the visible text. Keep the query string when checking a preview. Editing only the body leaves that URL unchanged. The release tests read the original HTML and fetch each advertised image without following redirects.
 - Edit service questions, short answers, example projects and default article links in `content/services.json` and `content/th/services.json` or through Keystatic. Keep the same URL slug and example project in both languages. The service page and its structured data use the same copy. In Studio, select **บริการที่เกี่ยวข้อง** to override the defaults for an article in both languages. An empty selection removes its links. Hidden or removed articles drop out automatically. The review step flags repeated titles and descriptions without blocking publication.
 - Use [the sitemap](https://rachaphol.vercel.app/sitemap.xml) to find public URLs and their language equivalents. The [English](https://rachaphol.vercel.app/llms.txt) and [Thai](https://rachaphol.vercel.app/th/llms.txt) Markdown profiles link to the same services, articles, project sources and answers. The HTML pages remain the primary source.
 - To verify ownership, add the URL prefix `https://rachaphol.vercel.app/` in [Google Search Console](https://search.google.com/search-console) and the site in [Bing Webmaster Tools](https://www.bing.com/webmasters/). Choose HTML tag verification. In [Studio](https://rachaphol.vercel.app/studio) open **ดูสถิติและการค้นหา** → **ตั้งค่าการค้นหาและส่งแผนผังเว็บไซต์**. Paste your own tag or its public `content` value for each service, confirm your Studio password and save. Only public tag values belong in those fields. Studio updates both home pages without a deployment and preserves host-level tags.

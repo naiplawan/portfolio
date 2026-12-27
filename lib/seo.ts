@@ -1,3 +1,4 @@
+import { mainCard } from './share-images';
 import { pageTitle } from './page-title';
 import type { Metadata } from 'next';
 import { FIRST_NAME, PROFESSIONAL_INFO, SITE_URL, SOCIAL_LINKS } from './constants';
@@ -17,9 +18,6 @@ export const PERSON_SUMMARY = SEO.personSummary;
 
 export const KNOWS_ABOUT = SEO.knowsAbout;
 
-/** Page-level `openGraph` replaces the layout's, so each page names the shared card image. */
-export const OG_IMAGE = '/opengraph-image';
-
 export const SAME_AS = [SOCIAL_LINKS.github, SOCIAL_LINKS.linkedin, SOCIAL_LINKS.facebook];
 
 interface PageMetadataInput {
@@ -27,7 +25,7 @@ interface PageMetadataInput {
   description: string;
   /** Path from the site root, e.g. `/about` */
   path: string;
-  image?: { url: string; alt: string };
+  image: { url: string; alt: string };
 }
 
 export function alternates(path: string, locale: Locale) {
@@ -39,7 +37,8 @@ export function alternates(path: string, locale: Locale) {
 }
 
 export function pageMetadata({ title, description, path, image }: PageMetadataInput, locale: Locale = 'en'): Metadata {
-  const images = [{ width: 1200, height: 630, ...(image ?? { url: OG_IMAGE, alt: PROFESSIONAL_INFO.name + ' — Portfolio' }) }]
+  // Only include image metadata here. The card's internal art and copy are not OG fields.
+  const images = [{ url: image.url, width: 1200, height: 630, alt: image.alt }];
   const fullTitle = path === '/' ? title : pageTitle(title);
   return {
     title: { absolute: fullTitle },
@@ -51,7 +50,7 @@ export function pageMetadata({ title, description, path, image }: PageMetadataIn
       siteName: PROFESSIONAL_INFO.name,
       alternateLocale: locale === 'th' ? 'en_US' : 'th_TH',
       locale: locale === 'th' ? 'th_TH' : 'en_US',
-      images,
+      images: [{ ...images[0], type: 'image/png' }],
     },
     twitter: { card: 'summary_large_image', title: fullTitle, description, images },
   };
@@ -71,7 +70,7 @@ function verificationTags(proofs?: { google: string; bing: string } | null): Met
 export function homeMetadata(locale: Locale, proofs?: { google: string; bing: string } | null): Metadata {
   const { homeTitle, defaultDescription } = contentFor(locale).seo;
   return {
-    ...pageMetadata({ title: homeTitle, description: defaultDescription, path: '/' }, locale),
+    ...pageMetadata({ title: homeTitle, description: defaultDescription, path: '/', image: mainCard('/', locale) }, locale),
     verification: verificationTags(proofs),
   };
 }
@@ -79,7 +78,7 @@ export function homeMetadata(locale: Locale, proofs?: { google: string; bing: st
 export function pageSeo(path: SeoPagePath, locale: Locale = 'en'): Metadata {
   const page = contentFor(locale).seo.pages.find((entry) => entry.path === path);
   if (!page) throw new Error(`Missing SEO entry for ${path} (${locale})`);
-  return pageMetadata(page, locale);
+  return pageMetadata({ ...page, image: mainCard(path, locale) }, locale);
 }
 
 /** Person + WebSite graph, rendered once in the root layout. */
@@ -139,7 +138,7 @@ export function siteGraph(locale: Locale = 'en') {
 export function rootMetadata(locale: Locale): Metadata {
   const { seo: SEO } = contentFor(locale)
   return {
-    manifest: '/manifest.json',
+    manifest: localPath(locale, '/manifest.json'),
     metadataBase: new URL(SITE_URL),
     title: {
       default: SEO.defaultTitle,
@@ -167,7 +166,6 @@ export function rootMetadata(locale: Locale): Metadata {
       card: 'summary_large_image',
       title: SEO.defaultTitle,
       description: SEO.socialDescription,
-      creator: '@rachaphol'
     },
     robots: {
       index: true,

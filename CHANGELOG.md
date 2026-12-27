@@ -4,6 +4,7 @@
 
 ### Added
 
+- Give every public page its own bilingual sharing preview, check Open Graph and X metadata on deployment, and open saved shortcuts in the selected language.
 - Connect bilingual service guides, direct answers and project evidence with localized search metadata, structured data and dedicated social images.
 - Add site verification, related service links and editorial checks in Journal Studio, IndexNow notifications for public article changes, localized discovery profiles and deployment checks for every sitemap page.
 - Launch a searchable bilingual blog with topic filters, interactive examples, highlighted code, article sharing, related posts, RSS feeds and social images.
