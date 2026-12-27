@@ -9,12 +9,12 @@ import AboutSection from '@/components/sections/AboutSection'
 import ContactSection from '@/components/sections/ContactSection'
 import FaqSection from '@/components/sections/FaqSection'
 import { JournalSection, Measurements } from '@/components/sections/JournalSection'
-import { getArticles } from '@/lib/content/journal'
+import { liveArticles } from '@/lib/journal/live'
 import { getFeaturedProjects } from '@/lib/data/featured-projects'
 import type { Locale } from '@/lib/i18n'
 
-export default function HomePage({ locale = 'en' }: { locale?: Locale } = {}) {
-  const articles = getArticles(locale)
+export default async function HomePage({ locale = 'en' }: { locale?: Locale } = {}) {
+  const articles = await liveArticles(locale)
   const featured = getFeaturedProjects(locale)
   const cafe = featured.find(p => p.slug === 'perd-wai')
   return (

@@ -47,6 +47,9 @@ jobs:
         env:
           EXPECTED_REVISION: ${{ github.sha }}
 
+      - name: Test authenticated publishing against isolated local storage
+        run: pnpm test:studio
+
       # Vercel builds the PR head. Actions tests the synthetic merge commit.
       # Forks may need separate Vercel approval and never need project secrets.
       - name: Confirm Vercel preview

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { getArticles } from '@/lib/content/journal'
+import { liveArticles } from '@/lib/journal/live'
 import { getProjectStories } from '@/lib/data/featured-projects'
 import type { Locale } from '@/lib/i18n'
 import { pageMetadata } from '@/lib/seo'
@@ -17,12 +17,12 @@ export function projectMetadata(slug: string, locale: Locale) {
   }, locale)
 }
 
-export function articleParams() {
-  return getArticles('en').map(({ slug }) => ({ slug }))
+export async function articleParams() {
+  return (await liveArticles('en')).map(({ slug }) => ({ slug }))
 }
 
-export function articleMetadata(slug: string, locale: Locale) {
-  const article = getArticles(locale).find(item => item.slug === slug)
+export async function articleMetadata(slug: string, locale: Locale) {
+  const article = (await liveArticles(locale)).find(item => item.slug === slug)
   if (!article) notFound()
   const metadata = pageMetadata({ title: article.title, description: article.summary, path: '/journal/' + slug }, locale)
   const images = [{ url: '/journal-card/' + locale + '/' + slug, width: 1200, height: 630, alt: article.title }]

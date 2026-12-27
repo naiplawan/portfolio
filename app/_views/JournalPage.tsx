@@ -2,17 +2,17 @@ import { Rss } from 'lucide-react'
 import { BreadcrumbStructuredData, JsonLd } from '@/components/seo/structured-data'
 import { JournalIndex } from '@/components/journal/JournalIndex'
 import { SITE_URL } from '@/lib/constants'
-import { getArticles } from '@/lib/content/journal'
+import { liveArticles } from '@/lib/journal/live'
 import { summarize } from '@/lib/journal/model'
 import { localPath, type LocalizedProps } from '@/lib/i18n'
 import { SCHEMA_IDS } from '@/lib/seo'
 import '@/components/journal/journal.css'
 
-export default function JournalPage({ locale }: LocalizedProps) {
+export default async function JournalPage({ locale }: LocalizedProps) {
   const th = locale === 'th'
   const title = th ? 'บันทึกนักพัฒนา' : 'Engineering journal'
   const path = localPath(locale, '/journal')
-  const articles = getArticles(locale).map(summarize)
+  const articles = (await liveArticles(locale)).map(summarize)
   return (
     <div className="container-premium j-index">
       <BreadcrumbStructuredData locale={locale} path="/journal" name={title} />

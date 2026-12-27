@@ -8,8 +8,8 @@ export { articleDate, type Article } from '@/lib/journal/model'
 
 const directory = path.join(process.cwd(), 'content', 'journal')
 
-/** Enumerate filenames on the server. Drafts never enter public page props or metadata. */
-export function publishedDocuments(): Document[] {
+/** Original bilingual seed files for initialization, local tests and isolated previews. */
+export function seedDocuments(): Document[] {
   return readdirSync(directory)
     .filter(file => file.endsWith('.json'))
     .flatMap(file => {
@@ -17,13 +17,16 @@ export function publishedDocuments(): Document[] {
       if (!articleSlug.test(slug)) throw new Error(`Invalid journal filename: ${file}`)
       const parsed = articleSchema.safeParse(JSON.parse(readFileSync(path.join(directory, file), 'utf8')))
       if (!parsed.success) throw new Error(`content/journal/${file}\n${z.prettifyError(parsed.error)}`)
-      return parsed.data.status === 'published' ? [{ slug, entry: parsed.data }] : []
+      return [{ slug, entry: parsed.data }]
     })
     .sort((a, b) => b.entry.date.localeCompare(a.entry.date) || a.slug.localeCompare(b.slug))
 }
 
-export function getArticles(locale: Locale) {
-  const docs = publishedDocuments()
+export function publishedDocuments() {
+  return seedDocuments().filter(file => file.entry.status === 'published')
+}
+
+export function getArticles(locale: Locale, docs = publishedDocuments()) {
   const published = new Set(docs.map(post => '/journal/' + post.slug))
   return docs.map(doc => {
     const post = localize(doc, locale)

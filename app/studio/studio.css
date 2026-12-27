@@ -151,3 +151,86 @@
   .st-rows li { grid-template-columns: 4rem minmax(0,1fr); }
   .st-rows li > .st-actions { grid-column: 1/-1; justify-content: flex-end; }
 }
+
+/* Studio sign-in and owner controls */
+.st-access {
+  width: min(100%, 1030px); margin: clamp(3.25rem, 11vh, 8.25rem) auto 0;
+  display: grid; align-items: center; gap: clamp(3rem, 7vw, 6.5rem);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.st-cover { position: relative; }
+.st-cover .j-illustration { aspect-ratio: 1.02; width: 100%; }
+.st-cover .j-poster { inset: 9% 4% 11%; }
+.st-cover-mark {
+  position: absolute; inset: auto 1.25rem 1.05rem; display: flex; justify-content: space-between;
+  color: var(--subtle); font: 500 .78rem var(--mono);
+}
+.st-login { width: 100%; max-width: 25rem; margin-inline: auto; }
+.st-login .st-kicker { display: inline-flex; gap: .45rem; align-items: center; }
+.st-login h1 { font-size: clamp(2.35rem,3.75vw,3.25rem); line-height: 1.28; margin: .85rem 0 .5rem; }
+.st-login > p { color: var(--subtle); text-wrap: pretty; }
+.st-login form { margin: 2rem 0 .6rem; }
+.st-login .st-field { font-weight: 500; }
+.st-login .st-field small { font-weight: 400; }
+.st-login .st-button { width: 100%; min-height: 50px; font-size: 1rem; }
+.st-login > .st-text { margin-inline: auto; }
+.st-login .st-secret { position: relative; }
+.st-secret .st-icon { position: absolute; top: calc(50% - 22px); right: .25rem; }
+.st-login .st-secret input { padding-right: 3.4rem; min-height: 50px; }
+.studio .st-account { gap: 1.2rem; }
+.st-account .st-text { color: var(--subtle); font-size: .875rem; }
+.st-account .st-text:hover { color: var(--leaf); }
+.st-history { grid-column: 2/-1; border-top: var(--rule-line); padding-top: 1rem; }
+.st-history .st-text { text-align: left; }
+.st-notice a { text-decoration: underline; text-underline-offset: 4px; }
+.st-notice a:hover { color: var(--leaf); }
+.st-rows .st-actions { gap: .28rem; }
+.st-rows .st-button { margin-left: .2rem; }
+.st-rows h2 { text-wrap: pretty; }
+.st-toolbar .st-save { white-space: nowrap; }
+.studio button:focus-visible, .studio summary:focus-visible, .studio a:focus-visible {
+  outline: 2px solid var(--leaf); outline-offset: 3px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .st-button, .st-icon { transition: transform .13s ease-out, background-color .14s ease-out, color .14s ease-out; }
+}
+@media (max-width: 920px) {
+  .st-access { gap: 2.2rem; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); }
+  .st-editor .st-toolbar .st-button svg { display: none; }
+}
+@media (max-width: 720px) {
+  .st-access { display: flex; flex-direction: column; margin: 2.1rem auto; gap: 1.5rem; }
+  .st-cover { width: min(100%,25rem); }
+  .st-cover .j-illustration { aspect-ratio: auto; height: clamp(9.75rem, 25vh, 13.25rem); }
+  .st-cover .j-poster { inset: 3%; }
+  .st-cover-mark { display: none; }
+  .st-login form { margin-top: 1.3rem; }
+  .st-login h1 { margin-top: .55rem; }
+  .st-login .st-kicker { display: none; }
+  .st-library { padding-top: 1rem; }
+  .st-library > .st-between:first-child > .st-kicker { display: none; }
+  .st-library .st-heading h1 { margin-top: .3rem; }
+  .st-library .st-heading { gap: .8rem; }
+  .st-panel { margin: 1.2rem 0 1.5rem; }
+  .st-history { grid-column: 1/-1; }
+  .st-rows li { gap: .65rem .9rem; }
+  .st-rows li > .st-actions { grid-column: 1/-1; justify-content: flex-end; }
+}
+@media (max-width: 480px) {
+  .st-toolbar .st-edit-actions { gap: .25rem; width: 100%; justify-content: space-between; }
+  .st-toolbar .st-button { padding-inline: .42rem; font-size: .84rem; }
+  .st-toolbar .st-edit-actions > .st-icon { width: 31px; }
+  .st-filter .st-languages { gap: .12rem; }
+  .st-filter .st-languages button { padding-inline: .52rem; }
+  .st-rows .st-icon { width: 35px; }
+  .st-rows .st-button { padding-inline: .66rem; }
+}
+
+.st-title-field textarea { field-sizing: content; min-height: 5.6rem; max-height: 15rem; }
+@media (max-width: 365px) {
+  .st-toolbar { display: grid; grid-template-columns: 1fr; gap: .3rem; }
+  .st-toolbar .st-edit-actions { display: grid; grid-template-columns: auto auto 1fr; }
+  .st-toolbar .st-edit-actions > .st-icon { position: absolute; top: .5rem; right: 5.3rem; }
+  .st-toolbar .st-edit-actions .st-button:nth-child(2) { position: absolute; top: .5rem; right: 0; }
+  .st-toolbar .st-save { max-width: 8rem; font-size: .76rem; }
+}

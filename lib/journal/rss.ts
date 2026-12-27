@@ -1,13 +1,13 @@
 import { PROFESSIONAL_INFO, SITE_URL } from '@/lib/constants'
-import { getArticles } from '@/lib/content/journal'
+import { liveArticles } from '@/lib/journal/live'
 import { localPath, type Locale } from '@/lib/i18n'
 
 const xml = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;').replaceAll("'", '&apos;')
 
-export function rssFeed(locale: Locale) {
+export async function rssFeed(locale: Locale) {
   const journal = SITE_URL + localPath(locale, '/journal')
-  const articles = getArticles(locale)
+  const articles = await liveArticles(locale)
   const title = PROFESSIONAL_INFO.name + (locale === 'th' ? ' — บันทึกนักพัฒนา' : ' — Engineering journal')
   const items = articles.map(post => {
     const link = xml(journal + '/' + post.slug)

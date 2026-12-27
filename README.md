@@ -15,7 +15,7 @@ Live: https://rachaphol.vercel.app
 - **Selected work** — a short introduction leads into real screenshots, switchable crops and a zoomable image viewer. Four case studies cover the problem, the author's contribution and the outcome.
 - **Interactive example** — try the six-month café simulator at `/projects/perd-wai#playground`. Its simplified model uses fictional inputs. The results table is also readable without JavaScript.
 - **Engineering journal** — search by topic, category and tag in [English](https://rachaphol.vercel.app/journal) or [Thai](https://rachaphol.vercel.app/th/journal). Each article has a short answer, a reading guide, optional code or demos and related posts. Both editions have an RSS feed.
-- **[Journal Studio](https://rachaphol.vercel.app/studio)** — write both translations, preview changes, validate links and metadata, back up drafts and submit a GitHub pull request. [คู่มือจัดการบล็อกภาษาไทย](docs/journal-studio.md)
+- **[Journal Studio](https://rachaphol.vercel.app/studio)** — manage drafts across devices, preview, publish and restore bilingual articles directly on the site. [คู่มือจัดการบล็อกภาษาไทย](docs/journal-studio.md)
 - **Project archive** — public GitHub repositories refresh hourly. Local corrections, Thai descriptions and a labeled fallback keep the archive useful when GitHub is unavailable.
 - **Contact** — send via EmailJS when configured. Otherwise, use the email link or copy the address. Booking and project links prefill the subject.
 - **Accessibility and motion** — keyboard navigation, an interactive pixel guide, light and dark themes, reduced motion and a native mobile menu before hydration.
@@ -41,6 +41,7 @@ Use Node.js 24 and pnpm 10.29.2. The default build works without credentials. Pr
 | `NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID`, `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY` | Enable EmailJS delivery by supplying all three values |
 | `GITHUB_USERNAME`, `NEXT_PUBLIC_GITHUB_USERNAME` | Optional account override, in that order. The default is the GitHub profile in Site & contact. |
 | `GITHUB_TOKEN` | Optional server-side token for GitHub API requests |
+| `BLOB_READ_WRITE_TOKEN` | Server only. Connect a private Vercel Blob store to Production for [Journal Studio](#blog-and-journal-studio). Keep this out of previews, CI and client bundles. |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Optional Google Analytics ID |
 | `GOOGLE_VERIFICATION_CODE`, `BING_VERIFICATION_CODE` | Optional public HTML verification values for Search Console and Bing Webmaster Tools |
 | `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | [Production editor](#editing-content). Missing credentials disable both the admin and the API with HTTP 404. |
@@ -60,6 +61,8 @@ In the [EmailJS template](https://www.emailjs.com/docs/user-guide/dynamic-variab
 | `pnpm test:coverage` | Run Vitest with V8 coverage across the app, components and libraries |
 | `pnpm lab:posters` | Render the light and dark fallback images and the local Open Graph illustration with Chromium |
 | `pnpm test:browser` | Check a local production build in headless Chromium |
+| `pnpm studio` | Initialize and run an isolated file-backed Studio on port 3377 |
+| `pnpm test:studio` | Exercise sign-in, publishing, public URLs and recovery on the local build using temporary storage |
 | `pnpm test:production` | Run the read-only release checks on the public site |
 | `pnpm audit` / `pnpm audit --prod` | Check the lockfile against the package registry |
 
@@ -96,11 +99,11 @@ components/
   ui/ seo/ analytics/ layout/ accessibility/
 content/                 Validated page settings, shared profile and timeline
   th/                    Thai page settings and GitHub descriptions
-  projects/ journal/     One bilingual JSON file per public slug
+  projects/ journal/     Bilingual projects and original journal seed files
 keystatic.config.ts      Content editor schema
 lib/
   content/               Validated loaders and Zod schemas
-  journal/ studio/       Article model, RSS, draft storage and local GitHub connector
+  journal/ studio/       Article model, RSS, public cache, owner sessions and private storage
   data/                  Adapters for project and timeline content
   i18n.ts seo.ts         Localized paths, language switching and metadata
   cafe-model.ts          Monthly balances, sales scenarios and break-even volume
@@ -123,24 +126,28 @@ The simulator on the home page follows the featured Perd Wai entry. Its full cas
 
 ### Blog and Journal Studio
 
-Start with [the Thai editorial guide](docs/journal-studio.md). The public [Studio](https://rachaphol.vercel.app/studio) stores drafts in this browser and provides a GitHub web handoff. Back up drafts as JSON before switching devices or clearing storage. The hosted Studio has no repository write endpoint enabled.
+The owner can [sign in to Studio](https://rachaphol.vercel.app/studio) to write, preview, back up, publish, hide or restore bilingual posts. See the [Thai editorial guide](docs/journal-studio.md). A content edit needs no GitHub account, pull request or deployment. Drafts autosave separately from live articles. Publishing refreshes both language pages, the home pages, feeds, sitemap, social images and `llms.txt`. Dates are display values and do not schedule publication.
 
-For direct pull requests, sign in with GitHub CLI (`gh auth status`) and run `pnpm studio` from this checkout. Use [127.0.0.1:3377/studio](http://127.0.0.1:3377/studio). **ดึงจาก GitHub** reads current articles, including archived posts, from `main`. The local connector checks for a stale original and creates a branch containing one validated file. It never changes files in the working tree. Keep this server private and stop it with Ctrl+C after editing.
+**Provisioning a new production store** requires a private [Vercel Blob](https://vercel.com/docs/vercel-blob/using-blob-sdk) store linked only to Production. Supply its `BLOB_READ_WRITE_TOKEN` to a trusted local process through a protected environment, then run `pnpm exec tsx scripts/setup-studio.ts --production` before deployment. The script creates the catalog from `content/journal/` only when missing and leaves an existing account alone. The initial link is written to `~/Downloads/Journal-Studio-Access/Activate.html`. Keep this private, open it locally, set a password of at least 15 characters and delete the used file. The production origin is `https://rachaphol.vercel.app`. Keep the provisioning script and canonical site URL in sync if the domain changes.
 
-Each file in `content/journal/` contains both translations. The public list, article pages, images, RSS, sitemap and `llms.txt` use only entries with `status: "published"`. Archived articles remain in the public Git history. The displayed publication date does not schedule a release. The newest featured entry leads the list, with the slug breaking date ties.
+**Account recovery** is reserved for a trusted owner with the store credential. Use `pnpm exec tsx scripts/setup-studio.ts --production --reset-access` to revoke the current password, pending activation and all sessions. Open the new timestamped activation file in the same directory. This preserves the article catalog. Routine password changes are available inside Studio. Sessions expire after 12 hours.
+
+**Storage and limits.** The production catalog is authoritative across deployments. Owner credentials and sessions live in a separate private blob. Revision checks and conditional writes prevent stale tabs from overwriting changes. The catalog retains three previous editions per article. Export JSON for independent backups. Allow up to 512 KB per request, 3.8 MB for the catalog including drafts, history and trash, and 1.8 MB for the public projection. Monitor [Blob usage](https://vercel.com/docs/vercel-blob/usage-and-pricing) and plan a migration to per-article storage before reaching these limits. A missing production store fails closed.
+
+**Local testing.** Run `pnpm studio`, then open `.studio-local/Activate.html` to set a separate development password for [the sandbox](http://127.0.0.1:3377/studio). Development data stays in the ignored `.studio-local/` directory. Normal builds without production access and Vercel previews read seed articles with the management API disabled. After `pnpm build`, use `pnpm test:studio` to test publishing against a disposable local catalog.
 
 The canonical lists remain `/journal` and `/th/journal`. The short links `/blog`, `/th/blog`, `/rss.xml` and `/th/rss.xml` redirect to the corresponding lists or feeds. Vercel Web Analytics runs only on the production deployment. Configure the optional GA4 ID for article completion, copy, example and contact events. The Studio runs outside the analytics layout.
 
 ### Keystatic
 
-Text, links, SEO metadata, projects and screenshots are edited in [Keystatic](https://keystatic.com) at `/keystatic`. Content is stored as JSON in `content/` and validated at build time, so a bad edit fails CI instead of reaching the site.
+For the rest of the site, text, links, SEO metadata, projects and screenshots are edited in [Keystatic](https://keystatic.com) at `/keystatic`. Content is stored as JSON in `content/` and validated at build time, so a bad edit fails CI instead of reaching the site.
 
 - **Locally:** `pnpm dev`, open http://localhost:3000/keystatic, save, then commit the changed files in `content/` (and `public/assets/projects/`).
 - **In production:** sign in with GitHub at `/keystatic`. Create a branch from the branch picker (named `content/…`), save your edits there, then open the pull request Keystatic links to. CI runs, Vercel builds a preview, and merging publishes the change.
 
-- Under **ภาษาไทย**, edit translated page copy and GitHub descriptions. Project, timeline and journal translations live alongside the English fields. Untranslated new repositories keep their original description.
+- Under **ภาษาไทย**, edit translated page copy and GitHub descriptions. Project and timeline translations live alongside the English fields. Untranslated new repositories keep their original description.
 - In either language, use `/projects/<slug>` for a full case study and `/#project-<slug>` for a featured home entry. The renderer adds the language prefix. The shorter `#project-<slug>` works on the home page.
-- For journal entries, supply both a measurement and its context or leave both empty. The home page links the latest three measured entries to their methods. Record test conditions and dates before updating a result.
+- The journal collection here is seed data only. Edit live posts in Studio. Supply both a measurement and its context or leave both empty. The home page links the latest three measured entries to their methods. Record test conditions and dates before updating a result.
 - Use `{{email}}` in FAQ answers to insert the address from Site & contact. Career and education details in `llms.txt` come from the timeline. Refresh the local preview after a save.
 
 The navigation labels, form labels, section headings, 404 text and résumé PDF are maintained in the repository.

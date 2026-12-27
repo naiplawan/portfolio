@@ -429,7 +429,7 @@ export default config({
   },
   collections: {
     journal: collection({
-      label: 'Engineering journal',
+      label: 'Journal seed (local preview only)',
       path: 'content/journal/*',
       format: json,
       slugField: 'title',

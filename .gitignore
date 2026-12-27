@@ -45,3 +45,6 @@ next-env.d.ts
 *.njsproj
 *.sln
 *.sw?
+
+# Private local Studio database and setup link
+.studio-local/

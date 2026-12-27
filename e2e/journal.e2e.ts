@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Entry } from '../lib/journal/model'
 import { publicPaths } from './public-paths'
@@ -85,52 +84,14 @@ test('Thai readers can open the mobile contents menu and interact with an exampl
   await expect(page.locator('[data-journal-contact]')).toHaveAttribute('href', '/th/contact')
 })
 
-test('public Studio keeps unfinished work local, restores it, validates it and requires GitHub to publish', async ({ page, request }) => {
-  await page.setViewportSize({ width: 375, height: 820 })
+test('a deployment without storage credentials serves no private content and no mutation API', async ({ page, request }) => {
   await page.goto('/studio')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-  await page.getByRole('button', { name: 'เขียนบทความ' }).click()
-  const title = page.getByLabel('ชื่อบทความ', { exact: true })
-  await title.fill('ร่างบนอุปกรณ์นี้')
-  await page.getByLabel('ชื่อใน URL').fill('draft-sample')
-  await page.getByRole('button', { name: 'เพิ่มตอน' }).click()
-  await page.getByRole('button', { name: 'English' }).click()
-  await title.fill('My private draft')
-  await page.getByRole('button', { name: 'ตรวจและส่ง' }).click()
-  await expect(page.locator('.st-issues')).toContainText('TH')
-  await expect(page.locator('.st-issues')).toContainText('EN')
-  await expect(page.locator('a[href*="/new/main"]')).toHaveCount(0)
-  await page.reload()
-  await page.getByRole('button', { name: /ร่างในเครื่อง \(1\)/ }).click()
-  await page.getByRole('button', { name: 'เปิดร่าง' }).click()
-  await expect(title).toHaveValue('ร่างบนอุปกรณ์นี้')
-  await page.getByRole('button', { name: 'ตัวอย่าง', exact: true }).click()
-  await page.getByRole('button', { name: 'English' }).click()
-  await expect(page.locator('h1')).toHaveText('My private draft')
-  await page.getByRole('button', { name: 'กลับคลังบทความ' }).click()
-  page.once('dialog', dialog => dialog.accept())
-  await page.getByRole('button', { name: 'ลบร่าง' }).click()
-  await expect(page.getByRole('button', { name: /ร่างในเครื่อง \(0\)/ })).toBeVisible()
-  const post = articles[0]
-  await page.locator('input[type="file"]').setInputFiles(post.file)
-  await expect(title).toHaveValue(post.entry.th.title)
-  await page.getByLabel('เมื่อการเปลี่ยนแปลงนี้ขึ้นเว็บ').selectOption('draft')
-  await page.getByRole('button', { name: 'ตรวจและส่ง' }).click()
-  await expect(page.locator('.st-review h2')).toHaveText('ตรวจการซ่อนบทความ')
-  await expect(page.getByRole('link', { name: /เปิด GitHub/ })).toHaveAttribute('href',
-    'https://github.com/naiplawan/portfolio/edit/main/content' + post.path + '.json')
-  await expect(page.getByRole('button', { name: 'สร้าง Pull Request' })).toHaveCount(0)
-  expect((await request.post('/api/studio', { data: { action: 'sync' } })).status()).toBe(404)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-})
-
-test('the Studio library and editor are accessible with the keyboard', async ({ page }) => {
-  await page.goto('/studio')
-  const add = page.getByRole('button', { name: 'เขียนบทความ' })
-  await add.waitFor()
-  for (const view of ['library', 'editor']) {
-    if (view === 'editor') await add.press('Enter')
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    expect(violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) })), view).toEqual([])
+  await expect(page.getByRole('link', { name: 'เปิดเว็บหลัก' })).toBeVisible()
+  await expect(page.locator('input[type="password"]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'เขียนบทความ' })).toHaveCount(0)
+  expect(await page.content()).not.toContain(articles[0].entry.title)
+  for (const action of ['read', 'publish', 'propose', 'sync']) {
+    expect((await request.post('/api/studio', { data: { action } })).status()).toBe(404)
   }
 })
