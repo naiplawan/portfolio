@@ -94,9 +94,11 @@ const nextConfig = {
     return [{ source: '/vinly-fold/privacy', destination: '/vinly-fold/privacy/index.html' }]
   },
 
-  // Screenshots moved into per-project folders managed by Keystatic
   async redirects() {
     return [
+      // Keep previously rendered language links on the canonical home pages.
+      ['/index', '/'],
+      ['/th/index', '/th'],
       ['/blog', '/journal'],
       ['/blog/:slug', '/journal/:slug'],
       ['/th/blog', '/th/journal'],

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useHydrated } from '@/components/ui/use-hydrated';
 import { DarkModeToggle } from '@/components/ui/dark-mode-toggle';
-import { localPath, languageSwitch, type Locale } from '@/lib/i18n';
+import { localPath, languageSwitch, navigationPath, type Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils/cn';
 import { SectionGuide } from '@/components/motion/SectionGuide'
 import { FIRST_NAME, PROFESSIONAL_INFO, SOCIAL_LINKS } from '@/lib/constants';
@@ -19,7 +19,7 @@ const navigation = [
 ];
 
 function NavBar({ locale = 'en' }: { locale?: Locale }) {
-  const pathname = usePathname();
+  const pathname = navigationPath(usePathname());
   const nextLanguage = languageSwitch(pathname);
   const th = locale === 'th';
   const navItems = navigation.map(item => ({ label: item[locale], href: localPath(locale, item.href) }));
