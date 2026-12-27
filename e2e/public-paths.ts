@@ -1,0 +1,7 @@
+import { readdirSync } from 'node:fs'
+
+const collection = (name: 'projects' | 'journal') =>
+  readdirSync('content/' + name).filter(file => file.endsWith('.json')).map(file => '/' + name + '/' + file.slice(0, -5))
+const english = ['/', '/projects', ...collection('projects'), '/journal', ...collection('journal'),
+  '/about', '/services', '/booking', '/contact']
+export const publicPaths = [...english, ...english.map(path => path === '/' ? '/th' : '/th' + path)]

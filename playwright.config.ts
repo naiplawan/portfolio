@@ -5,13 +5,15 @@ const baseURL = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: '**/*.e2e.ts',
+  testMatch: ['**/*.e2e.ts', '**/*.smoke.ts'],
+  forbidOnly: Boolean(process.env.CI),
   workers: 2,
   reporter: 'list',
   use: {
     baseURL,
     reducedMotion: 'reduce',
     trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
   webServer: {
     command: `pnpm start --hostname 127.0.0.1 --port ${port}`,

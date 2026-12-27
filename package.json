@@ -17,6 +17,7 @@
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
     "test:browser": "playwright test",
+    "test:production": "playwright test --config playwright.production.config.ts",
     "test:coverage": "vitest run --coverage",
     "lab:posters": "tsx scripts/render-lab.ts"
   },

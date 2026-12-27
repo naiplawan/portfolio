@@ -1,9 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "git": {
+    "deploymentEnabled": true
+  },
   "buildCommand": "corepack pnpm build",
   "outputDirectory": ".next",
-  "installCommand": "corepack pnpm install",
+  "installCommand": "corepack pnpm install --frozen-lockfile",
   "devCommand": "corepack pnpm dev",
   "functions": {
     "app/**": {

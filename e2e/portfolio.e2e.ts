@@ -1,13 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
+import { publicPaths } from './public-paths'
 
-import { readdirSync } from 'node:fs'
-
-const collection = (name: 'projects' | 'journal') =>
-  readdirSync('content/' + name).filter(file => file.endsWith('.json')).map(file => '/' + name + '/' + file.slice(0, -5))
-const english = ['/', '/projects', ...collection('projects'), '/journal', ...collection('journal'),
-  '/about', '/services', '/booking', '/contact']
-const publicPaths = [...english, ...english.map(path => path === '/' ? '/th' : '/th' + path)]
 const mobile = { width: 390, height: 844 }
 
 test.beforeEach(async ({ context, baseURL }) => {
