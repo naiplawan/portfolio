@@ -52,6 +52,8 @@ const nextConfig = {
   // Curated projects are read from content/projects/ at render time (ISR on /projects)
   outputFileTracingIncludes: {
     '/**': ['./content/**/*'],
+    // Studio can publish a new article after the static build.
+    '/journal-card/**': ['./app/opengraph-image/fonts/*.woff', './app/opengraph-image/lab.png'],
   },
 
   // Image optimization
@@ -108,7 +110,6 @@ const nextConfig = {
     ].map(([source, destination]) => ({ source, destination, permanent: true }))
   },
 
-  // Security headers
   async headers() {
     return [
       {
@@ -141,6 +142,14 @@ const nextConfig = {
             key: 'Strict-Transport-Security',
             value: 'max-age=31536000; includeSubDomains',
           },
+        ],
+      },
+      // Vercel serves the root manifest as a static .json file.
+      {
+        source: '/manifest.json',
+        headers: [
+          { key: 'Content-Type', value: 'application/manifest+json; charset=utf-8' },
+          { key: 'Content-Language', value: 'en-US' },
         ],
       },
       ...cspHeaders('/(.*)'),

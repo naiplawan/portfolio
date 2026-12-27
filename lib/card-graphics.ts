@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Locale } from './i18n'
 
-const fonts = join(process.cwd(), 'node_modules/@fontsource/noto-sans-thai/files')
+// Regenerated cards run in a serverless bundle without the package manager's symlinks.
+const fonts = join(process.cwd(), 'app/opengraph-image/fonts')
 
 export async function cardOptions() {
   const [latin, thai] = await Promise.all([
