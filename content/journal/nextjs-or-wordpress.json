@@ -1,0 +1,96 @@
+{
+  "title": "Next.js or WordPress for a business site?",
+  "topic": "Choosing a CMS",
+  "summary": "Run the same publishing task and one awkward customer request through both options before choosing a stack.",
+  "answer": "For a publishing team that mostly edits pages, I would try the WordPress block editor first. For a product with custom calculations and shared application state, I would prototype the hardest interaction in Next.js and include a CMS for the editors.",
+  "measurement": "",
+  "caption": "",
+  "sections": [
+    {
+      "heading": "Give the editor a real assignment",
+      "body": "Ask a colleague to publish a seasonal offer. It needs a photo, two paragraphs, a link and a revised date next week. In WordPress, try this with the standard blocks first. Check what happens when a sentence wraps or someone pastes an oversized image.\n\nRecord where a developer had to help. Those interruptions matter more to a weekly publishing team than the length of a feature list.",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Prototype the hardest customer action",
+      "body": "For the café calculator on this site a single rent change must update three scenarios, a balance table and a break-even figure. I can keep that calculation in one tested function and give the controls to a React component. The article around it can arrive as HTML.\n\nWordPress can also embed a custom calculator. If the team already manages WordPress well, compare the cost of that one component with rebuilding an entire website.",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Write down the handover test",
+      "body": "For either choice, ask who updates dependencies, who restores a mistake and who pays for hosting or extensions. Try changing one headline while the developer is away. A Next.js frontend still needs an editing workflow. In this portfolio the content lives in versioned files and changes go through a preview.",
+      "language": "typescript",
+      "code": ""
+    }
+  ],
+  "links": [
+    {
+      "label": "WordPress block editor",
+      "href": "https://wordpress.org/documentation/article/wordpress-block-editor/"
+    },
+    {
+      "label": "Next.js server and client components",
+      "href": "https://nextjs.org/docs/app/getting-started/server-and-client-components"
+    },
+    {
+      "label": "See the café example",
+      "href": "/projects/perd-wai"
+    }
+  ],
+  "status": "published",
+  "category": "business",
+  "visual": "stack",
+  "demo": "none",
+  "featured": false,
+  "date": "2026-12-27",
+  "tags": [
+    "Next.js",
+    "WordPress",
+    "CMS",
+    "Scope"
+  ],
+  "th": {
+    "title": "เว็บธุรกิจเลือก Next.js หรือ WordPress ดี",
+    "topic": "เลือกระบบจัดการเนื้อหา",
+    "summary": "ลองให้ทีมงานเขียนข่าวหนึ่งชิ้น และให้ลูกค้าทำงานที่ซับซ้อนที่สุดหนึ่งอย่าง ก่อนเลือกเทคโนโลยี",
+    "answer": "ถ้างานหลักคือให้ทีมแก้หน้าและลงข่าว ลองเริ่มจากตัวแก้ไขแบบบล็อกของ WordPress ถ้าเว็บมีเครื่องคำนวณเฉพาะหรือข้อมูลหลายขั้นที่ต้องสัมพันธ์กัน ผมจะทำต้นแบบส่วนนั้นด้วย Next.js พร้อมเลือกระบบให้ทีมแก้เนื้อหาเองได้",
+    "measurement": "",
+    "caption": "",
+    "sections": [
+      {
+        "heading": "ให้คนแก้เว็บลองทำงานจริง",
+        "body": "ให้เพื่อนร่วมทีมลงโปรโมชันประจำฤดูกาลด้วยภาพหนึ่งใบ ข้อความสองย่อหน้า ลิงก์หนึ่งจุด และนัดกลับมาแก้วันที่ในสัปดาห์หน้า ถ้าลอง WordPress ให้เริ่มด้วยบล็อกมาตรฐาน แล้วดูตอนข้อความยาวจนขึ้นบรรทัดใหม่หรือตอนเผลอใส่รูปใหญ่เกินไป\n\nจดว่ามีขั้นตอนไหนต้องเรียกนักพัฒนามาช่วย สำหรับทีมที่ลงข่าวทุกสัปดาห์ จำนวนครั้งที่ติดขัดมีผลกับงานประจำมาก",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "ลองทำขั้นตอนที่ลูกค้าใช้งานยากที่สุด",
+        "body": "ในเครื่องคำนวณคาเฟ่ของเว็บนี้ เมื่อเปลี่ยนค่าเช่าเพียงจุดเดียว ต้องคำนวณใหม่ทั้งสามสถานการณ์ ตารางยอดเงิน และจำนวนแก้วที่คุ้มทุน ผมรวมสูตรไว้ในฟังก์ชันที่ทดสอบได้ ให้ React จัดการตัวควบคุม และให้บทความรอบ ๆ ส่งมาเป็น HTML\n\nWordPress ก็ฝังเครื่องคำนวณเฉพาะได้เช่นกัน หากทีมใช้งานระบบเดิมคล่องอยู่แล้ว ควรเทียบค่าทำส่วนนี้เพิ่มกับการสร้างเว็บใหม่ทั้งหมด",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "กำหนดวิธีตรวจรับหลังบ้าน",
+        "body": "ไม่ว่าจะเลือกทางไหน ให้ระบุคนดูแลการอัปเดต คนกู้ข้อมูล และคนจ่ายค่าโฮสติ้งหรือส่วนเสริม ลองเปลี่ยนหัวข้อข่าวสักครั้งโดยไม่มีนักพัฒนาอยู่ด้วย เว็บ Next.js ก็ต้องมีขั้นตอนแก้เนื้อหาที่คนทำงานใช้ได้ อย่างพอร์ตนี้เก็บบทความเป็นไฟล์ที่มีประวัติการแก้และมีหน้าให้ดูก่อนเผยแพร่",
+        "language": "typescript",
+        "code": ""
+      }
+    ],
+    "links": [
+      {
+        "label": "ตัวแก้ไขแบบบล็อกของ WordPress",
+        "href": "https://wordpress.org/documentation/article/wordpress-block-editor/"
+      },
+      {
+        "label": "ส่วนที่ทำงานบนเซิร์ฟเวอร์และเบราว์เซอร์ใน Next.js",
+        "href": "https://nextjs.org/docs/app/getting-started/server-and-client-components"
+      },
+      {
+        "label": "ลองดูโปรเจกต์ Perd Wai",
+        "href": "/projects/perd-wai"
+      }
+    ]
+  }
+}
