@@ -69,3 +69,33 @@ test('the share image and lab posters are served as images', async ({ request })
     expect((await response.body()).length, path).toBeGreaterThan(0)
   }
 })
+
+test('both journal feeds and their article images match the public content', async ({ request, page, baseURL }) => {
+  for (const lang of ['en', 'th']) {
+    const index = (lang === 'th' ? '/th' : '') + '/journal/'
+    const response = await request.get(index + 'feed.xml', { maxRedirects: 0 })
+    expect(response.status()).toBe(200)
+    expect(response.headers()['content-type']).toContain('application/rss+xml')
+    const feed = await page.evaluate(xml => {
+      const tree = new DOMParser().parseFromString(xml, 'application/xml')
+      return {
+        error: tree.querySelector('parsererror')?.textContent,
+        lang: tree.querySelector('channel > language')?.textContent,
+        urls: [...tree.querySelectorAll('item > link')].map(item => item.textContent!),
+      }
+    }, await response.text())
+    expect(feed.error).toBeUndefined()
+    expect(feed.lang).toBe(lang)
+    const paths = feed.urls.map(url => new URL(url).pathname)
+    expect([...paths].sort()).toEqual(publicPaths.filter(p => p.startsWith(index)).sort())
+    if (baseURL?.startsWith('https:')) expect(feed.urls.every(url => new URL(url).origin === baseURL)).toBe(true)
+    const image = await request.get('/journal-card/' + lang + '/' + paths[0].slice(index.length), { maxRedirects: 0 })
+    expect(image.status()).toBe(200)
+    expect(image.headers()['content-type']).toMatch(/^image\/png/)
+    const file = await image.body()
+    expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([1200, 630])
+  }
+  const studio = await request.get('/studio', { maxRedirects: 0 })
+  expect(studio.status()).toBe(200)
+  expect(await studio.text()).toMatch(/name="robots" content="noindex/)
+})

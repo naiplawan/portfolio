@@ -1,3 +1,4 @@
+import { articleSlug, categories, demos, languages, visuals } from './lib/journal/options'
 import { collection, config, fields, singleton } from '@keystatic/core'
 import {
   EMAIL_PATTERN,
@@ -370,7 +371,13 @@ const thai = <K extends keyof typeof singletons>(key: K) => ({
   label: singletons[key].label + ' · ไทย',
 })
 
+const choices = (items: Record<string, string>) => Object.entries(items).map(([value, label]) => ({ value, label }))
 const articleFields = {
+  answer: multiline('Short answer', 'The practical takeaway shown directly below the title.'),
+  links: fields.array(fields.object({
+    label: fields.text({ label: 'Link text', validation: required }),
+    href: fields.text({ label: 'Address', description: 'English site path such as /about or a full https:// link.', validation: required }),
+  }), { label: 'Sources and further reading', itemLabel: props => props.fields.label.value }),
   measurement: fields.text({ label: 'Measured change', description: 'Optional short value for the home page, such as 60 → 20.' }),
   caption: fields.text({ label: 'Measurement context', description: 'Include units and test conditions. Explain the method in the article.' }),
   topic: fields.text({ label: 'Topic', validation: required }),
@@ -378,6 +385,8 @@ const articleFields = {
   sections: fields.array(fields.object({
     heading: fields.text({ label: 'Section heading', validation: required }),
     body: multiline('Body', 'Separate paragraphs with a blank line.'),
+    language: fields.select({ label: 'Code language', options: choices(languages), defaultValue: 'typescript' }),
+    code: fields.text({ label: 'Code example (optional)', multiline: true }),
   }), { label: 'Sections', validation: oneOrMore, itemLabel: props => props.fields.heading.value }),
 }
 
@@ -424,13 +433,20 @@ export default config({
       path: 'content/journal/*',
       format: json,
       slugField: 'title',
-      columns: ['date', 'title'],
+      columns: ['status', 'category', 'date', 'title'],
       schema: {
         title: fields.slug({
           name: { label: 'Title', validation: required },
-          slug: { label: 'Slug', validation: { pattern: { regex: SLUG_PATTERN, message: 'Use lowercase letters, numbers and hyphens' } } },
+          slug: { label: 'Slug', validation: { pattern: { regex: articleSlug, message: 'Use lowercase letters, numbers and hyphens' } } },
         }),
         date: fields.date({ label: 'Published', validation: required }),
+        status: fields.select({ label: 'Visibility', defaultValue: 'draft', options: choices({ draft: 'Hidden from site', published: 'Published' }), description: 'Saved files are visible in the public Git repository. Keep private drafts in Studio.' }),
+        updated: fields.date({ label: 'Last revised' }),
+        featured: fields.checkbox({ label: 'Feature on the journal', defaultValue: false }),
+        category: fields.select({ label: 'Category', options: Object.entries(categories).map(([value, item]) => ({ value, label: item.en })), defaultValue: 'engineering' }),
+        tags: textList('Tags (1 to 8)', 'Tag'),
+        visual: fields.select({ label: 'Cover illustration', options: choices(visuals), defaultValue: 'window' }),
+        demo: fields.select({ label: 'Interactive example', options: choices(demos), defaultValue: 'none' }),
         ...articleFields,
         th: fields.object({
           title: fields.text({ label: 'Title', validation: required }),

@@ -27,6 +27,7 @@ ${AI_CRAWLERS.map((bot) => `User-agent: ${bot}`).join('\n')}
 Allow: /
 Disallow: /api/
 Disallow: /keystatic
+Disallow: /studio
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `;

@@ -14,7 +14,7 @@ const navigation = [
   { en: 'Work', th: 'ผลงาน', href: '/projects' },
   { en: 'About', th: 'เกี่ยวกับผม', href: '/about' },
   { en: 'Services', th: 'บริการ', href: '/services' },
-  { en: 'Journal', th: 'บันทึก', href: '/journal' },
+  { en: 'Blog', th: 'บทความ', href: '/journal' },
   { en: 'Contact', th: 'ติดต่อ', href: '/contact' },
 ];
 

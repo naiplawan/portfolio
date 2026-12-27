@@ -1,21 +1,39 @@
-import { ArticleList } from '@/components/sections/JournalSection'
-import { BreadcrumbStructuredData } from '@/components/seo/structured-data'
-import { SectionHeading } from '@/components/ui/section-heading'
+import { Rss } from 'lucide-react'
+import { BreadcrumbStructuredData, JsonLd } from '@/components/seo/structured-data'
+import { JournalIndex } from '@/components/journal/JournalIndex'
+import { SITE_URL } from '@/lib/constants'
 import { getArticles } from '@/lib/content/journal'
-import type { LocalizedProps } from '@/lib/i18n'
+import { summarize } from '@/lib/journal/model'
+import { localPath, type LocalizedProps } from '@/lib/i18n'
+import { SCHEMA_IDS } from '@/lib/seo'
+import '@/components/journal/journal.css'
 
 export default function JournalPage({ locale }: LocalizedProps) {
   const th = locale === 'th'
   const title = th ? 'บันทึกนักพัฒนา' : 'Engineering journal'
+  const path = localPath(locale, '/journal')
+  const articles = getArticles(locale).map(summarize)
   return (
-    <div className="container-premium section-padding">
+    <div className="container-premium j-index">
       <BreadcrumbStructuredData locale={locale} path="/journal" name={title} />
-      <SectionHeading as="h1" label={th ? 'บทความ' : 'Writing'} title={title}>
-        {th ? 'บันทึกจากงานพัฒนาเว็บ ปัญหาที่ผมเจอ วิธีที่ลองแก้ และสิ่งที่วัดได้หลังลงมือทำ' :
-          'Notes from building for the web. Each entry starts with a problem, walks through a change and shows how I checked the result.'}
-      </SectionHeading>
-      <h2 className="sr-only">{th ? 'บทความทั้งหมด' : 'All entries'}</h2>
-      <ArticleList articles={getArticles(locale)} locale={locale} />
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'Blog', '@id': SITE_URL + path + '#blog',
+        name: title, url: SITE_URL + path, inLanguage: locale, author: { '@id': SCHEMA_IDS.person },
+        isPartOf: { '@id': SCHEMA_IDS.website },
+        blogPost: articles.map(post => ({ '@id': SITE_URL + path + '/' + post.slug + '#post' })),
+      }} />
+      <header className="j-header">
+        <div>
+          <span className="j-eyebrow">~/journal</span>
+          <h1>{title}<span aria-hidden>.</span></h1>
+          <p>{th ? 'โค้ดที่ใช้จริง บทเรียนจากงาน และแนวทางทำเว็บสำหรับธุรกิจ' :
+            'Working code, field notes and decisions behind business websites.'}</p>
+        </div>
+        <div className="j-shortcuts">
+          <a className="j-rss" href={path + '/feed.xml'}><Rss size={16} /> RSS</a>
+        </div>
+      </header>
+      <JournalIndex articles={articles} locale={locale} />
     </div>
   )
 }

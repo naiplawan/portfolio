@@ -1,0 +1,95 @@
+{
+  "status": "published",
+  "featured": false,
+  "category": "engineering",
+  "tags": [
+    "Next.js",
+    "SEO",
+    "Localization"
+  ],
+  "visual": "globe",
+  "demo": "locale",
+  "date": "2026-12-27",
+  "title": "A bilingual Next.js site with URLs that stay in sync",
+  "topic": "Search and localization",
+  "summary": "I use one slug, two public paths and a test that catches broken language pairs before publishing.",
+  "answer": "Give each language its own URL and a canonical pointing to itself. Both pages should list the same alternate languages, including themselves. Use the same path function for metadata, navigation and the sitemap.",
+  "measurement": "",
+  "caption": "",
+  "sections": [
+    {
+      "heading": "Start with a route someone might share",
+      "body": "Consider a link to the café calculator in the Perd Wai case study. If I switch languages, I want the same project and section. A switch that always opens the other home page loses the context that made me click.\n\nEnglish uses /projects/perd-wai and Thai uses /th/projects/perd-wai. The fragment #playground belongs in the switcher. I leave it off the canonical URL, which identifies the whole page.",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Keep the two language lists identical",
+      "body": "The code below shows the metadata returned from a page with a site-wide metadataBase. Here, x-default uses English for a reader whose language is not listed. Both pages offer the same alternatives, but their canonical value depends on the language.\n\nI also set the HTML lang attribute in the language layout. This gives the browser and reading tools the information they need to pronounce the text.",
+      "language": "typescript",
+      "code": "const en = '/projects/perd-wai'\nconst th = '/th' + en\nconst alternates = {\n  canonical: locale === 'th' ? th : en,\n  languages: { en, th, 'x-default': en },\n}"
+    },
+    {
+      "heading": "Count pairs before launch",
+      "body": "I build the expected paths from the published articles and projects. The browser test compares this list with the URLs in the sitemap and opens each page. A missing Thai entry then fails even if every link left in the sitemap still works.\n\nTry the selector below. Notice the home page exception. A mechanical prefix would turn the root into /th/ while the site uses /th.",
+      "language": "typescript",
+      "code": ""
+    }
+  ],
+  "links": [
+    {
+      "label": "Google’s guide to localized pages",
+      "href": "https://developers.google.com/search/docs/specialty/international/localized-versions"
+    },
+    {
+      "label": "Next.js metadata API",
+      "href": "https://nextjs.org/docs/app/api-reference/functions/generate-metadata"
+    },
+    {
+      "label": "How sitemaps work",
+      "href": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview"
+    }
+  ],
+  "th": {
+    "title": "ทำ SEO เว็บ Next.js สองภาษาให้ URL ตรงกันทุกหน้า",
+    "topic": "การค้นหาและภาษา",
+    "summary": "ผมใช้ slug เดียวสร้าง URL สองภาษา แล้วทดสอบลิงก์กลับไปมาก่อนเผยแพร่ทุกครั้ง",
+    "answer": "ให้แต่ละภาษามี URL ของตัวเอง ตั้ง canonical ให้ชี้กลับมาที่หน้านั้น แล้วระบุ hreflang ของทั้งสองภาษาเหมือนกันทั้งคู่ ใช้ฟังก์ชันสร้างเส้นทางชุดเดียวกันในเมนู ข้อมูลหน้า และ sitemap",
+    "measurement": "",
+    "caption": "",
+    "sections": [
+      {
+        "heading": "ลองจากลิงก์ที่คนอยากส่งต่อ",
+        "body": "สมมติคนส่งลิงก์เครื่องคำนวณร้านกาแฟในโปรเจกต์ Perd Wai ให้เพื่อน เมื่อกดเปลี่ยนภาษา เพื่อนควรได้ดูโปรเจกต์เดิมและเครื่องคำนวณชุดเดิม ถ้าปุ่มพากลับหน้าแรก เขาต้องไล่หาเองอีกครั้ง\n\nภาษาอังกฤษใช้ /projects/perd-wai ภาษาไทยใช้ /th/projects/perd-wai ส่วน #playground เก็บไว้ตอนสลับภาษา ใน canonical ผมใช้ที่อยู่ของหน้าหลักโดยไม่ใส่ส่วนนี้",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "ใช้ชุดภาษาทางเลือกเดียวกัน",
+        "body": "ตัวอย่างนี้ใช้กับเว็บที่กำหนด metadataBase ไว้แล้ว ผมเลือกภาษาอังกฤษเป็น x-default สำหรับภาษาที่ไม่มีในรายการ ทั้งคู่จึงมีรายการทางเลือกเหมือนกัน ส่วน canonical เปลี่ยนไปตามหน้าที่เปิด\n\nใน layout ของแต่ละภาษาผมกำหนด lang บนแท็ก html ด้วย เพื่อให้เบราว์เซอร์และเครื่องมืออ่านหน้าจอรู้ว่ากำลังอ่านข้อความภาษาอะไร",
+        "language": "typescript",
+        "code": "const en = '/projects/perd-wai'\nconst th = '/th' + en\nconst alternates = {\n  canonical: locale === 'th' ? th : en,\n  languages: { en, th, 'x-default': en },\n}"
+      },
+      {
+        "heading": "นับคู่ให้ครบก่อนเผยแพร่",
+        "body": "ผมสร้างรายการ URL ที่ควรมีจากบทความและโปรเจกต์ที่เผยแพร่แล้ว จากนั้นเทียบกับ sitemap และลองเปิดแต่ละหน้า ถ้าหน้าไทยหายจากรายการ เทสต์ก็จับได้แม้ลิงก์ที่เหลือจะยังเปิดได้หมด\n\nลองสลับตัวอย่างด้านล่าง สังเกตหน้าแรกที่ต้องจัดการแยก ถ้าเติมคำนำหน้าตรง ๆ จะได้ /th/ แต่ URL ที่เว็บนี้ใช้คือ /th",
+        "language": "typescript",
+        "code": ""
+      }
+    ],
+    "links": [
+      {
+        "label": "คู่มือหน้าหลายภาษาของ Google",
+        "href": "https://developers.google.com/search/docs/specialty/international/localized-versions"
+      },
+      {
+        "label": "คู่มือ Metadata ของ Next.js",
+        "href": "https://nextjs.org/docs/app/api-reference/functions/generate-metadata"
+      },
+      {
+        "label": "วิธีการทำงานของ sitemap",
+        "href": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview"
+      }
+    ]
+  }
+}

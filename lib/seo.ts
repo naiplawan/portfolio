@@ -31,6 +31,7 @@ interface PageMetadataInput {
 export function alternates(path: string, locale: Locale) {
   return {
     canonical: localPath(locale, path),
+    types: { 'application/rss+xml': localPath(locale, '/journal/feed.xml') },
     languages: { en: path, th: localPath('th', path), 'x-default': path },
   };
 }
@@ -162,6 +163,7 @@ export function rootMetadata(locale: Locale): Metadata {
     },
     verification: {
       google: process.env.GOOGLE_VERIFICATION_CODE || undefined,
+      other: process.env.BING_VERIFICATION_CODE ? { 'msvalidate.01': process.env.BING_VERIFICATION_CODE } : undefined,
     },
     icons: {
       icon: [

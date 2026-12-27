@@ -1,0 +1,96 @@
+{
+  "status": "published",
+  "featured": true,
+  "category": "engineering",
+  "tags": [
+    "Three.js",
+    "WebGL",
+    "Mobile",
+    "Performance"
+  ],
+  "visual": "lab",
+  "demo": "lab",
+  "date": "2026-12-27",
+  "title": "How I built a 3D lab for mobile screens",
+  "topic": "Web graphics",
+  "summary": "A small Three.js scene has to share a phone screen with a portfolio. Here’s how I kept the page usable while it loads and when WebGL is unavailable.",
+  "answer": "Show an image at the final aspect ratio first. Load Three.js when the scene is in view, pause the render loop when it leaves, and keep a working image for browsers without WebGL 2. On a data-saving connection I let the reader decide when to load 3D.",
+  "measurement": "",
+  "caption": "",
+  "sections": [
+    {
+      "heading": "Start with the frame people will see",
+      "body": "On a small screen a canvas that changes height can push the work samples down just as someone tries to tap one. I reserved a 5∶4 area and rendered a WebP from the same model and camera. There are separate mobile and desktop crops. The image is there even if the app never starts.\n\nThe canvas announces a first successful draw with a data attribute. Only then does the page remove the background image. Waiting for the JavaScript download alone left a gap between loading the code and drawing the scene.",
+      "language": "css",
+      "code": ".lab-art { aspect-ratio: 5 / 4; }\n.lab-art:has(canvas[data-ready]) .lab-print {\n  background-image: none;\n}\n.lab-slot canvas { touch-action: pan-y; }"
+    },
+    {
+      "heading": "Give vertical swipes to the page",
+      "body": "Try starting a vertical swipe on the scientist. The page should still scroll. A sideways drag rotates the model. The enlarged view has buttons for rotation so a precise drag is optional. A keyboard user can press the arrow keys and return to the initial angle with Home.\n\nFor a simple check, turn on reduced motion first. You should be able to select the DNA, expand the view and get back to the same shot without waiting for the camera to travel.",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Stop paying for hidden frames",
+      "body": "The viewer combines viewport visibility with the browser’s page visibility state. At idle it targets at most 24 draws per second. A drag can request the next frame immediately. After five consecutive slow intervals above 70 ms the viewer reduces its rendering resolution. These are decisions in this viewer, not measured frame rates for every phone.\n\nTry rotating the lab below. Scroll it off screen, come back and check the angle. Then disable WebGL in a test browser and compare the three static views. Those are two different failure modes and both matter.",
+      "language": "typescript",
+      "code": ""
+    }
+  ],
+  "links": [
+    {
+      "label": "Source of the viewer",
+      "href": "https://github.com/naiplawan/portfolio/blob/main/components/lab/viewer.ts"
+    },
+    {
+      "label": "How Intersection Observer works",
+      "href": "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
+    },
+    {
+      "label": "Talk about an interactive site",
+      "href": "/contact"
+    }
+  ],
+  "th": {
+    "title": "ทำห้องแล็บ 3D ด้วย Three.js ให้ใช้ได้บนมือถือ",
+    "topic": "กราฟิกบนเว็บ",
+    "summary": "ห้องแล็บจิ๋วต้องแบ่งหน้าจอกับผลงานจริง ผมจัดการช่วงรอโหลด การลากด้วยนิ้ว และกรณีที่เครื่องเปิด WebGL ไม่ได้อย่างไร",
+    "answer": "วางภาพนิ่งขนาดเดียวกับฉากไว้ก่อน โหลด Three.js เมื่อฉากเข้าใกล้จอ และหยุดวาดเมื่อเลื่อนผ่าน ถ้าเปิด WebGL 2 ไม่ได้ให้ใช้ภาพนิ่งแทน ส่วนเครื่องที่แจ้งว่าเปิดโหมดประหยัดข้อมูล ผมให้คนอ่านเลือกเองว่าจะโหลด 3D เมื่อไร",
+    "measurement": "",
+    "caption": "",
+    "sections": [
+      {
+        "heading": "เริ่มจากภาพที่คนจะเห็นเป็นเฟรมแรก",
+        "body": "บนจอเล็ก ถ้าแคนวาสเปลี่ยนความสูงตอนโหลดเสร็จ ลิงก์ผลงานอาจเลื่อนหนีนิ้วพอดี ผมจองพื้นที่อัตราส่วน 5 ต่อ 4 แล้วเรนเดอร์ WebP จากโมเดลและกล้องชุดเดียวกัน แยกมุมภาพสำหรับมือถือกับคอม ภาพจะแสดงได้แม้แอปไม่เริ่มทำงานเลย\n\nพอวาดเฟรมแรกสำเร็จ โค้ดจะใส่แอตทริบิวต์บนแคนวาสให้ CSS ซ่อนภาพพื้นหลัง ถ้าซ่อนตั้งแต่ตอนดาวน์โหลด JavaScript เสร็จ ยังมีช่วงว่างระหว่างเตรียมฉากกับวาดจริง",
+        "language": "css",
+        "code": ".lab-art { aspect-ratio: 5 / 4; }\n.lab-art:has(canvas[data-ready]) .lab-print {\n  background-image: none;\n}\n.lab-slot canvas { touch-action: pan-y; }"
+      },
+      {
+        "heading": "เว้นทางให้นิ้วเลื่อนหน้าได้",
+        "body": "ลองเริ่มลากจากตัวนักวิทยาศาสตร์ในแนวตั้ง หน้าควรเลื่อนได้ ส่วนการปัดด้านข้างใช้หมุนโมเดล เมื่อเปิดมุมมองขยายจะมีปุ่มหมุนให้คนที่ลากไม่ถนัด ถ้าใช้คีย์บอร์ด กดลูกศรเพื่อหมุนและกด Home เพื่อกลับมุมตั้งต้น\n\nอีกวิธีทดสอบคือเปิดโหมดลดการเคลื่อนไหวก่อน ลองเลือก DNA เปิดดูภาพใหญ่แล้วกลับมามุมเดิม ทุกขั้นควรทำได้โดยไม่ต้องรอกล้องวิ่ง",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "เมื่อฉากหลุดจอให้หยุดวาด",
+        "body": "ผมตรวจทั้งตำแหน่งฉากบนหน้าและสถานะการมองเห็นของแท็บ ตอนปล่อยนิ่งตั้งเพดานการวาดไว้ที่ 24 ครั้งต่อวินาที เมื่อลากจะขอเฟรมถัดไปได้ทันที ถ้าช่วงระหว่างเฟรมเกิน 70 มิลลิวินาทีติดกัน 5 ครั้ง ระบบจะลดความละเอียดในการวาด ค่านี้เป็นเงื่อนไขในโค้ด ความลื่นที่ได้จริงขึ้นกับเครื่อง\n\nลองหมุนฉากด้านล่าง เลื่อนให้พ้นจอแล้วกลับมาดูว่ามุมยังอยู่ไหม จากนั้นลองใช้เบราว์เซอร์ทดสอบที่ปิด WebGL แล้วสลับภาพนิ่งทั้งสามมุม สองกรณีนี้มีโอกาสพังคนละจุด",
+        "language": "typescript",
+        "code": ""
+      }
+    ],
+    "links": [
+      {
+        "label": "โค้ดควบคุมการวาดฉาก",
+        "href": "https://github.com/naiplawan/portfolio/blob/main/components/lab/viewer.ts"
+      },
+      {
+        "label": "หลักการของ Intersection Observer",
+        "href": "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
+      },
+      {
+        "label": "คุยเรื่องเว็บแบบโต้ตอบ",
+        "href": "/contact"
+      }
+    ]
+  }
+}

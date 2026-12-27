@@ -14,7 +14,8 @@ Live: https://rachaphol.vercel.app
 - **Interactive 3D lab** — drag to orbit, select the DNA or terminal, or tap the scientist to wave. The enlarged view keeps the same camera position and adds rotation buttons. Arrow keys rotate, Home restores the selected view, and Escape closes the dialog.
 - **Selected work** — a short introduction leads into real screenshots, switchable crops and a zoomable image viewer. Four case studies cover the problem, the author's contribution and the outcome.
 - **Interactive example** — try the six-month café simulator at `/projects/perd-wai#playground`. Its simplified model uses fictional inputs. The results table is also readable without JavaScript.
-- **Engineering journal** — articles explain how each home page measurement was obtained. The numbers are test snapshots, independent of visitor analytics.
+- **Engineering journal** — search by topic, category and tag in [English](https://rachaphol.vercel.app/journal) or [Thai](https://rachaphol.vercel.app/th/journal). Each article has a short answer, a reading guide, optional code or demos and related posts. Both editions have an RSS feed.
+- **[Journal Studio](https://rachaphol.vercel.app/studio)** — write both translations, preview changes, validate links and metadata, back up drafts and submit a GitHub pull request. [คู่มือจัดการบล็อกภาษาไทย](docs/journal-studio.md)
 - **Project archive** — public GitHub repositories refresh hourly. Local corrections, Thai descriptions and a labeled fallback keep the archive useful when GitHub is unavailable.
 - **Contact** — send via EmailJS when configured. Otherwise, use the email link or copy the address. Booking and project links prefill the subject.
 - **Accessibility and motion** — keyboard navigation, an interactive pixel guide, light and dark themes, reduced motion and a native mobile menu before hydration.
@@ -41,7 +42,7 @@ Use Node.js 24 and pnpm 10.29.2. The default build works without credentials. Pr
 | `GITHUB_USERNAME`, `NEXT_PUBLIC_GITHUB_USERNAME` | Optional account override, in that order. The default is the GitHub profile in Site & contact. |
 | `GITHUB_TOKEN` | Optional server-side token for GitHub API requests |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Optional Google Analytics ID |
-| `GOOGLE_VERIFICATION_CODE` | Optional Search Console verification |
+| `GOOGLE_VERIFICATION_CODE`, `BING_VERIFICATION_CODE` | Optional public HTML verification values for Search Console and Bing Webmaster Tools |
 | `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | [Production editor](#editing-content). Missing credentials disable both the admin and the API with HTTP 404. |
 | `NEXT_PUBLIC_KEYSTATIC_STORAGE` | Set to `github` to use the GitHub-mode admin under `pnpm dev` |
 
@@ -91,6 +92,7 @@ components/
   projects/              Preview dialog, archive rows and café simulator
   lab/                   Miniature models, camera, viewer and stage controls
   motion/ pixel/         Scroll guide, pixel sprites and motion helpers
+  journal/ studio/       Public reading experience and private drafting tools
   ui/ seo/ analytics/ layout/ accessibility/
 content/                 Validated page settings, shared profile and timeline
   th/                    Thai page settings and GitHub descriptions
@@ -98,6 +100,7 @@ content/                 Validated page settings, shared profile and timeline
 keystatic.config.ts      Content editor schema
 lib/
   content/               Validated loaders and Zod schemas
+  journal/ studio/       Article model, RSS, draft storage and local GitHub connector
   data/                  Adapters for project and timeline content
   i18n.ts seo.ts         Localized paths, language switching and metadata
   cafe-model.ts          Monthly balances, sales scenarios and break-even volume
@@ -118,6 +121,18 @@ The simulator on the home page follows the featured Perd Wai entry. Its full cas
 
 ## Editing content
 
+### Blog and Journal Studio
+
+Start with [the Thai editorial guide](docs/journal-studio.md). The public [Studio](https://rachaphol.vercel.app/studio) stores drafts in this browser and provides a GitHub web handoff. Back up drafts as JSON before switching devices or clearing storage. The hosted Studio has no repository write endpoint enabled.
+
+For direct pull requests, sign in with GitHub CLI (`gh auth status`) and run `pnpm studio` from this checkout. Use [127.0.0.1:3377/studio](http://127.0.0.1:3377/studio). **ดึงจาก GitHub** reads current articles, including archived posts, from `main`. The local connector checks for a stale original and creates a branch containing one validated file. It never changes files in the working tree. Keep this server private and stop it with Ctrl+C after editing.
+
+Each file in `content/journal/` contains both translations. The public list, article pages, images, RSS, sitemap and `llms.txt` use only entries with `status: "published"`. Archived articles remain in the public Git history. The displayed publication date does not schedule a release. The newest featured entry leads the list, with the slug breaking date ties.
+
+The canonical lists remain `/journal` and `/th/journal`. The short links `/blog`, `/th/blog`, `/rss.xml` and `/th/rss.xml` redirect to the corresponding lists or feeds. Vercel Web Analytics runs only on the production deployment. Configure the optional GA4 ID for article completion, copy, example and contact events. The Studio runs outside the analytics layout.
+
+### Keystatic
+
 Text, links, SEO metadata, projects and screenshots are edited in [Keystatic](https://keystatic.com) at `/keystatic`. Content is stored as JSON in `content/` and validated at build time, so a bad edit fails CI instead of reaching the site.
 
 - **Locally:** `pnpm dev`, open http://localhost:3000/keystatic, save, then commit the changed files in `content/` (and `public/assets/projects/`).
@@ -130,7 +145,7 @@ Text, links, SEO metadata, projects and screenshots are edited in [Keystatic](ht
 
 The navigation labels, form labels, section headings, 404 text and résumé PDF are maintained in the repository.
 
-### One-time production setup
+### One-time Keystatic production setup
 
 1. Run `NEXT_PUBLIC_KEYSTATIC_STORAGE=github pnpm dev`, open http://127.0.0.1:3000/keystatic and follow **Create GitHub App**. Keystatic creates the app on your account and writes its credentials to `.env` (do not commit it).
 2. Install the app on the `naiplawan/portfolio` repository only.

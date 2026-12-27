@@ -132,7 +132,7 @@ test('sitemap, canonicals and alternate links describe every language pair', asy
   const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => new URL(match[1]).pathname)
   expect(paths.sort()).toEqual([...publicPaths].sort())
   expect(xml.match(/hreflang="(th|en|x-default)"/g)).toHaveLength(publicPaths.length * 3)
-  for (const path of ['/th', '/th/projects/perd-wai', '/th/journal/first-screen']) {
+  for (const path of ['/th', '/th/projects/perd-wai', publicPaths.find(path => path.startsWith('/th/journal/')) ?? '/th/journal']) {
     await page.goto(path)
     const [canonical, en, th] = await Promise.all(['link[rel=canonical]', 'link[hreflang=en]', 'link[hreflang=th]']
       .map(selector => page.locator(selector).getAttribute('href')))

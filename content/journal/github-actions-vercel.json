@@ -1,0 +1,96 @@
+{
+  "status": "published",
+  "featured": false,
+  "category": "engineering",
+  "tags": [
+    "GitHub Actions",
+    "Vercel",
+    "Playwright",
+    "Next.js"
+  ],
+  "visual": "build",
+  "demo": "none",
+  "date": "2026-12-27",
+  "title": "Which commit actually reached production?",
+  "topic": "CI/CD",
+  "summary": "I check the PR, the Vercel deployment record and the public response separately. A deliberate mismatch showed why each check matters.",
+  "answer": "Use the pull request head SHA to identify its Vercel Preview and the merged main SHA for Production. Put the build SHA in a response header and read it back from the public domain before relying on a browser test.",
+  "measurement": "",
+  "caption": "",
+  "sections": [
+    {
+      "heading": "Two commits in a single pull request",
+      "body": "Actions can check the trial merge of a branch into main. Vercel makes its Preview from the branch head. For this site I build and test the trial merge locally on the runner, then look up the Preview using the original head SHA. Using the trial merge SHA for both made no sense once I drew the two branches on paper.\n\nI limit the Preview lookup to branches from this repository. A fork can still run the local checks, even if it has no Vercel access.",
+      "language": "typescript",
+      "code": ""
+    },
+    {
+      "heading": "Check the answer from the real domain",
+      "body": "The Git integration publishes main. I expose the full public commit ID as X-Portfolio-Revision at build time. The following assertion catches a perfectly valid older version, including one that has the same heading, buttons and routes. It runs on both home pages.\n\nI also tried feeding the test a different expected SHA on a local build. It failed and produced a screenshot and trace. A test that has only ever passed is surprisingly hard to trust.",
+      "language": "typescript",
+      "code": "const response = await page.goto('/th')\nexpect(response?.status()).toBe(200)\nexpect(response?.headers()['x-portfolio-revision'])\n  .toBe(process.env.EXPECTED_REVISION)"
+    },
+    {
+      "heading": "What a green check can tell me",
+      "body": "For release ee3a2cc, Verify ran 183 unit tests and 57 Chromium tests. A separate job ran four checks against the live domain. The two jobs answer different questions. A faulty release may already be serving by the time the public checks run.\n\nIf the public checks fail, I compare the header to the deployment record before touching the code. For a real regression I can restore the earlier deployment, then send the repair through another pull request.",
+      "language": "typescript",
+      "code": ""
+    }
+  ],
+  "links": [
+    {
+      "label": "The original run for ee3a2cc",
+      "href": "https://github.com/naiplawan/portfolio/actions/runs/52063405716"
+    },
+    {
+      "label": "GitHub Actions events",
+      "href": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+    },
+    {
+      "label": "Vercel for GitHub",
+      "href": "https://vercel.com/docs/git/vercel-for-github"
+    }
+  ],
+  "th": {
+    "title": "ทำ CI/CD ด้วย GitHub Actions และ Vercel แล้วรู้ได้อย่างไรว่าขึ้นเว็บถูกเวอร์ชัน",
+    "topic": "CI/CD",
+    "summary": "ผมแยกการตรวจโค้ดใน PR สถานะ deploy ของ Vercel และคำตอบจากโดเมนจริง แล้วลองใส่รหัสผิดเพื่อดูว่าระบบจับได้ไหม",
+    "answer": "ตรวจ Preview ด้วยรหัส commit ของสาขา PR ส่วน Production ใช้รหัสหลัง merge เข้า main บันทึกรหัสตอน build ลงใน HTTP header แล้วอ่านค่าจากโดเมนที่ผู้ใช้เปิดจริงด้วย Playwright",
+    "measurement": "",
+    "caption": "",
+    "sections": [
+      {
+        "heading": "ทำไม PR เดียวมีรหัสสองชุด",
+        "body": "GitHub Actions ทดสอบผลจากการลองรวมสาขากับ main ได้ ส่วน Vercel สร้าง Preview จากปลายสาขาของ PR ผมจึงทดสอบ build ที่ลองรวมแล้วบน runner และใช้รหัสปลายสาขาจริงค้นหา Preview ปัญหาหลายอย่างชัดขึ้นเมื่อวาดเส้นทางของสองสาขาแยกกัน\n\nผมจำกัดการค้นหา Preview ไว้ที่สาขาในคลังนี้ เพื่อให้โค้ดจาก fork ที่ไม่มีสิทธิ์บน Vercel ยังรันชุดทดสอบในเครื่องได้",
+        "language": "typescript",
+        "code": ""
+      },
+      {
+        "heading": "ตรวจสิ่งที่โดเมนจริงส่งกลับมา",
+        "body": "Vercel เชื่อมกับ Git เพื่อเผยแพร่ main ตอน build ผมให้เว็บส่งรหัส commit สาธารณะกลับมาใน X-Portfolio-Revision เงื่อนไขด้านล่างจะจับเว็บเวอร์ชันเก่าได้ แม้จะมีหัวข้อ ปุ่ม และเส้นทางเหมือนกันทุกอย่าง ผมตรวจทั้งสองภาษา\n\nผมลองใส่รหัสที่คาดหวังผิดบน build ในเครื่อง เทสต์หยุดและเก็บภาพพร้อม trace ไว้ได้ จึงรู้ว่าเมื่อเวอร์ชันไม่ตรงกันจะมีหลักฐานอะไรให้ดู",
+        "language": "typescript",
+        "code": "const response = await page.goto('/th')\nexpect(response?.status()).toBe(200)\nexpect(response?.headers()['x-portfolio-revision'])\n  .toBe(process.env.EXPECTED_REVISION)"
+      },
+      {
+        "heading": "ผลสีเขียวบอกอะไรได้บ้าง",
+        "body": "ตอนออกเวอร์ชัน ee3a2cc ขั้น Verify รัน unit test 183 ข้อ และ Chromium 57 ข้อ จากนั้นอีกงานหนึ่งตรวจเว็บจริง 4 ข้อ การตรวจรอบหลังเกิดหลังการเผยแพร่ จึงมีโอกาสที่คนจะเห็นเวอร์ชันที่มีปัญหาแล้ว\n\nเมื่อเทสต์เว็บจริงล้มเหลว ผมจะเทียบ header กับประวัติ deploy ก่อนแก้โค้ด ถ้าเป็นปัญหาจากการเปลี่ยนแปลงจริง สามารถคืนเวอร์ชันก่อนหน้า แล้วส่งวิธีแก้ผ่าน PR ใหม่",
+        "language": "typescript",
+        "code": ""
+      }
+    ],
+    "links": [
+      {
+        "label": "ผลการทดสอบของ ee3a2cc",
+        "href": "https://github.com/naiplawan/portfolio/actions/runs/52063405716"
+      },
+      {
+        "label": "เหตุการณ์ที่เรียก GitHub Actions",
+        "href": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"
+      },
+      {
+        "label": "การเชื่อม Vercel กับ GitHub",
+        "href": "https://vercel.com/docs/git/vercel-for-github"
+      }
+    ]
+  }
+}

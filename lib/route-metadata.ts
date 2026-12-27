@@ -25,5 +25,14 @@ export function articleMetadata(slug: string, locale: Locale) {
   const article = getArticles(locale).find(item => item.slug === slug)
   if (!article) notFound()
   const metadata = pageMetadata({ title: article.title, description: article.summary, path: '/journal/' + slug }, locale)
-  return { ...metadata, openGraph: { ...metadata.openGraph, type: 'article', publishedTime: article.date } }
+  const images = [{ url: '/journal-card/' + locale + '/' + slug, width: 1200, height: 630, alt: article.title }]
+  return {
+    ...metadata,
+    keywords: article.tags,
+    openGraph: {
+      ...metadata.openGraph, type: 'article', images, publishedTime: article.date,
+      modifiedTime: article.updated || undefined, section: article.topic, tags: article.tags,
+    },
+    twitter: { ...metadata.twitter, images },
+  }
 }
