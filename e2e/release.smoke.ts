@@ -176,6 +176,7 @@ test('app manifests preserve the language of the page, start URL and shortcuts',
     expect(response.headers()['content-type']).toMatch(/^application\/manifest\+json/)
     const manifest = await response.json()
     expect(manifest.lang).toBe(prefix ? 'th-TH' : 'en-US')
+    expect(response.headers()['content-language']).toBe(manifest.lang)
     expect(manifest.start_url).toBe(prefix || '/')
     expect(manifest.shortcuts.map((item: { url: string }) => item.url)).toEqual([prefix + '/projects', prefix + '/contact'])
   }

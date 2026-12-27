@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { readFileSync, unlinkSync, rmdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { seedDocuments } from '../lib/content/journal'
@@ -40,6 +41,16 @@ async function accessible(page: Page) {
   expect(violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 }
+
+// next start can read the whole checkout. Vercel regenerates cards using only traced files.
+test('the deployed article renderer includes its fonts and illustration', () => {
+  const trace = resolve('.next/server/app/journal-card/[locale]/[slug]/route.js.nft.json')
+  const { files }: { files: string[] } = JSON.parse(readFileSync(trace, 'utf8'))
+  const bundled = new Set(files.map(file => resolve(dirname(trace), file)))
+  for (const asset of ['lab.png', 'fonts/noto-sans-thai-latin-700-normal.woff', 'fonts/noto-sans-thai-thai-700-normal.woff']) {
+    expect(bundled.has(resolve('app/opengraph-image', asset)), asset).toBe(true)
+  }
+})
 
 test('an owner activates once, saves across devices, publishes, versions, hides and restores without a build', async ({ page, browser, request, baseURL }) => {
   const api = '/api/studio'
