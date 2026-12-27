@@ -1,30 +1,42 @@
+import { localPath, type LocalizedProps } from '@/lib/i18n'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { MitosisHero } from '@/components/motion/MitosisHero'
 import { LevelMap } from '@/components/motion/LevelMap'
 import { RevealRows } from '@/components/motion/RevealRows'
 import { SectionHeading } from '@/components/ui/section-heading'
-import { HOME } from '@/lib/content'
+import { contentFor } from '@/lib/content'
 import { cn } from '@/lib/utils/cn'
 import { formatTimelinePeriod, getTimelineSorted } from '@/lib/data/timeline-data'
 
-export default function AboutSection() {
-  const timeline = getTimelineSorted()
+export default function AboutSection({ locale }: LocalizedProps) {
+  const th = locale === 'th'
+  const timeline = getTimelineSorted(locale)
+  const { aboutParagraphs, config } = contentFor(locale).home
 
   return (
-    <section className="section-padding">
+    <section id="about" className="home-block" data-walk="flask">
       <div className="container-premium">
-        <SectionHeading index="03" label="About" title="From pipette to pull request" />
+        <SectionHeading index="04" label={th ? 'เกี่ยวกับผม' : 'About'} title={th ? 'จากห้องแล็บสู่การเขียนโค้ด' : 'From pipette to pull request'} />
 
         <div className="grid gap-12 lg:grid-cols-[2fr_3fr] lg:gap-20">
           <div className="space-y-5 text-lg leading-relaxed text-muted-foreground">
-            {HOME.aboutParagraphs.map((paragraph) => (
+            {aboutParagraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
-            <Link
-              href="/about"
+            <MitosisHero locale={locale} className="pixelated mx-auto w-56 max-w-full" />
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 border-y py-5 font-mono text-xs sm:text-sm">
+              {config.map(({ key, value }) => (
+                <div key={key} className="contents">
+                  <dt className="text-accent">{key}</dt>
+                  <dd className="break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href={localPath(locale, '/about')}
               className="ed-link inline-flex items-center gap-1 text-base text-foreground"
             >
-              More about me
+              {th ? 'อ่านประวัติฉบับเต็ม' : 'More about me'}
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
@@ -53,11 +65,11 @@ export default function AboutSection() {
                               <span className="text-[hsl(var(--accent))]">{item.commit.hash}</span>
                               {isHead && <span> (HEAD -&gt; main)</span>}
                             </span>
-                            <span className="pixel-label">world {item.commit.world}</span>
+                            <span className="pixel-label">{th ? 'ด่าน' : 'world'} {item.commit.world}</span>
                           </p>
                           <p className="mt-1.5 font-mono text-sm text-foreground">{item.commit.message}</p>
                           <p className="mt-1 text-sm text-muted-foreground">
-                            {item.title}, {item.organization} · {formatTimelinePeriod(item)}
+                            {item.title}, {item.organization} · {formatTimelinePeriod(item, locale)}
                           </p>
                         </div>
                       </li>

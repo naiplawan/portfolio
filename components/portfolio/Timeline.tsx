@@ -1,13 +1,15 @@
+import type { LocalizedProps } from '@/lib/i18n'
 import { SectionHeading } from '@/components/ui/section-heading';
 import { formatTimelinePeriod, getTimelineSorted } from '@/lib/data/timeline-data';
 
-export default function Timeline() {
-  const timelineItems = getTimelineSorted();
+export default function Timeline({ locale }: LocalizedProps) {
+  const th = locale === 'th'
+  const timelineItems = getTimelineSorted(locale);
 
   return (
     <section className="pb-[clamp(4rem,10vw,8rem)]">
       <div className="container-premium">
-        <SectionHeading label="Experience" title="Career so far" />
+        <SectionHeading label={th ? 'ประสบการณ์' : 'Experience'} title={th ? 'เส้นทางการทำงานและการศึกษา' : 'Career so far'} />
 
         <ol className="border-t border-[hsl(var(--rule))]">
           {timelineItems.map((item) => (
@@ -17,7 +19,7 @@ export default function Timeline() {
               className="grid scroll-mt-20 gap-4 border-b border-[hsl(var(--rule))] py-8 md:grid-cols-[14rem_1fr] md:gap-10 md:py-10"
             >
               <div className="space-y-1">
-                <p className="mono-tag">{formatTimelinePeriod(item)}</p>
+                <p className="mono-tag">{formatTimelinePeriod(item, locale)}</p>
                 {item.location && <p className="mono-tag">{item.location}</p>}
               </div>
 

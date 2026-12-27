@@ -1,27 +1,34 @@
+import { localPath, type LocalizedProps } from '@/lib/i18n'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { SOCIAL_LINKS } from '@/lib/constants'
+import { PHONE, SOCIAL_LINKS } from '@/lib/constants'
+
+const profileName = (href: string) => {
+  const url = new URL(href)
+  return url.pathname.split('/').filter(Boolean).at(-1) ?? url.hostname
+}
 
 const channels = [
-  { label: 'Phone', value: '+66 91 069 6072', href: 'tel:+66910696072', external: false },
-  { label: 'GitHub', value: 'naiplawan', href: SOCIAL_LINKS.github, external: true },
-  { label: 'LinkedIn', value: 'rachaphol-plookaom', href: SOCIAL_LINKS.linkedin, external: true },
-  { label: 'Facebook', value: 'mos.jrpt', href: SOCIAL_LINKS.facebook, external: true },
+  { label: 'Phone', value: PHONE.label, href: PHONE.href, external: false },
+  { label: 'GitHub', value: profileName(SOCIAL_LINKS.github), href: SOCIAL_LINKS.github, external: true },
+  { label: 'LinkedIn', value: profileName(SOCIAL_LINKS.linkedin), href: SOCIAL_LINKS.linkedin, external: true },
+  { label: 'Facebook', value: profileName(SOCIAL_LINKS.facebook), href: SOCIAL_LINKS.facebook, external: true },
 ]
 
-export default function ContactSection({ index }: { index?: string }) {
+export default function ContactSection({ index, locale }: LocalizedProps & { index?: string }) {
+  const th = locale === 'th'
   return (
-    <section id="contact" className="section-padding scroll-mt-20 bg-foreground text-background">
+    <section id="contact" data-walk="mail" className="section-padding bg-foreground text-background">
       <div className="container-premium">
         <div className="mb-10 flex items-baseline gap-4 border-t border-background pt-3">
           {index && <span className="pixel-label text-background">[{index}]</span>}
           <span className="font-mono text-xs text-background/70">
-            <span className="text-[hsl(var(--accent))]">// </span>contact
+            <span className="text-[hsl(var(--accent))]">// </span>{th ? 'ติดต่อ' : 'contact'}
           </span>
         </div>
 
         <h2 className="max-w-4xl text-balance font-display text-[clamp(2.5rem,7vw,5rem)] leading-[1] tracking-tight">
-          Have a product idea or a frontend problem? Let&apos;s talk.
+          {th ? 'มีโปรเจกต์หรือตำแหน่งงานที่อยากคุยกันไหมครับ?' : 'Have a project or a role in mind?'}
         </h2>
 
         <a
@@ -35,8 +42,8 @@ export default function ContactSection({ index }: { index?: string }) {
           <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4 lg:gap-8">
             {channels.map(({ label, value, href, external }) => (
               <div key={label}>
-                <dt className="font-mono text-xs uppercase tracking-widest text-background/60">{label}</dt>
-                <dd className="mt-1">
+                <dt className="font-mono text-xs uppercase tracking-widest text-background/60">{th && label === 'Phone' ? 'โทรศัพท์' : label}</dt>
+                <dd className="mt-1 break-words">
                   <a
                     href={href}
                     {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
@@ -50,10 +57,10 @@ export default function ContactSection({ index }: { index?: string }) {
           </dl>
 
           <Link
-            href="/contact"
+            href={localPath(locale, '/contact')}
             className="inline-flex h-11 items-center gap-2 self-start rounded-lg bg-background px-5 text-sm text-foreground transition-opacity hover:opacity-85"
           >
-            Send a message
+            {th ? 'ส่งข้อความ' : 'Send a message'}
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>

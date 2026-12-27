@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SOCIAL_LINKS } from '@/lib/constants';
 import NavBar from '../NavBar';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
@@ -52,7 +53,7 @@ describe('mobile navigation', () => {
     renderPage();
     const dialog = await openMenu();
     const close = within(dialog).getByRole('button', { name: 'Close' });
-    const email = within(dialog).getByRole('link', { name: 'rachaphol.plo@gmail.com' });
+    const email = within(dialog).getByRole('link', { name: SOCIAL_LINKS.email });
 
     email.focus();
     fireEvent.keyDown(document, { key: 'Tab' });
@@ -72,6 +73,15 @@ describe('mobile navigation', () => {
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus();
     expect(document.body.style.overflow).toBe('');
     expect(document.querySelector('footer')).not.toHaveAttribute('inert');
+  });
+
+  it('releases the page when the browser navigates through history', async () => {
+    renderPage();
+    await openMenu();
+    fireEvent(window, new PopStateEvent('popstate'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.querySelector('main')).not.toHaveAttribute('inert');
+    expect(document.body.style.overflow).toBe('');
   });
 
   it('releases scroll and inert state when the desktop breakpoint is crossed', async () => {

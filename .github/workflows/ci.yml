@@ -36,8 +36,14 @@ jobs:
       - name: Type check
         run: pnpm exec tsc --noEmit
 
-      - name: Run tests
-        run: pnpm test:run
+      - name: Run unit tests with coverage
+        run: pnpm test:coverage
 
       - name: Build
         run: pnpm build
+
+      - name: Install headless Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Check the production site
+        run: pnpm test:browser

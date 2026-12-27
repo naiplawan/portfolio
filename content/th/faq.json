@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "question": "Rachaphol Plookaom คือใคร",
+      "answer": "",
+      "usePersonSummary": true
+    },
+    {
+      "question": "ใช้เทคโนโลยีอะไรบ้าง",
+      "answer": "Rachaphol ใช้ React, Next.js, TypeScript และ Tailwind CSS ทำเว็บ ใช้ Go, Node.js และ Django ทำระบบหลังบ้าน ใช้ Flutter และ Dart พัฒนาแอปมือถือ และใช้ PostgreSQL จัดเก็บข้อมูล",
+      "usePersonSummary": false
+    },
+    {
+      "question": "พื้นฐานชีววิทยาช่วยในการเขียนโปรแกรมอย่างไร",
+      "answer": "การฝึกวิทยาศาสตร์ชีวภาพทำให้ Rachaphol คุ้นกับการตั้งสมมติฐาน เปลี่ยนทีละตัวแปร และวัดผล เขานำกระบวนการเดียวกันมาใช้แก้บั๊กและปรับประสิทธิภาพเว็บ",
+      "usePersonSummary": false
+    },
+    {
+      "question": "มีตัวอย่างผลงานอะไรบ้าง",
+      "answer": "Perd Wai เป็นเครื่องมือจำลองการเปิดร้านกาแฟ Layer 3D เป็นเว็บสตูดิโอพิมพ์สามมิติ ส่วน Cafe’nMe เชื่อมระบบคิดเงิน หลังร้าน และสมาชิก LINE เข้าด้วยกัน ดูงานอื่น ๆ ได้ที่หน้าผลงาน",
+      "usePersonSummary": false
+    },
+    {
+      "question": "เปิดรับงานฟรีแลนซ์ไหม",
+      "answer": "Rachaphol เปิดรับทั้งงานฟรีแลนซ์และงานประจำ ติดต่อได้ทาง {{email}} หรือแบบฟอร์มบนเว็บไซต์",
+      "usePersonSummary": false
+    },
+    {
+      "question": "ทำงานอยู่ที่ไหน",
+      "answer": "Rachaphol ทำงานอยู่ที่กรุงเทพฯ ประเทศไทย ตามเวลา UTC+7",
+      "usePersonSummary": false
+    }
+  ]
+}

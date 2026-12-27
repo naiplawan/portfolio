@@ -1,31 +1,23 @@
 import { FaqStructuredData } from '@/components/seo/structured-data'
 import { SectionHeading } from '@/components/ui/section-heading'
-import { FAQ_ITEMS } from '@/lib/data/faq-data'
+import { faqFor } from '@/lib/data/faq-data'
+import type { LocalizedProps } from '@/lib/i18n'
 
-/**
- * Quick answers about Rachaphol, written to be quoted by search snippets and AI
- * answer engines. The FAQPage JSON-LD is generated from the same visible text.
- */
-export default function FaqSection({ index }: { index?: string }) {
+export default function FaqSection({ locale }: LocalizedProps) {
+  const th = locale === 'th'
+  const items = faqFor(locale)
   return (
-    <section className="section-padding" aria-labelledby="faq-title">
-      <div className="container-premium">
-        <SectionHeading index={index} label="FAQ" title={<span id="faq-title">Quick answers</span>} />
-
-        <dl className="border-t border-[hsl(var(--rule))]">
-          {FAQ_ITEMS.map(({ question, answer }) => (
-            <div
-              key={question}
-              className="grid gap-2 border-b border-[hsl(var(--rule))] py-6 md:grid-cols-[2fr_3fr] md:gap-10"
-            >
-              <dt className="font-display text-lg font-semibold tracking-tight">{question}</dt>
-              <dd className="leading-relaxed text-muted-foreground">{answer}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <FaqStructuredData items={FAQ_ITEMS} />
-      </div>
+    <section id="faq" className="home-block container-premium" aria-labelledby="faq-title" data-walk="book">
+      <SectionHeading index="06" label="FAQ" title={<span id="faq-title">{th ? 'คำถามที่พบบ่อย' : 'Quick answers'}</span>} />
+      {items.map(({ question, answer }) => (
+        <details key={question} className="decision border-t last-of-type:border-b">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-lg font-medium tracking-tight">
+            {question}
+          </summary>
+          <p className="max-w-3xl break-words pb-6 leading-relaxed text-muted-foreground">{answer}</p>
+        </details>
+      ))}
+      <FaqStructuredData items={items} />
     </section>
   )
 }

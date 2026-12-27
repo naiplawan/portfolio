@@ -1,0 +1,70 @@
+{
+  "headline": [
+    {
+      "word": "จากนักชีววิทยา",
+      "accent": false
+    },
+    {
+      "word": "สู่นักพัฒนาเว็บ",
+      "accent": true
+    }
+  ],
+  "lead": "ผม {{firstName}} นักพัฒนา Frontend ในกรุงเทพฯ สร้างเว็บไซต์และเครื่องมือสำหรับธุรกิจด้วย React และ Next.js",
+  "detail": "เปิดรับงานฟรีแลนซ์และงานประจำ",
+  "config": [
+    {
+      "key": "role",
+      "value": "\"นักพัฒนา Frontend ที่ Unixdev\""
+    },
+    {
+      "key": "stack",
+      "value": "[react, next, typescript, go, flutter]"
+    },
+    {
+      "key": "based",
+      "value": "\"กรุงเทพฯ ประเทศไทย\""
+    },
+    {
+      "key": "formerly",
+      "value": "\"วท.บ. วิทยาศาสตร์ชีวภาพ ม.มหิดล\""
+    },
+    {
+      "key": "open_to",
+      "value": "\"ฟรีแลนซ์และงานประจำ\""
+    }
+  ],
+  "capabilities": [
+    {
+      "name": "ออกแบบและพัฒนาหน้าจอ",
+      "tools": "React · Next.js · TypeScript · Tailwind CSS",
+      "evidence": "สร้างแบบฟอร์มสองภาษาให้เจ้าของร้านปรับสมมติฐานและเปรียบเทียบผลคาดการณ์ใน Perd Wai",
+      "href": "#project-perd-wai",
+      "link": "ดูโปรเจกต์ Perd Wai"
+    },
+    {
+      "name": "แอนิเมชันและการโต้ตอบ",
+      "tools": "React Three Fiber · GSAP · Responsive design",
+      "evidence": "ใน Layer 3D ผมแยกโหลดโมเดลเครื่องพิมพ์ หยุดการแสดงผลเมื่อเลื่อนพ้นจอ และรองรับการลดการเคลื่อนไหว",
+      "href": "#project-layer-3d",
+      "link": "ดูโปรเจกต์ Layer 3D"
+    },
+    {
+      "name": "เชื่อมต่อ API และข้อมูล",
+      "tools": "NestJS · PostgreSQL · LINE LIFF",
+      "evidence": "เชื่อมระบบคิดเงิน หลังบ้านของร้าน และระบบสะสมแต้มเข้าด้วยกันใน Cafe’nMe",
+      "href": "#project-cafe-nme",
+      "link": "ดูโปรเจกต์ Cafe’nMe"
+    },
+    {
+      "name": "ทำงานกับทีมผลิตภัณฑ์",
+      "tools": "React · Node.js · Express · Django · PostgreSQL",
+      "evidence": "ที่ Turfmapp ผมพัฒนาเว็บแอป ดูแลฐานข้อมูล และเชื่อมระบบ LLM กับ RAG เข้าไปในผลิตภัณฑ์",
+      "href": "/about#work-2",
+      "link": "อ่านประสบการณ์ทำงาน"
+    }
+  ],
+  "aboutParagraphs": [
+    "ผมเรียนวิทยาศาสตร์ชีวภาพที่มหาวิทยาลัยมหิดล แล้วเปลี่ยนจากทำงานในห้องแล็บมาเขียนโปรแกรมในปี 2023",
+    "ทุกวันนี้ผมยังแก้บั๊กเหมือนตอนทำการทดลอง ตั้งสมมติฐาน เปลี่ยนทีละตัวแปร แล้ววัดผลว่าเกิดอะไรขึ้น"
+  ]
+}

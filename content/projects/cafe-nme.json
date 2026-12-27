@@ -28,7 +28,24 @@
       "screenshotAlt": "Cafe’nMe tablet checkout with a drink menu, customizable cart items and payment total",
       "screenshotCaption": "Tablet checkout using the repository’s demo café and orders.",
       "screenshotWidth": 1280,
-      "screenshotHeight": 800
+      "screenshotHeight": 800,
+      "th": {
+        "contribution": "ผมพัฒนาระบบคิดเงินและจัดการเมนู พร้อมทำ API และเชื่อมระบบสมาชิกเข้ากับ LINE",
+        "designDecision": "พนักงานเห็นสิ่งที่ต้องใช้ตอนขาย เจ้าของร้านดูรายงาน และลูกค้าเปิดบัตรสมาชิก ทั้งสามหน้าจอใช้ข้อมูลออร์เดอร์และรางวัลชุดเดียวกัน",
+        "outcome": "ระบบเชื่อมรายการสั่งซื้อและการชำระเงินเข้ากับการสะสมแต้ม แลกรางวัล และรายงานยอดขาย ตัวอย่างนี้ใช้ข้อมูลร้านสมมติ",
+        "screenshotAlt": "หน้าคิดเงินบนแท็บเล็ตของ Cafe’nMe พร้อมเมนูเครื่องดื่ม ตัวเลือกสินค้า และยอดชำระ",
+        "screenshotCaption": "หน้าขายบนแท็บเล็ต ใช้ข้อมูลตัวอย่างของร้าน"
+      }
     }
-  }
+  },
+  "label": "Point of sale",
+  "headline": "One café order, three different views",
+  "th": {
+    "label": "ระบบขายหน้าร้าน",
+    "headline": "หนึ่งออร์เดอร์ เชื่อมคนสามกลุ่ม",
+    "description": "เชื่อมเครื่องคิดเงินบนแท็บเล็ต หน้าจัดการร้าน และบัตรสมาชิกบน LINE ให้ใช้ข้อมูลการซื้อเดียวกัน",
+    "problemStatement": "พนักงาน เจ้าของร้าน และลูกค้าต้องใช้หน้าจอคนละแบบ โดยเห็นรายการสั่งซื้อ เมนู และสิทธิสะสมแต้มที่สอดคล้องกัน",
+    "solution": "แยกหน้าขายบนแท็บเล็ต หน้าจัดการร้านบนเว็บ และบัตรสมาชิก LINE ออกจากกัน โดยใช้ NestJS API และ PostgreSQL ร่วมกัน"
+  },
+  "showOnHome": true
 }

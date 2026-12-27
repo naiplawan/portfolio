@@ -1,24 +1,22 @@
-'use client';
+'use client'
 
-export function SkipLink() {
+import type { Locale } from '@/lib/i18n'
+export function SkipLink({ locale = 'en' }: { locale?: Locale }) {
   return (
     <a
       href="#main-content"
-      className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50
-                 bg-foreground text-background px-4 py-2 rounded-lg font-medium
-                 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          const mainContent = document.getElementById('main-content');
-          if (mainContent) {
-            mainContent.focus();
-            mainContent.scrollIntoView({ behavior: 'smooth' });
-          }
-        }
+      className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70]
+                 rounded-lg bg-foreground font-medium text-background focus:px-4 focus:py-2
+                 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+      onClick={(event) => {
+        const main = document.getElementById('main-content')
+        if (!main) return
+        event.preventDefault()
+        main.focus({ preventScroll: true })
+        main.scrollIntoView({ behavior: 'instant' })
       }}
     >
-      Skip to main content
+      {locale === 'th' ? 'ข้ามไปยังเนื้อหาหลัก' : 'Skip to main content'}
     </a>
-  );
+  )
 }

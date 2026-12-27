@@ -241,3 +241,46 @@ export const ICONS = {
 } as const satisfies Record<string, Sprite>
 
 export type IconName = keyof typeof ICONS
+
+/** Interchangeable four-row props in the same grid as the portrait's hands. */
+export const EQUIPMENT = {
+  laptop: AVATAR.laptop,
+  flask: AVATAR.flask,
+  cup: [
+    '..occcglglccco..',
+    '..ocoggggggoco..',
+    '..ocoggccggoco..',
+    '..ossoooooosso..',
+  ],
+  chart: [
+    '..oclllllgllco..',
+    '..oclglglgllco..',
+    '..ocggggggllco..',
+    '..osooooooooso..',
+  ],
+  wrench: [
+    '..occcccogogco..',
+    '..occccogggoco..',
+    '..occoggooooco..',
+    '..osoggooccoso..',
+  ],
+  book: [
+    '..oggggooggggo..',
+    '..ogcccggcccgo..',
+    '..oglllgglllgo..',
+    '..osgggoogggso..',
+  ],
+  mail: [
+    '..oggggggggggo..',
+    '..ogcgccccgcgo..',
+    '..ogccggggccgo..',
+    '..osggggggggso..',
+  ],
+} as const
+
+export const WALKING_LEGS = [
+  AVATAR.legs,
+  ['...occcccccco...', '..occoo..occo...', '..oooo...oooo...'],
+  AVATAR.legs,
+  ['...occcccccco...', '...occo..oocco..', '...oooo...oooo..'],
+] as const

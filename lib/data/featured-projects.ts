@@ -1,64 +1,61 @@
-import { PROJECTS } from '@/lib/content/projects';
-import type { Project } from '@/lib/types/types';
+import { readProjects, type CuratedItem } from '@/lib/content/projects'
+import type { Locale } from '@/lib/i18n'
+import type { Project } from '@/lib/types/types'
 
-interface FeaturedProject extends Project {
-  readonly slug: string;
-  readonly contribution: string;
-  readonly designDecision: string;
-  readonly businessImpact: { readonly businessOutcome: string };
-  readonly screenshot: {
-    readonly alt: string;
-    readonly width: number;
-    readonly height: number;
-    readonly caption: string;
-  };
+const toProject = (item: CuratedItem, locale: Locale): Project => {
+  const copy = locale === 'th' ? item.th : item
+  return {
+    id: item.githubRepoId,
+    title: item.title,
+    description: copy.description,
+    problemStatement: copy.problemStatement,
+    solution: copy.solution,
+    image: item.image,
+    technologies: item.technologies,
+    githubUrl: item.githubUrl,
+    ...(item.liveUrl && { liveUrl: item.liveUrl }),
+    ...(item.highlights.length > 0 && { highlights: item.highlights }),
+    category: item.category,
+    status: item.status,
+    featured: item.showOnHome,
+    completedYear: item.completedYear,
+  }
 }
 
-type CuratedItem = (typeof PROJECTS)[number];
+function story(item: CuratedItem, locale: Locale) {
+  const common = toProject(item, locale)
+  const { headline, label } = locale === 'th' ? item.th : item
+  const base = { ...common, slug: item.slug, label, headline }
+  if (!item.caseStudy.discriminant) return base
 
-const toProject = (item: CuratedItem): Project => ({
-  id: item.githubRepoId,
-  title: item.title,
-  description: item.description,
-  problemStatement: item.problemStatement,
-  solution: item.solution,
-  image: item.image,
-  technologies: item.technologies,
-  githubUrl: item.githubUrl,
-  ...(item.liveUrl && { liveUrl: item.liveUrl }),
-  ...(item.highlights.length > 0 && { highlights: item.highlights }),
-  category: item.category,
-  status: item.status,
-  featured: true,
-  completedYear: item.completedYear,
-});
-
-const toFeatured = (item: CuratedItem): FeaturedProject | null => {
-  if (!item.caseStudy.discriminant) return null;
-  const study = item.caseStudy.value;
+  const value = item.caseStudy.value
+  const copy = locale === 'th' ? value.th : value
   return {
-    ...toProject(item),
-    slug: item.slug,
-    contribution: study.contribution,
-    designDecision: study.designDecision,
-    businessImpact: { businessOutcome: study.outcome },
+    ...base,
+    contribution: copy.contribution,
+    designDecision: copy.designDecision,
+    businessImpact: { businessOutcome: copy.outcome },
     screenshot: {
-      alt: study.screenshotAlt,
-      width: study.screenshotWidth,
-      height: study.screenshotHeight,
-      caption: study.screenshotCaption,
+      alt: copy.screenshotAlt,
+      width: value.screenshotWidth,
+      height: value.screenshotHeight,
+      caption: copy.screenshotCaption,
     },
-  };
-};
+  }
+}
 
-/**
- * Curated projects, edited in Keystatic (Projects → Curated projects). They
- * replace GitHub's metadata for the same repository and are the fallback list
- * when GitHub is unavailable. The editor notes record how claims were checked.
- */
-export const CURATED_PROJECTS: readonly Project[] = PROJECTS.map((item) => toFeatured(item) ?? toProject(item));
+export type ProjectStory = ReturnType<typeof story>
 
-/** Case studies on the home page, in editor order, independent of repository activity. */
-export const FEATURED_PROJECTS: readonly FeaturedProject[] = PROJECTS
-  .map(toFeatured)
-  .filter((project): project is FeaturedProject => project !== null);
+/** Project URLs and titles are shared. Only public fields go into a story. */
+export function getProjectStories(locale: Locale) {
+  return readProjects().map(item => story(item, locale))
+}
+
+export function getCuratedProjects(locale: Locale = 'en'): readonly Project[] {
+  return getProjectStories(locale)
+}
+
+export function getFeaturedProjects(locale: Locale = 'en') {
+  return readProjects().filter(item => item.showOnHome).map(item => story(item, locale))
+    .filter(project => 'screenshot' in project)
+}

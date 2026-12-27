@@ -4,6 +4,9 @@
 
 ### Added
 
+- Publish English and Thai routes for every portfolio page with localized metadata and a language switcher.
+- Add four project detail pages, interactive screenshot previews, a six-month Perd Wai example and an Engineering Journal with measured results.
+- Add a scroll-aware pixel guide, browser tests for both languages and editable translations in Keystatic.
 - Add a Keystatic content admin at `/keystatic`: local files in development, GitHub branches in production once the GitHub App credentials are set (404 until then); hidden from crawlers and the site navigation.
 - Make site identity, contact links, SEO titles and descriptions, keywords, skills, manifest text and the FAQ editable in Keystatic, stored as validated JSON in `content/`.
 - Make curated projects (case studies, screenshots, order) and GitHub corrections editable in Keystatic; tests check screenshot dimensions and a 600 KB size budget.
@@ -15,6 +18,8 @@
 
 ### Changed
 
+- Bring the first project into the initial mobile viewport and move the profile configuration to About.
+- Offer direct email with a prefilled subject and a copy button when EmailJS is unavailable.
 - Move project screenshots to `/assets/projects/<slug>/image.*` so Keystatic keeps them stable; the old URLs redirect permanently.
 - Render homepage projects from a curated selection independently of GitHub availability and repository activity.
 - Replace numeric skill ratings with project and career evidence, and focus services on three deliverable-based offers with relevant examples.

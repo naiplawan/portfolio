@@ -1,5 +1,5 @@
-// Server-side GitHub API service (no React hooks)
-// This file can be imported by both server and client components
+// Server-only GitHub client. Only public owner repositories are requested.
+import { SOCIAL_LINKS } from './constants';
 
 import {
   validateGitHubUser,
@@ -18,7 +18,8 @@ interface LanguageStats {
   [language: string]: number;
 }
 
-const GITHUB_USERNAME = process.env.GITHUB_USERNAME || process.env.NEXT_PUBLIC_GITHUB_USERNAME || 'naiplawan';
+export const GITHUB_USERNAME = process.env.GITHUB_USERNAME || process.env.NEXT_PUBLIC_GITHUB_USERNAME
+  || new URL(SOCIAL_LINKS.github).pathname.split('/').filter(Boolean)[0];
 const GITHUB_API_BASE = 'https://api.github.com';
 // Use server-only token — never expose to client bundle
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
@@ -29,47 +30,40 @@ const DEFAULT_CONTRIBUTION_COUNT = parseInt(
   10
 );
 
+// Retrying a rejected request or an exhausted quota immediately is unhelpful.
+class GitHubRequestError extends Error {}
+
 class GitHubAPIService {
   constructor(private readonly token = GITHUB_TOKEN) {}
 
-  private async fetchWithRetry(url: string, retries = 3): Promise<any> {
-    for (let i = 0; i < retries; i++) {
+  private async fetchWithRetry(url: string, retries = 3): Promise<unknown> {
+    let token = this.token;
+    const request = () => fetch(url, {
+      headers: {
+        Accept: 'application/vnd.github.v3+json',
+        'User-Agent': 'Portfolio-App',
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      signal: AbortSignal.timeout(8000),
+      next: { revalidate: 3600 },
+    });
+
+    for (let attempt = 1; ; attempt++) {
       try {
-        let response = await fetch(url, {
-          headers: {
-            'Accept': 'application/vnd.github.v3+json',
-            'User-Agent': 'Portfolio-App',
-            // Use server-only token for better security
-            ...(this.token && {
-              'Authorization': `Bearer ${this.token}`
-            })
-          },
-          next: { revalidate: 3600 },
-        });
-
-        // Public repositories do not require authentication. If a configured
-        // token has expired, retry once without it instead of hiding projects.
-        if (response.status === 401 && this.token) {
-          response = await fetch(url, {
-            headers: {
-              'Accept': 'application/vnd.github.v3+json',
-              'User-Agent': 'Portfolio-App',
-            },
-            next: { revalidate: 3600 },
-          });
+        let response = await request();
+        // Public repositories still work when a configured token has expired.
+        if (response.status === 401 && token) {
+          token = undefined;
+          response = await request();
         }
-
-        if (!response.ok) {
-          if (response.status === 403) {
-            throw new Error('GitHub API rate limit exceeded');
-          }
-          throw new Error(`GitHub API error: ${response.status}`);
+        if (response.ok) return await response.json();
+        if (response.status >= 400 && response.status < 500) {
+          throw new GitHubRequestError(`GitHub API rejected the request (${response.status})`);
         }
-
-        return await response.json();
+        throw new Error(`GitHub API error: ${response.status}`);
       } catch (error) {
-        if (i === retries - 1) throw error;
-        await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+        if (error instanceof GitHubRequestError || attempt >= retries) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
       }
     }
   }
@@ -79,15 +73,15 @@ class GitHubAPIService {
     return validateGitHubUser(data);
   }
 
-  async getUserRepos(): Promise<GitHubRepo[]> {
-    const repos: GitHubRepo[] = [];
+  async getUserRepos(username = GITHUB_USERNAME): Promise<GitHubRepo[]> {
+    const repos = new Map<number, GitHubRepo>();
     let page = 1;
     const perPage = 100;
 
     while (true) {
       // Request additional fields: topics, homepage, etc.
       const pageData = await this.fetchWithRetry(
-        `${GITHUB_API_BASE}/users/${GITHUB_USERNAME}/repos?` +
+        `${GITHUB_API_BASE}/users/${encodeURIComponent(username)}/repos?` +
         `per_page=${perPage}&page=${page}&sort=updated&` +
         `type=owner`
       );
@@ -96,13 +90,16 @@ class GitHubAPIService {
       const pageRepos = validateGitHubRepos(pageData);
 
       if (pageRepos.length === 0) break;
-      repos.push(...pageRepos);
+      // Repository activity can shift page boundaries between requests.
+      for (const repo of pageRepos) {
+        if (!repos.has(repo.id)) repos.set(repo.id, repo);
+      }
 
       if (pageRepos.length < perPage) break;
       page++;
     }
 
-    return repos;
+    return Array.from(repos.values());
   }
 
   async getContributionStats(): Promise<number> {

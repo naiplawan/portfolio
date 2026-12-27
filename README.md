@@ -1,47 +1,49 @@
 # Rachaphol Plookaom — Portfolio
 
-Personal portfolio of a frontend developer in Bangkok, built with Next.js 16, React 19, TypeScript, and Tailwind CSS 3.4.
+Personal portfolio of a frontend developer in Bangkok, built with Next.js 16, React 19, TypeScript, Tailwind CSS 3.4 and Three.js.
 
 Live: https://rachaphol.vercel.app
 
-![Home page](audit-screenshots/home-light.png)
+![Portfolio home page in light mode, with the interactive miniature 3D lab](docs/home.png)
 
 ## Features
 
-- **Minimal editorial design** — serif display type, hairline rules, one vermilion accent, light and dark themes
-- **Selected case studies** — three handpicked projects with screenshots, contributions, design decisions and qualitative outcomes; the home page renders independently of GitHub
-- **Project archive from GitHub** — public, non-fork repositories fetched at build time (revalidated hourly) with curated corrections and a fallback
-- **Evidence-backed capabilities** — skills link to project examples and career responsibilities; the hero includes a résumé download
-- **Contact form** — EmailJS delivery with validation, a honeypot field, and client-side rate limiting
-- **Pages** — home, projects, about, services, booking, contact, plus 404 and error pages
-- **SEO** — metadata, JSON-LD structured data, generated sitemap, robots and manifest routes, and a generated Open Graph image
-- **Accessibility** — skip link, semantic landmarks, focus-trapped mobile menu, `prefers-reduced-motion` support; content renders without JavaScript
-- **Security headers** — CSP and related headers configured in `next.config.mjs`
+- **English and Thai** — English keeps the original URLs. Every public portfolio page has a Thai route under `/th` with its own metadata, language tag and alternate links.
+- **Interactive 3D lab** — drag to orbit, select the DNA or terminal, or tap the scientist to wave. The enlarged view keeps the same camera position and adds rotation buttons. Arrow keys rotate, Home restores the selected view, and Escape closes the dialog.
+- **Selected work** — a short introduction leads into real screenshots, switchable crops and a zoomable image viewer. Four case studies cover the problem, the author's contribution and the outcome.
+- **Interactive example** — try the six-month café simulator at `/projects/perd-wai#playground`. Its simplified model uses fictional inputs. The results table is also readable without JavaScript.
+- **Engineering journal** — articles explain how each home page measurement was obtained. The numbers are test snapshots, independent of visitor analytics.
+- **Project archive** — public GitHub repositories refresh hourly. Local corrections, Thai descriptions and a labeled fallback keep the archive useful when GitHub is unavailable.
+- **Contact** — send via EmailJS when configured. Otherwise, use the email link or copy the address. Booking and project links prefill the subject.
+- **Accessibility and motion** — keyboard navigation, an interactive pixel guide, light and dark themes, reduced motion and a native mobile menu before hydration.
+- **Discovery** — structured data, a bilingual sitemap, `llms.txt`, a web manifest and a generated Open Graph image.
 
 ## Getting started
 
 ```bash
-git clone https://github.com/naiplawan/portfolio-react-page.git
-cd portfolio-react-page
-pnpm install
+git clone https://github.com/naiplawan/portfolio.git
+cd portfolio
+pnpm install --frozen-lockfile
 cp .env.example .env.local   # then fill in values
 pnpm dev                     # http://localhost:3000
 ```
 
-Requires Node.js 24 and pnpm 10.
+Use Node.js 24 and pnpm 10.29.2. The default build works without credentials. Preview [English](http://localhost:3000/) or [ไทย](http://localhost:3000/th) locally.
 
 ### Environment variables
 
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_APP_URL` | Canonical site URL used in metadata and structured data |
-| `NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID`, `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY` | Contact form delivery; the form shows an email fallback when unset |
-| `NEXT_PUBLIC_GITHUB_USERNAME` | GitHub account to list projects from (defaults to `naiplawan`) |
-| `GITHUB_TOKEN` | Optional; raises the GitHub API rate limit |
+| `NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID`, `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY` | Enable EmailJS delivery by supplying all three values |
+| `GITHUB_USERNAME`, `NEXT_PUBLIC_GITHUB_USERNAME` | Optional account override, in that order. The default is the GitHub profile in Site & contact. |
+| `GITHUB_TOKEN` | Optional server-side token for GitHub API requests |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Optional Google Analytics ID |
 | `GOOGLE_VERIFICATION_CODE` | Optional Search Console verification |
-| `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | Content admin in production (see [Editing content](#editing-content)); without them `/keystatic` returns 404 in production |
+| `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | [Production editor](#editing-content). Missing credentials disable both the admin and the API with HTTP 404. |
 | `NEXT_PUBLIC_KEYSTATIC_STORAGE` | Set to `github` to use the GitHub-mode admin under `pnpm dev` |
+
+In the [EmailJS template](https://www.emailjs.com/docs/user-guide/dynamic-variables-templates/), use `{{senderName}}`, `{{senderEmail}}` and `{{message}}` with double braces. Set Reply-To to `{{senderEmail}}`. The client passes plain text and keeps a local counter for successful sends. Configure delivery limits at the provider.
 
 ## Scripts
 
@@ -50,39 +52,66 @@ Requires Node.js 24 and pnpm 10.
 | `pnpm dev` | Start the dev server |
 | `pnpm build` / `pnpm start` | Production build and server |
 | `pnpm lint` | ESLint |
-| `pnpm tsc --noEmit` | Type check |
+| `pnpm exec tsc --noEmit` | Type check |
 | `pnpm test` / `pnpm test:run` | Vitest (watch / single run) |
+| `pnpm test:coverage` | Run Vitest with V8 coverage across the app, components and libraries |
+| `pnpm lab:posters` | Render the light and dark fallback images and the local Open Graph illustration with Chromium |
+| `pnpm test:browser` | Check the built production site in headless Chromium |
+| `pnpm audit` / `pnpm audit --prod` | Check the lockfile against the package registry |
+
+Install the browser once with `pnpm exec playwright install --only-shell chromium`. Run `pnpm build` before `pnpm test:browser`. The suite starts its own local server on port 3310 and blocks external browser requests. It visits every published page, including the case studies and journal in both languages. Run other browser engines separately after installing them.
+
+```bash
+pnpm exec playwright install firefox webkit
+pnpm exec playwright test --browser=firefox
+pnpm exec playwright test --browser=webkit
+```
+
+## Editing the lab
+
+The studio is built from geometry in `components/lab`. Edit the model in `bench.ts`, `scientist.ts` or `computer.ts` and the camera presets in `shots.ts`. After visual changes, run `pnpm lab:posters` with the Chromium installation above. Keep the generated WebPs in `public/assets/lab/` and the share illustration at `app/opengraph-image/lab.png` together with the source changes. Regular production builds use those files directly.
+
+The home page starts with a transparent still. When the lab is in view and WebGL 2 is available it imports Three.js. Data Saver users choose when to load the model. With JavaScript but no WebGL the same controls select three prerendered angles. Reduced motion keeps manual controls available and disables automatic movement. Rendering stops while the viewer is offscreen or the tab is hidden.
 
 ## Project structure
 
 ```
 app/
-  page.tsx               Home: hero, selected work, capabilities, about, contact
-  projects/ about/ services/ booking/ contact/
-  api/github/projects/   GitHub projects API route
-  opengraph-image.tsx    Generated social preview image
-  globals.css            Theme tokens (light/dark) and editorial utilities
+  (en)/ th/              English and Thai routes, layouts and error pages
+  _views/                Shared page components and document shell
+  api/github/projects/   Public GitHub projects API
+  opengraph-image/       Generated social preview at /opengraph-image
+  globals.css home.css   Theme tokens, shared controls and home layout
 components/
-  sections/              Home page sections
-  portfolio/             NavBar, Footer, About page parts
-  ui/                    Button, Input, Textarea, SectionHeading, theme toggle
-  seo/ analytics/ layout/ accessibility/
-content/                 Editable content (Keystatic JSON): site, SEO, FAQ, home, about,
-                         timeline, services, booking, GitHub corrections, projects/<slug>.json
-keystatic.config.ts      Content admin schema (mirrored by zod schemas in lib/content/)
+  sections/              Home page and journal sections
+  portfolio/             Navigation, footer and timeline
+  projects/              Preview dialog, archive rows and café simulator
+  lab/                   Miniature models, camera, viewer and stage controls
+  motion/ pixel/         Scroll guide, pixel sprites and motion helpers
+  ui/ seo/ analytics/ layout/ accessibility/
+content/                 Validated page settings, shared profile and timeline
+  th/                    Thai page settings and GitHub descriptions
+  projects/ journal/     One bilingual JSON file per public slug
+keystatic.config.ts      Content editor schema
 lib/
-  content/               Validated loaders and zod schemas for content/
-  data/                  Adapters that turn content into the site's project and timeline types
-  github-api.ts          GitHub API client
+  content/               Validated loaders and Zod schemas
+  data/                  Adapters for project and timeline content
+  i18n.ts seo.ts         Localized paths, language switching and metadata
+  cafe-model.ts          Monthly balances, sales scenarios and break-even volume
+  github-api.ts          GitHub client
   utils/                 GitHub sync, rate limiter, class merging
-audit-screenshots/       Current light/dark and mobile screenshots of every page
+scripts/render-lab.ts    Reproducible fallback and social renderings
+e2e/                     Production navigation, 3D, accessibility and JavaScript-off tests
+audit-screenshots/       Reference images from the earlier design
 ```
 
 ## Design system
 
 Colors are HSL tokens in `app/globals.css` (`:root` and `.dark`) and are exposed to Tailwind through `tailwind.config.js`. Pages are built from a shared `SectionHeading` and ruled lists instead of cards. See [`CLAUDE.md`](CLAUDE.md) for the full conventions.
 
-Homepage case studies are the curated projects with "Show as a case study" checked (`content/projects/<slug>.json`). Screenshots live in `public/assets/projects/<slug>/`; each project's editor notes record the source README and screenshot path. Keep results factual and qualitative unless measured evidence is available. Services link to the same case studies.
+Each project in `content/projects/<slug>.json` gets a detail page. Enable **Include a detailed case study** and **Feature on home page** to include it in selected work. Screenshots live in `public/assets/projects/<slug>/`. If a screenshot changes, check the dimensions, alternative text and crop positions in `components/projects/ProjectPreview.tsx`.
+
+The simulator on the home page follows the featured Perd Wai entry. Its full case study has the same controls. Change the defaults and assumptions together in `lib/cafe-model.ts` and verify the unit and browser tests.
 
 ## Editing content
 
@@ -91,7 +120,12 @@ Text, links, SEO metadata, projects and screenshots are edited in [Keystatic](ht
 - **Locally:** `pnpm dev`, open http://localhost:3000/keystatic, save, then commit the changed files in `content/` (and `public/assets/projects/`).
 - **In production:** sign in with GitHub at `/keystatic`. Create a branch from the branch picker (named `content/…`), save your edits there, then open the pull request Keystatic links to. CI runs, Vercel builds a preview, and merging publishes the change.
 
-UI microcopy (navigation, form labels, section headings, 404 text), the résumé PDF and the `EMPLOYMENT`/`EDUCATION` facts in `lib/constants.ts` are still edited in code.
+- Under **ภาษาไทย**, edit translated page copy and GitHub descriptions. Project, timeline and journal translations live alongside the English fields. Untranslated new repositories keep their original description.
+- In either language, use `/projects/<slug>` for a full case study and `/#project-<slug>` for a featured home entry. The renderer adds the language prefix. The shorter `#project-<slug>` works on the home page.
+- For journal entries, supply both a measurement and its context or leave both empty. The home page links the latest three measured entries to their methods. Record test conditions and dates before updating a result.
+- Use `{{email}}` in FAQ answers to insert the address from Site & contact. Career and education details in `llms.txt` come from the timeline. Refresh the local preview after a save.
+
+The navigation labels, form labels, section headings, 404 text and résumé PDF are maintained in the repository.
 
 ### One-time production setup
 

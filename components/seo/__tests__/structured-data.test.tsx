@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FaqStructuredData, ProjectsStructuredData, SiteStructuredData } from '../structured-data';
 import { FAQ_ITEMS } from '@/lib/data/faq-data';
+import { TIMELINE } from '@/lib/content';
 import { SCHEMA_IDS } from '@/lib/seo';
 import type { Project } from '@/lib/types/types';
 
@@ -36,7 +37,8 @@ describe('structured data', () => {
     const website = graph.find((node: { '@type': string }) => node['@type'] === 'WebSite');
     expect(person['@id']).toBe(SCHEMA_IDS.person);
     expect(website.author['@id']).toBe(SCHEMA_IDS.person);
-    expect(person.alumniOf[0].name).toBe('Mahidol University');
+    expect(person.alumniOf.map(({ name }: { name: string }) => name))
+      .toEqual(TIMELINE.items.filter((item) => item.type === 'education').map((item) => item.organization));
   });
 
   it('mirrors every visible FAQ answer in FAQPage', () => {

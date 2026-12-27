@@ -1,14 +1,15 @@
+import { FIRST_NAME, PROFESSIONAL_INFO } from '@/lib/constants';
 import { SEO } from '@/lib/content';
 
 export function GET() {
   const manifest = {
-    name: 'Rachaphol Plookaom - Portfolio',
-    short_name: 'Rachaphol Portfolio',
+    name: `${PROFESSIONAL_INFO.name} - Portfolio`,
+    short_name: `${FIRST_NAME} Portfolio`,
     description: SEO.manifestDescription,
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#C97C4C',
+    background_color: '#f9f8f6',
+    theme_color: '#1a753b',
     orientation: 'portrait-primary',
     scope: '/',
     lang: 'en-US',
@@ -41,7 +42,7 @@ export function GET() {
 
   return new Response(JSON.stringify(manifest, null, 2), {
     headers: {
-      'Content-Type': 'application/json',
+      'Content-Type': 'application/manifest+json',
     },
   });
 }

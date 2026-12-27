@@ -14,7 +14,7 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-muted',
         link: 'text-primary underline-offset-4 hover:underline',
-        premium: 'bio-button active:scale-[0.97]',
+        premium: 'bio-button motion-safe:active:scale-[0.97]',
       },
       size: {
         default: 'h-10 px-4 py-2',

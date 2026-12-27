@@ -2,7 +2,7 @@ import { GA_TRACKING_ID } from './constants';
 
 declare global {
   interface Window {
-    gtag: (...args: unknown[]) => void;
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
@@ -11,6 +11,7 @@ export const pageview = (url: string) => {
 
   window.gtag('config', GA_TRACKING_ID, {
     page_path: url,
+    page_location: window.location.origin + url,
   });
 };
 
@@ -22,7 +23,7 @@ interface EventParams {
 }
 
 const event = ({ action, category, label, value }: EventParams) => {
-  if (!window.gtag) return;
+  if (!GA_TRACKING_ID || !window.gtag) return;
 
   window.gtag('event', action, {
     event_category: category,

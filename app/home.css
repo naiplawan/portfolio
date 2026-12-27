@@ -1,0 +1,116 @@
+.intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-areas: "prompt art" "heading art" "byline art" "links art" "status art";
+  grid-template-rows: 1fr auto auto auto 1fr;
+  column-gap: 1.5%;
+  padding-block: clamp(1.75rem, 3.5vw, 3.5rem) clamp(2rem, 4vw, 4.25rem);
+}
+.intro-prompt { grid-area: prompt; align-self: end; font-size: .875rem; line-height: 1.4; }
+.intro-heading {
+  grid-area: heading;
+  margin: 1.25rem 0;
+  font-size: clamp(2.625rem, 6.1vw, 4.8125rem);
+  line-height: .99;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.intro-copy { grid-area: byline; font-size: clamp(1rem, 1.5vw, 1.1875rem); line-height: 1.55; max-width: 32em; }
+html[lang="th"] .intro-copy { text-wrap: balance; }
+.intro-links {
+  grid-area: links;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem clamp(1rem, 2vw, 1.75rem);
+  margin-top: 1.625rem;
+  font-size: .875rem;
+}
+.intro-links .ed-link { display: inline-flex; align-items: center; gap: .325rem; min-height: 44px; }
+.intro-links svg { width: 1.0625rem; height: 1.0625rem; }
+.intro-status {
+  grid-area: status;
+  align-self: start;
+  display: flex;
+  gap: .65rem;
+  align-items: center;
+  margin-top: 1.25rem;
+  font-size: .75rem;
+}
+.intro-status span {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background: hsl(var(--accent));
+  box-shadow: 0 0 0 4px hsl(var(--accent) / .1);
+}
+html[lang="th"] .intro-status { font-size: .875rem; }
+@media (min-width: 1025px) and (max-height: 920px) {
+  .intro-grid { padding-block: 1.75rem 2.25rem; }
+}
+@media (max-width: 1024px) {
+  .intro-links .primary-link { padding-inline: .875rem; }
+}
+@media (min-width: 768px) and (max-width: 920px) {
+  .intro-links { column-gap: .75rem; font-size: .8125rem; }
+  .intro-links .primary-link { font-size: inherit; }
+}
+@media (max-width: 767px) {
+  .intro-grid {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "art" "heading" "byline" "links";
+    gap: 0;
+    padding-block: .625rem 1.25rem;
+  }
+  .intro-prompt, .intro-status { display: none; }
+  .intro-heading { font-size: clamp(2.125rem, 10.7vw, 4rem); margin: .4375rem 0 .8125rem; }
+  .intro-copy { line-height: 1.48; max-width: 34em; }
+  .intro-links { margin-top: .875rem; column-gap: clamp(.8125rem, 4.6vw, 1.625rem); font-size: .8125rem; }
+  .intro-links .primary-link { font-size: inherit; gap: .25rem; }
+  .intro-links .ed-link { gap: .25rem; }
+  .intro-links svg { width: .9375rem; height: .9375rem; }
+}
+@media (max-width: 375px) {
+  .intro-links { column-gap: .75rem; font-size: .75rem; }
+  .intro-links .primary-link { padding-inline: .75rem; }
+  .intro-links .ed-link svg { display: none; }
+}
+
+.work-heading { padding-block: .625rem; }
+.work-heading .pixel-label { font-size: 1rem; }
+.work-row {
+  display: grid;
+  grid-template-columns: 42% 52%;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "intro preview" "story preview";
+  column-gap: 6%;
+  padding-block: 2.375rem 3.25rem;
+  border-bottom: 1px solid hsl(var(--rule));
+}
+.work-row:first-child { padding-top: .75rem; }
+.work-intro { grid-area: intro; margin-bottom: 1.25rem; }
+.work-story { grid-area: story; }
+@media (max-width: 767px) {
+  .work-heading { padding-block: 0; }
+  .work-heading .pixel-label { font-size: .875rem; }
+  .work-row { grid-template-areas: "intro" "preview" "story"; grid-template-columns: 100%; grid-template-rows: auto; gap: 0; padding-block: 1.75rem 2.125rem; }
+  .work-row:first-child { padding-top: .5rem; }
+  .work-intro {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+    gap: .625rem;
+    margin-bottom: .75rem;
+  }
+  .work-intro p { text-align: right; line-height: 1.4; text-wrap: balance; }
+  .work-intro p span:last-child { display: block; }
+  .work-intro h3 { font-size: clamp(1.625rem, 8.35vw, 2.375rem); margin-top: 0; flex-shrink: 0; max-width: 56%; }
+  .work-story { margin-top: .5rem; }
+}
+
+.work-row > .preview { grid-area: preview; }
+.home-block { padding-block: clamp(2.5rem, 6vw, 5rem); }
+.home-block header { margin-bottom: clamp(1.75rem, 3vw, 2.75rem); }

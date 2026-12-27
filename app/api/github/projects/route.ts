@@ -1,18 +1,13 @@
 import { NextResponse } from 'next/server';
-import { getProjects } from '@/lib/data/projects-data';
-
-export const revalidate = 3600;
+import { getProjectArchive } from '@/lib/data/projects-data';
 
 export async function GET() {
-  const projects = await getProjects();
-
-  return NextResponse.json(
-    { projects, source: 'github' },
-    {
-      status: 200,
-      headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-      },
-    }
-  );
+  const archive = await getProjectArchive();
+  return NextResponse.json(archive, {
+    headers: {
+      'Cache-Control': archive.source === 'github'
+        ? 'public, s-maxage=3600, stale-while-revalidate=86400'
+        : 'no-store',
+    },
+  });
 }

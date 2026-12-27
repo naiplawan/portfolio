@@ -6,7 +6,7 @@ import { BACTERIUM, FLAGELLUM_FRAMES, MAGNIFIER } from '@/components/pixel/sprit
 import { MOTION_OK, gsap, stepped, useGSAP } from './gsap'
 
 /** 404 art: a bacterium squirms on a slide while a magnifier sweeps for the missing page. */
-export function SpecimenScene({ className }: { className?: string }) {
+export function SpecimenScene({ className, th }: { className?: string; th: boolean }) {
   const root = useRef<SVGSVGElement>(null)
 
   useGSAP(
@@ -43,7 +43,7 @@ export function SpecimenScene({ className }: { className?: string }) {
       shapeRendering="crispEdges"
       className={className}
       role="img"
-      aria-label="Pixel art: a bacterium on a microscope slide, with a magnifying glass searching for the missing page."
+      aria-label={th ? 'แว่นขยายค้นหาหน้าที่หายไปบนสไลด์ที่มีแบคทีเรีย' : 'A bacterium on a microscope slide with a magnifying glass searching for the missing page.'}
       data-motion-pending
     >
       {/* Slide */}

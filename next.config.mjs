@@ -1,24 +1,44 @@
+import { env } from 'node:process'
+
+const analyticsEnabled = Boolean(env.NEXT_PUBLIC_GA_MEASUREMENT_ID || env.NEXT_PUBLIC_GA_ID)
+const tagManager = analyticsEnabled ? ' https://www.googletagmanager.com' : ''
+const analytics = analyticsEnabled ? ' https://*.google-analytics.com https://*.analytics.google.com' : ''
+const devEval = env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''
+
 /** Site-wide CSP; the Keystatic admin also shows GitHub avatars. */
 const contentSecurityPolicy = (extraImgSrc = '') =>
   [
     "default-src 'self'",
-    // Note: unsafe-inline is kept for compatibility with Next.js dev mode and libraries
-    // For production, consider implementing nonce-based CSP via middleware
-    "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net https://vercel.live",
+    // Static App Router pages emit inline bootstrap scripts. Only dev needs eval.
+    `script-src 'self' 'unsafe-inline'${devEval} https://vercel.live${tagManager}`,
     // unsafe-inline for styles is required by Tailwind CSS and some UI libraries
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     // Removed http: - only allow HTTPS images
-    `img-src 'self' data: blob: https://opengraph.githubassets.com https://github.com${extraImgSrc}`,
+    `img-src 'self' data: blob: https://opengraph.githubassets.com https://github.com${extraImgSrc}${tagManager}${analytics}`,
     "font-src 'self' data: https://fonts.gstatic.com",
-    "connect-src 'self' https://api.github.com https://*.vercel-insights.com https://vercel.live https://api.emailjs.com",
+    `connect-src 'self' https://api.github.com https://*.vercel-insights.com https://vercel.live https://api.emailjs.com${tagManager}${analytics}`,
     "frame-src 'self' https://vercel.live",
     "media-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://api.emailjs.com",
     "frame-ancestors 'none'",
-    "upgrade-insecure-requests",
   ].join('; ')
+
+// WebKit upgrades even a loopback preview's CSS and scripts to HTTPS when
+// upgrade-insecure-requests is present. Keep it for every non-local host.
+function cspHeaders(source, extraImgSrc = '') {
+  const key = 'Content-Security-Policy'
+  const policy = contentSecurityPolicy(extraImgSrc)
+  return [
+    { source, headers: [{ key, value: policy + '; upgrade-insecure-requests' }] },
+    {
+      source,
+      has: [{ type: 'header', key: 'host', value: String.raw`(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?` }],
+      headers: [{ key, value: policy }],
+    },
+  ]
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -63,9 +83,13 @@ const nextConfig = {
 
   // Experimental features for performance
   experimental: {
-    optimizePackageImports: ['lucide-react', 'framer-motion'],
+    optimizePackageImports: ['lucide-react'],
   },
-  
+
+  async rewrites() {
+    return [{ source: '/vinly-fold/privacy', destination: '/vinly-fold/privacy/index.html' }]
+  },
+
   // Screenshots moved into per-project folders managed by Keystatic
   async redirects() {
     return [
@@ -100,24 +124,16 @@ const nextConfig = {
           },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+            value: 'camera=(), microphone=(), geolocation=()',
           },
           {
             key: 'Strict-Transport-Security',
             value: 'max-age=31536000; includeSubDomains',
           },
-          { key: 'Content-Security-Policy', value: contentSecurityPolicy() },
         ],
       },
-      {
-        source: '/keystatic/:path*',
-        headers: [
-          {
-            key: 'Content-Security-Policy',
-            value: contentSecurityPolicy(' https://avatars.githubusercontent.com'),
-          },
-        ],
-      },
+      ...cspHeaders('/(.*)'),
+      ...cspHeaders('/keystatic/:path*', ' https://avatars.githubusercontent.com'),
     ];
   },
 };

@@ -6,10 +6,10 @@ export const ROUTES = {
   HOME: '/',
   ABOUT: '/about',
   SERVICES: '/services',
-  BLOG: '/blog',
-  BLOG_MANAGE: '/blog/manage',
+  PROJECTS: '/projects',
   CONTACT: '/contact',
   BOOKING: '/booking',
+  JOURNAL: '/journal',
 } as const;
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];

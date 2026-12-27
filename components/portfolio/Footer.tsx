@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/i18n'
 import { PROFESSIONAL_INFO, SOCIAL_LINKS } from '@/lib/constants';
 
 const links = [
@@ -6,7 +7,7 @@ const links = [
   { label: 'Email', href: `mailto:${SOCIAL_LINKS.email}`, external: false },
 ];
 
-function Footer() {
+function Footer({ locale = 'en' }: { locale?: Locale }) {
   const year = new Date().getFullYear();
 
   return (
@@ -14,10 +15,10 @@ function Footer() {
       <div className="container-premium flex flex-col gap-6 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <p>
-            &copy; {year} {PROFESSIONAL_INFO.name}. Built in Bangkok.
+            &copy; {year} {PROFESSIONAL_INFO.name} · {locale === 'th' ? 'สร้างที่กรุงเทพฯ' : 'Built in Bangkok.'}
           </p>
           <p className="font-mono text-xs">
-            <span className="text-[hsl(var(--accent))]">●</span> uptime since 2023 · formerly in the lab
+            <span className="text-[hsl(var(--accent))]">●</span> {locale === 'th' ? 'จากห้องแล็บสู่การพัฒนาเว็บตั้งแต่ปี 2023' : 'uptime since 2023 · formerly in the lab'}
           </p>
         </div>
 
@@ -29,13 +30,13 @@ function Footer() {
                 {...(link.external && { target: '_blank', rel: 'noopener noreferrer' })}
                 className="transition-colors hover:text-foreground"
               >
-                {link.label}
+                {locale === 'th' && !link.external ? 'อีเมล' : link.label}
               </a>
             </li>
           ))}
           <li>
             <a href="#main-content" className="transition-colors hover:text-foreground">
-              Back to top ↑
+              {locale === 'th' ? 'กลับด้านบน' : 'Back to top'} ↑
             </a>
           </li>
         </ul>

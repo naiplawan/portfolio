@@ -1,65 +1,27 @@
-import { SITE_URL } from '@/lib/constants';
+import { SITE_URL } from '@/lib/constants'
+import { getArticles } from '@/lib/content/journal'
+import { readProjects } from '@/lib/content/projects'
+import { SEO_PAGE_PATHS } from '@/lib/content/schemas'
+import { localPath } from '@/lib/i18n'
 
 export function GET() {
-  const baseUrl = SITE_URL;
-
-  const pages = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFreq: 'monthly',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/projects`,
-      lastModified: new Date(),
-      changeFreq: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFreq: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFreq: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/booking`,
-      lastModified: new Date(),
-      changeFreq: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/services`,
-      lastModified: new Date(),
-      changeFreq: 'monthly',
-      priority: 0.8,
-    },
-  ];
-
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages
-  .map(
-    (page) => `
-  <url>
-    <loc>${page.url}</loc>
-    <lastmod>${page.lastModified.toISOString()}</lastmod>
-    <changefreq>${page.changeFreq}</changefreq>
-    <priority>${page.priority}</priority>
-  </url>`
-  )
-  .join('')}
-</urlset>`;
-
-  return new Response(sitemap, {
-    headers: {
-      'Content-Type': 'application/xml',
-    },
-  });
+  const paths = [
+    '/', ...SEO_PAGE_PATHS,
+    ...readProjects().map(project => '/projects/' + project.slug),
+    ...getArticles('en').map(article => '/journal/' + article.slug),
+  ]
+  const urls = paths.flatMap(path => {
+    const en = SITE_URL + path
+    const th = SITE_URL + localPath('th', path)
+    return [en, th].map(url => `  <url>
+    <loc>${url}</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="${en}" />
+    <xhtml:link rel="alternate" hreflang="th" href="${th}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${en}" />
+  </url>`)
+  })
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.join('\n')}
+</urlset>`, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } })
 }
