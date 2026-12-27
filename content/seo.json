@@ -63,6 +63,11 @@
       "path": "/contact",
       "title": "Contact",
       "description": "Contact Rachaphol Plookaom, a frontend developer in Bangkok, about freelance projects or full-time roles by email, phone or the contact form."
+    },
+    {
+      "path": "/journal",
+      "title": "Engineering journal",
+      "description": "Field notes on building a bilingual portfolio, supporting reduced motion and measuring how much work a browser does."
     }
   ]
 }

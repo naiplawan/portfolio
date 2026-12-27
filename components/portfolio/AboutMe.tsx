@@ -1,13 +1,14 @@
 import { SectionHeading } from '@/components/ui/section-heading'
-import { ABOUT } from '@/lib/content'
+import type { LocalizedProps } from '@/lib/i18n'
+import { contentFor } from '@/lib/content'
 
-const { paragraphs, capabilities } = ABOUT
-
-export default function AboutMe() {
+export default function AboutMe({ locale }: LocalizedProps) {
+  const th = locale === 'th'
+  const { paragraphs, capabilities } = contentFor(locale).about
   return (
     <section className="section-padding">
       <div className="container-premium">
-        <SectionHeading as="h1" label="About" title="Product-minded frontend development" />
+        <SectionHeading as="h1" label={th ? 'เกี่ยวกับผม' : 'About'} title={th ? 'พัฒนาเว็บโดยเริ่มจากคนใช้งาน' : 'Product-minded frontend development'} />
 
         <div className="grid gap-12 lg:grid-cols-[3fr_2fr] lg:gap-20">
           <div className="space-y-6 text-xl leading-relaxed">

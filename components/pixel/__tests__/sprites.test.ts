@@ -11,12 +11,16 @@ import {
   ICONS,
   MAGNIFIER,
   WALKER_FRAMES,
+  EQUIPMENT,
+  WALKING_LEGS,
   type Sprite,
 } from '../sprites';
 
 const PALETTE = new Set(['.', 'o', 'h', 's', 'c', 'g', 'p', 'l', 'm']);
 
 const sprites: Record<string, Sprite> = {
+  ...Object.fromEntries(Object.entries(EQUIPMENT).map(([name, sprite]) => [`equipment.${name}`, sprite])),
+  ...Object.fromEntries(WALKING_LEGS.map((sprite, i) => [`step.${i}`, sprite])),
   'avatar.head': AVATAR.head,
   'avatar.legs': AVATAR.legs,
   'avatar.laptop': AVATAR.laptop,
@@ -46,7 +50,14 @@ describe('pixel sprites', () => {
     const parts = [AVATAR.head, AVATAR.laptop, AVATAR.legs];
     expect(parts.every((part) => part[0].length === AVATAR.width)).toBe(true);
     expect(parts.reduce((height, part) => height + part.length, 0)).toBe(AVATAR.height);
-    expect(AVATAR.flask).toHaveLength(AVATAR.laptop.length);
+    for (const prop of Object.values(EQUIPMENT)) {
+      expect(prop).toHaveLength(AVATAR.laptop.length);
+      expect(prop[0]).toHaveLength(AVATAR.width);
+    }
+    for (const legs of WALKING_LEGS) {
+      expect(legs).toHaveLength(AVATAR.legs.length);
+      expect(legs[0]).toHaveLength(AVATAR.width);
+    }
   });
 
   it('eye pixels sit on skin', () => {

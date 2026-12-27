@@ -26,6 +26,17 @@
         "hash": "f3e91c2",
         "message": "feat: frontend developer @ unixdev",
         "world": "3-1"
+      },
+      "th": {
+        "title": "นักพัฒนา Frontend",
+        "description": "พัฒนาฟีเจอร์ที่ผู้ใช้เห็นและโต้ตอบได้ แยกโค้ดเป็นส่วนย่อยเพื่อให้ทีมใช้ซ้ำและดูแลต่อได้ง่าย",
+        "highlights": [
+          "พัฒนาและเปิดใช้งานเว็บแอปด้วย React 19, Next.js 15 และ Tailwind CSS",
+          "ออกแบบโครงสร้างโค้ดแบบแยกส่วนให้รองรับการขยายระบบ",
+          "ทำงานร่วมกับทีมออกแบบ นักพัฒนา และทีมผลิตภัณฑ์",
+          "ทดลองใช้เทคโนโลยีเว็บใหม่ที่เหมาะกับโจทย์ของทีม"
+        ],
+        "commitMessage": "เริ่มงาน Frontend ที่ Unixdev"
       }
     },
     {
@@ -60,6 +71,18 @@
         "hash": "9b2d7a4",
         "message": "feat: full stack developer @ turfmapp",
         "world": "2-2"
+      },
+      "th": {
+        "title": "นักพัฒนา Full Stack",
+        "description": "พัฒนาเว็บแอปและดูแลฐานข้อมูล รวมถึงเชื่อมต่อโมเดลภาษาและระบบค้นข้อมูลเพื่อช่วยตอบคำถาม",
+        "highlights": [
+          "สร้างเว็บแอปด้วย React, Node.js, Express, Django และ Tailwind CSS",
+          "ดูแลข้อมูลด้วย MongoDB และ PostgreSQL",
+          "ติดตั้งและปรับระบบบน DigitalOcean ร่วมกับ Cloudflare",
+          "เชื่อม LLM และ RAG เข้ากับแอป",
+          "ทดสอบ API และจัดทำเอกสารด้วย Postman"
+        ],
+        "commitMessage": "พัฒนาเว็บแบบ Full Stack ที่ Turfmapp"
       }
     },
     {
@@ -82,6 +105,17 @@
         "hash": "4c18e0b",
         "message": "checkout -b software (techup bootcamp)",
         "world": "2-1"
+      },
+      "th": {
+        "title": "หลักสูตรพัฒนาเว็บแบบเข้มข้น",
+        "description": "เรียนรู้การพัฒนาทั้งส่วนที่ผู้ใช้มองเห็นและระบบหลังบ้าน ผ่านการลงมือทำโปรเจกต์",
+        "highlights": [
+          "HTML, CSS, JavaScript, Node.js และ Express",
+          "จัดการฐานข้อมูล MongoDB และ PostgreSQL",
+          "ฝึกทดสอบซอฟต์แวร์",
+          "ประยุกต์ใช้สิ่งที่เรียนในโปรเจกต์จริง"
+        ],
+        "commitMessage": "เปลี่ยนสายมาเรียนเขียนโปรแกรมที่ TechUp"
       }
     },
     {
@@ -103,6 +137,16 @@
         "hash": "0000001",
         "message": "initial commit: b.sc. biological sciences",
         "world": "1-1"
+      },
+      "th": {
+        "title": "วิทยาศาสตรบัณฑิต สาขาวิทยาศาสตร์ชีวภาพ",
+        "description": "ฝึกคิดวิเคราะห์และออกแบบการทดลองตามกระบวนการทางวิทยาศาสตร์",
+        "highlights": [
+          "เรียนชีววิทยาและวิทยาศาสตร์ชีวภาพ",
+          "วิเคราะห์ข้อมูลและแก้ปัญหา",
+          "ฝึกกระบวนการวิจัยทางวิทยาศาสตร์"
+        ],
+        "commitMessage": "จุดเริ่มต้นจากวิทยาศาสตร์ชีวภาพ"
       }
     }
   ]

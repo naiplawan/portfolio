@@ -13,8 +13,8 @@
       "accent": true
     }
   ],
-  "lead": "I build websites and product interfaces for small businesses and product teams, using React, Next.js and TypeScript. Currently a Frontend Developer at Unixdev Co., Ltd. in Bangkok.",
-  "detail": "My biology background shapes how I work: form a hypothesis, change one variable, measure the result.",
+  "lead": "I’m {{firstName}}, a frontend developer in Bangkok. I build websites and product interfaces with React and Next.js.",
+  "detail": "Open to freelance and full-time work",
   "config": [
     {
       "key": "role",
@@ -68,7 +68,7 @@
     }
   ],
   "aboutParagraphs": [
-    "I studied Biological Sciences at Mahidol University: titrations, microscopes, lab notebooks. In 2023 I traded the bench for a keyboard through an intensive bootcamp.",
-    "The method carried over. A bug is an unexpected result; a fix is a controlled experiment. Today I build product interfaces with React, Next.js and TypeScript, and work across Go APIs and Flutter apps when the product calls for it."
+    "I studied biology at Mahidol University. In 2023, I switched from working at a lab bench to building software.",
+    "My approach to debugging still starts with a lab habit. Change one variable at a time, then measure what happens."
   ]
 }

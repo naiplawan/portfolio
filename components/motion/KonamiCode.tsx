@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { MOTION_OK, gsap } from './gsap'
+import type { Locale } from '@/lib/i18n'
+import { useEffect, useState } from 'react'
 
 const SEQUENCE = [
   'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
@@ -9,12 +9,9 @@ const SEQUENCE = [
   'b', 'a',
 ]
 
-const CELL_COUNT = 28
-
-/** ↑↑↓↓←→←→BA: a toast plus a burst of pixel cells. */
-export function KonamiCode() {
+/** ↑↑↓↓←→←→BA: an instant, non-blocking status message. */
+export function KonamiCode({ locale = 'en' }: { locale?: Locale }) {
   const [active, setActive] = useState(false)
-  const burst = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let position = 0
@@ -39,51 +36,17 @@ export function KonamiCode() {
     if (!active) return undefined
 
     const timer = window.setTimeout(() => setActive(false), 4000)
-    const cells = burst.current ? Array.from(burst.current.children) : []
-    const mm = gsap.matchMedia()
-
-    mm.add(MOTION_OK, () => {
-      gsap.fromTo(
-        cells,
-        { x: 0, y: 0, autoAlpha: 1 },
-        {
-          x: () => gsap.utils.random(-45, 45, 4) + 'vw',
-          y: () => gsap.utils.random(-85, -30, 4) + 'vh',
-          autoAlpha: 0,
-          duration: 1.6,
-          ease: 'steps(12)',
-          stagger: 0.02,
-        }
-      )
-    })
-
-    return () => {
-      window.clearTimeout(timer)
-      mm.revert()
-    }
+    return () => window.clearTimeout(timer)
   }, [active])
 
   if (!active) return null
 
   return (
-    <>
-      <div ref={burst} className="pointer-events-none fixed bottom-0 left-1/2 z-[60]" aria-hidden="true">
-        {Array.from({ length: CELL_COUNT }, (_, i) => (
-          <span
-            key={i}
-            className="invisible absolute h-3 w-3 bg-[hsl(var(--accent))]"
-          />
-        ))}
+    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
+      <div role="status" className="pixel-border bg-background px-5 py-3 text-foreground">
+        <p className="pixel-label">{locale === 'th' ? 'รับโค้ดแล้ว · เพิ่ม 30 ชีวิต' : 'Cheat code accepted · +30 lives'}</p>
+        <p className="mt-1 font-mono text-xs text-muted-foreground">{locale === 'th' ? 'เปิดโหมดนักชีววิทยาแล้ว' : 'sudo mode: biologist vision enabled'}</p>
       </div>
-      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
-        <div
-          role="status"
-          className="pixel-border bg-background px-5 py-3 text-foreground duration-150 animate-in fade-in"
-        >
-          <p className="pixel-label">Cheat code accepted · +30 lives</p>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">sudo mode: biologist vision enabled</p>
-        </div>
-      </div>
-    </>
+    </div>
   )
 }

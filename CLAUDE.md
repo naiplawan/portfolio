@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-A portfolio website built with Next.js 16, React 19, TypeScript, and Tailwind CSS 3.4. The design is **lab notebook meets terminal**: a developer site that keeps the owner's biology background visible, with pixel-game accents. Typography-led, hairline rules instead of cards, one accent color, flat pixel art instead of decoration.
+A portfolio website built with Next.js 16, React 19, TypeScript, and Tailwind CSS 3.4. The design is **lab notebook meets terminal**: a developer site that keeps the owner's biology background visible, with pixel-game accents. Typography-led, hairline rules instead of cards, one accent color, a miniature 3D lab on the home page and pixel art throughout.
 
 ## Design System
 
@@ -25,7 +25,7 @@ HSL tokens live in `app/globals.css` (`:root` and `.dark`):
 --accent: 142 55% 55%;         /* 9.1:1 on charcoal */
 ```
 
-`--success` and `--destructive` exist for form states only. `--pixel-skin`, `--pixel-hair` and `--pixel-coat` exist only for sprites.
+`--success` and `--destructive` mark form states and negative simulated balances. `--pixel-skin`, `--pixel-hair` and `--pixel-coat` exist only for sprites.
 
 ### Design Tokens
 
@@ -117,27 +117,35 @@ export function Component({ prop }: ComponentProps) {
 
 ## Project-Specific Patterns
 
+### Routes and language
+
+- Public routes live in `app/(en)` and `app/th`. Share page implementations in `app/_views`. Each root layout renders `RootDocument` with the correct HTML language.
+- Pass `locale` to shared components. Use `localPath(locale, path)` for internal links. Keep asset paths, API routes and external URLs independent of the page language. Noto Sans Thai supplies Thai glyphs.
+- Keep page chrome and contact information in static HTML. Isolate client query readers behind a small Suspense boundary.
+
 ### Content (Keystatic)
 - Editable content lives in `content/` as JSON and is edited at `/keystatic` (local files in dev, GitHub branches in production; production returns 404 until the GitHub App env vars are set)
-- `keystatic.config.ts` defines the admin; `lib/content/schemas.ts` mirrors it in zod and `lib/content/index.ts` parses each file at import. Change both together — `lib/content/__tests__/content.test.ts` fails when they disagree
+- Update `keystatic.config.ts` and `lib/content/schemas.ts` together. The content tests compare local JSON with the Keystatic reader. Singletons load in `lib/content/index.ts` and the collection loaders read files at render time.
 - Curated projects are a collection (`content/projects/<slug>.json`, loaded by `lib/content/projects.ts`); screenshots live in `public/assets/projects/<slug>/` so Keystatic never renames them
 - `lib/content` is server-only (zod). Client components that need site facts import `lib/constants.ts`, which reads the raw `content/site.json`
-- Page titles/descriptions: `export const metadata = pageSeo('/path')` for pages listed in SEO → Pages
+- For home features, enable both `showOnHome` and `caseStudy`. The full detail page uses the project slug. Check the preview crops when changing screenshots.
+- Bilingual journal entries belong in `content/journal/<slug>.json`. Pair measurements with a caption and document the method in the article.
+- The Thai archive in `content/th/archive.json` uses lowercase repository names belonging to the site owner. Curated project translations take priority.
 
 ### GitHub Integration
-- Projects are fetched from GitHub API via `/api/github/projects`
-- Falls back to the curated projects (`FALLBACK_PROJECTS` in `lib/data/projects-data.ts`, from `content/projects/`)
-- Environment variable: `NEXT_PUBLIC_GITHUB_USERNAME`
+- The archive page and `/api/github/projects` share `getProjectArchive()` and report the same source
+- GitHub failures use `getCuratedProjects()` from `lib/data/featured-projects.ts`. Successful empty lists stay empty.
+- The account defaults to the Site & contact GitHub profile. `GITHUB_USERNAME` or `NEXT_PUBLIC_GITHUB_USERNAME` can override it.
 
 ### Contact Form
-- Client-side validation, honeypot field, and a localStorage rate limiter
-- Sends via EmailJS (`NEXT_PUBLIC_EMAILJS_*` env vars); shows a fallback notice when unset
+- Client-side validation, honeypot field, and a localStorage send counter with an in-memory fallback
+- Sending uses all three `NEXT_PUBLIC_EMAILJS_*` values. Without them the page offers a direct email link and copy action.
 - Success/error states use `success` and `destructive` color tokens
 - `?subject=` query param prefills the message (used by Booking and Services links)
 
 ### SEO, AEO and GEO
 - Site URL comes from `SITE_URL` (`lib/constants.ts`, `NEXT_PUBLIC_APP_URL` or `https://rachaphol.vercel.app`); never hardcode a domain
-- Every page exports `metadata = pageSeo(path)` (content-managed) or `pageMetadata({ title, description, path })` from `lib/seo.ts` (canonical + OG + Twitter). Client pages put it in a sibling `layout.tsx` (see `app/contact`)
+- Export metadata from server route files via `pageSeo(path, locale)` or `pageMetadata({ title, description, path }, locale)`. Collection pages use `lib/route-metadata.ts`. English and Thai share slugs, canonical paths differ by prefix.
 - JSON-LD lives in `components/seo/structured-data.tsx`: one Person/WebSite graph in the root layout (stable `@id`s in `SCHEMA_IDS`), plus ProfilePage + FAQPage on home, ItemList on `/projects`, BreadcrumbList on subpages. Never add a second Person
 - FAQ answers (`content/faq.json`, exposed by `lib/data/faq-data.ts`) are written in the third person, self-contained, and reused verbatim for the visible section, FAQPage and `llms.txt`
 - `/llms.txt` is generated from site data; `robots.txt` explicitly allows search and AI crawlers and blocks only `/api/` and `/keystatic`; add new pages to `app/sitemap.xml/route.ts`
@@ -148,15 +156,20 @@ export function Component({ prop }: ComponentProps) {
 - Uses CSS custom properties for seamless switching
 - All components must support both light and dark modes
 
+### Interactive 3D lab
+- `LabExplorer` is the home-page client boundary. Import the WebGL viewer dynamically when visible and keep a static image available during loading or if WebGL is unavailable.
+- Edit the Three.js geometry and camera in `components/lab/`. Run `pnpm lab:posters` after visual changes to refresh the WebPs and social card illustration.
+- Keep the viewer usable by touch and keyboard. The dialog reuses the inline canvas. Offscreen or hidden viewers stop rendering. Reduced motion and pause use direct pose changes.
+
 ### Animations (GSAP)
 - Motion assets live in `components/motion/` as small client components; import `gsap`, `useGSAP`, `MOTION_OK` and `stepped()` from `components/motion/gsap.ts` (plugins are registered there)
 - Every timeline runs inside `gsap.matchMedia().add(MOTION_OK, …)` and reverts on unmount
 - **Default state = final state.** The server render is the finished frame (bars full, text visible, sprite standing). Animate *from* other states; never hide content until JS runs
 - Decorative art that must not flash its final frame gets `data-motion-pending`; it stays hidden only while `html.motion-ok` is set (inline `<head>` script) and GSAP reveals it with `autoAlpha`
 - Use `stepped(n)` / `steps()` easing for the 8-bit feel; CSS transitions can use `[transition-timing-function:steps(2)]`
-- Current assets: `MitosisHero` (intro, idle, eye tracking, parallax, replay), `DecodeText` (section labels), `XpFill`, `RevealRows` (stepped scanline wipe for list rows), `LevelMap` (walker), `DnaDivider`, `AmbientCells` (margin cells, ≥1360px), `SpecimenScene` (404), `KonamiCode`
+- Current assets: `MitosisHero` (About section, starts in view, replay and eye tracking), `DecodeText` (section labels), `RevealRows` (short stepped entrances for off-screen rows), `SectionGuide` (home navigation, reads `section[data-walk][id]`), `LevelMap` (timeline walker), `DnaDivider`, `SpecimenScene` (404), `KonamiCode`
 - Above-the-fold text animates with CSS only (`animate-pixel-in`, `animate-type-line` with inline `steps(<chars>)`), so it renders and animates without JS; the reduced-motion rule zeroes durations and delays
-- Pressable buttons get `active:translate-y-px`; hover sprites use `group-hover:animate-pixel-wiggle`
+- Button press movement uses `motion-safe:active:translate-y-px`. The `hover-motion` variant limits hover movement to fine pointers with motion enabled.
 - A global CSS rule also neutralises CSS animations under `prefers-reduced-motion`
 
 ## Development Commands
@@ -175,13 +188,18 @@ pnpm start
 pnpm lint
 
 # Type check
-pnpm tsc --noEmit
+pnpm exec tsc --noEmit
+
+# Test the source and the current production build
+pnpm test:coverage
+pnpm test:browser
 ```
 
 ## Key Dependencies
 
 - `next`: ^16
 - `react`: ^19.2
+- `three` / `@types/three` 0.188
 - `gsap` / `@gsap/react`: ^3.15 / ^2.1
 - `tailwindcss`: 3.4.17
 - `@radix-ui/*`: Component primitives

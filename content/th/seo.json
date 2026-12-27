@@ -1,0 +1,67 @@
+{
+  "personSummary": "Rachaphol Plookaom เป็นนักพัฒนา Frontend ที่ Unixdev ในกรุงเทพฯ จบวิทยาศาสตร์ชีวภาพจากมหาวิทยาลัยมหิดล และเปลี่ยนสายมาเขียนโปรแกรมผ่านหลักสูตร TechUp ในปี 2023",
+  "homeTitle": "Rachaphol Plookaom — จากนักชีววิทยาสู่นักพัฒนาเว็บ",
+  "defaultTitle": "Rachaphol Plookaom — นักพัฒนา Frontend",
+  "defaultDescription": "ผลงานเว็บไซต์และแอปของ Rachaphol Plookaom นักพัฒนา Frontend ในกรุงเทพฯ ที่ทำงานกับ React, Next.js, TypeScript, Go และ Flutter",
+  "socialDescription": "ผลงานและบันทึกการพัฒนาเว็บของ Rachaphol Plookaom จากนักชีววิทยาสู่นักพัฒนา Frontend",
+  "keywords": [
+    "นักพัฒนาเว็บ",
+    "ออกแบบเว็บไซต์",
+    "กรุงเทพฯ",
+    "React",
+    "TypeScript",
+    "Next.js",
+    "พอร์ตโฟลิโอ"
+  ],
+  "knowsAbout": [
+    "React",
+    "Next.js",
+    "TypeScript",
+    "Tailwind CSS",
+    "GSAP",
+    "Go",
+    "Go Fiber",
+    "Node.js",
+    "Python",
+    "Django",
+    "Flutter",
+    "Dart",
+    "PostgreSQL",
+    "Web performance",
+    "Accessibility",
+    "Biological Sciences"
+  ],
+  "manifestDescription": "แฟ้มผลงานของ Rachaphol Plookaom นักพัฒนาเว็บไซต์และแอปในกรุงเทพฯ",
+  "pages": [
+    {
+      "path": "/about",
+      "title": "เกี่ยวกับผม",
+      "description": "เส้นทางของ Rachaphol จากสาขาวิทยาศาสตร์ชีวภาพที่มหิดล สู่การพัฒนาเว็บกับทีม Unixdev ในกรุงเทพฯ"
+    },
+    {
+      "path": "/projects",
+      "title": "ผลงาน",
+      "description": "เว็บไซต์และแอปที่สร้างด้วย React, Next.js, TypeScript, Go และ Flutter พร้อมตัวอย่างและซอร์สโค้ดบน GitHub"
+    },
+    {
+      "path": "/services",
+      "title": "บริการ",
+      "description": "รับพัฒนาเว็บไซต์ธุรกิจ เว็บแอป และระบบจัดการหลังบ้าน ดูตัวอย่างผลงาน ขั้นตอนทำงาน และสิ่งที่จะได้รับเมื่อส่งมอบ"
+    },
+    {
+      "path": "/booking",
+      "title": "นัดคุย",
+      "description": "เลือกระยะเวลาคุยตั้งแต่ 15 ถึง 60 นาที เพื่อปรึกษาเรื่องโปรเจกต์ การร่วมงาน หรือปัญหาทางเทคนิค"
+    },
+    {
+      "path": "/contact",
+      "title": "ติดต่อ",
+      "description": "ติดต่อ Rachaphol เพื่อคุยเรื่องโปรเจกต์หรือตำแหน่งงาน ผ่านอีเมล โทรศัพท์ หรือแบบฟอร์ม"
+    },
+    {
+      "path": "/journal",
+      "title": "บันทึกนักพัฒนา",
+      "description": "บันทึกการทำเว็บสองภาษา การรองรับโหมดลดการเคลื่อนไหว และการวัดงานที่เบราว์เซอร์ต้องทำ"
+    }
+  ]
+}

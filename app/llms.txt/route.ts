@@ -1,6 +1,9 @@
-import { EDUCATION, EMPLOYMENT, PROFESSIONAL_INFO, SITE_URL, SOCIAL_LINKS } from '@/lib/constants';
+import { PROFESSIONAL_INFO, SITE_URL, SOCIAL_LINKS } from '@/lib/constants';
+import { getArticles } from '@/lib/content/journal'
+import { getProjectStories } from '@/lib/data/featured-projects'
 import { FAQ_ITEMS } from '@/lib/data/faq-data';
-import { getProjects } from '@/lib/data/projects-data';
+import { formatTimelinePeriod, getTimelineSorted } from '@/lib/data/timeline-data';
+import { getProjectArchive } from '@/lib/data/projects-data';
 import { KNOWS_ABOUT, PERSON_SUMMARY } from '@/lib/seo';
 
 export const revalidate = 3600;
@@ -10,7 +13,13 @@ export const revalidate = 3600;
  * answer engines, built from the same data the site renders.
  */
 export async function GET() {
-  const projects = await getProjects();
+  const { projects, source } = await getProjectArchive();
+  const experience = getTimelineSorted()
+    .filter(({ type }) => type === 'education' || type === 'work')
+    .map((entry) => {
+      const label = entry.type === 'education' ? 'Education' : entry.endDate ? 'Previously' : 'Role';
+      return `- ${label}: ${entry.title} at ${entry.organization} (${formatTimelinePeriod(entry)})`;
+    });
 
   const body = `# ${PROFESSIONAL_INFO.name}
 
@@ -18,23 +27,32 @@ export async function GET() {
 
 ## Facts
 
-- Role: ${EMPLOYMENT.current.title} at ${EMPLOYMENT.current.company} (${EMPLOYMENT.current.period})
-- Previously: ${EMPLOYMENT.previous.title} at ${EMPLOYMENT.previous.company} (${EMPLOYMENT.previous.period})
-- Education: ${EDUCATION.degree.name} in Biological Sciences, ${EDUCATION.degree.institution} (${EDUCATION.degree.period}); ${EDUCATION.bootcamp.name}, ${EDUCATION.bootcamp.institution} (${EDUCATION.bootcamp.period})
-- Location: ${PROFESSIONAL_INFO.location} (UTC+7)
+${experience.join('\n')}
+- Location: ${PROFESSIONAL_INFO.location}
 - Skills: ${KNOWS_ABOUT.join(', ')}
 - Availability: open to freelance projects and full-time roles
 - Contact: ${SOCIAL_LINKS.email}
 
 ## Pages
 
+- [ภาษาไทย](${SITE_URL}/th) — Thai versions of all public pages
+- [Engineering journal](${SITE_URL}/journal) — design, performance and accessibility notes
 - [Home](${SITE_URL}/): overview, selected projects, skills and career
 - [Projects](${SITE_URL}/projects): every public project with live demo and source links
 - [About](${SITE_URL}/about): background from biology to software, full timeline
 - [Services](${SITE_URL}/services): business websites, interactive web products and connected business tools
+- [Book a call](${SITE_URL}/booking): meeting lengths and preparation
 - [Contact](${SITE_URL}/contact): contact form, email and phone
 
-## Projects
+## Case studies
+
+${getProjectStories('en').map(p => `- [${p.title}](${SITE_URL}/projects/${p.slug}) — ${p.description}`).join('\n')}
+
+## Journal
+
+${getArticles('en').map(a => `- [${a.title}](${SITE_URL}/journal/${a.slug}) — ${a.summary}`).join('\n')}
+
+## ${source === 'github' ? 'Projects' : 'Selected projects (GitHub temporarily unavailable)'}
 
 ${projects
   .map((project) => {

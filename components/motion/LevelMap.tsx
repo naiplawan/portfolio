@@ -24,6 +24,13 @@ export function LevelMap({ children }: { children: React.ReactNode }) {
       mm.add(MOTION_OK, () => {
         const q = gsap.utils.selector(walker)
         const frames = q('.walker-frame')
+        let activeFrame = 0
+        const showFrame = (frame: number) => {
+          if (activeFrame === frame) return
+          frames[activeFrame].style.visibility = 'hidden'
+          frames[frame].style.visibility = 'visible'
+          activeFrame = frame
+        }
         const bottom = () => (root.current?.offsetHeight ?? 0) - WALKER_HEIGHT - 24
 
         gsap.fromTo(
@@ -40,11 +47,12 @@ export function LevelMap({ children }: { children: React.ReactNode }) {
               invalidateOnRefresh: true,
               onUpdate: ({ progress }) => {
                 const frame = progress >= 1 ? 0 : Math.floor(progress * 24) % frames.length
-                frames.forEach((el, i) => gsap.set(el, { autoAlpha: i === frame ? 1 : 0 }))
+                showFrame(frame)
               },
             },
           }
         )
+        return () => showFrame(0)
       })
 
       return () => mm.revert()

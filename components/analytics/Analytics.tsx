@@ -2,46 +2,40 @@
 
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { GA_TRACKING_ID } from './constants';
+import { pageview } from './events';
 
 declare global {
   interface Window {
-    gtag: (...args: unknown[]) => void;
+    dataLayer?: IArguments[];
   }
 }
 
 export function Analytics() {
   const pathname = usePathname();
+  const lastPage = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!GA_TRACKING_ID || typeof window.gtag === 'undefined') return;
-    window.gtag('config', GA_TRACKING_ID, {
-      page_path: pathname,
-    });
+    if (!GA_TRACKING_ID || lastPage.current === pathname) return;
+    if (!window.gtag) {
+      window.dataLayer ??= [];
+      window.gtag = function () {
+        window.dataLayer?.push(arguments);
+      };
+      window.gtag('js', new Date());
+    }
+    lastPage.current = pathname;
+    pageview(pathname);
   }, [pathname]);
 
-  if (!GA_TRACKING_ID) {
-    return null;
-  }
+  if (!GA_TRACKING_ID) return null;
 
   return (
-    <>
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${GA_TRACKING_ID}`}
-        strategy="afterInteractive"
-      />
-      <Script id="google-analytics-config" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${GA_TRACKING_ID}', {
-            page_path: window.location.pathname,
-          });
-        `}
-      </Script>
-    </>
+    <Script
+      src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_TRACKING_ID)}`}
+      strategy="afterInteractive"
+    />
   );
 }
 

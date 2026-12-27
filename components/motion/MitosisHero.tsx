@@ -1,5 +1,7 @@
 'use client'
 
+import type { Locale } from '@/lib/i18n'
+import { RotateCcw } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { PixelGroup } from '@/components/pixel/PixelSprite'
 import {
@@ -33,12 +35,12 @@ function Eyes({ pixels, className, hidden }: EyesProps) {
 }
 
 /**
- * Signature hero asset: a cell divides, the daughter cells become `{ }`, and a
+ * The original pixel portrait in About: a cell divides, the daughter cells become `{ }`, and a
  * pixel me materialises between them, swapping the lab flask for a laptop.
  * Then it idles, follows the pointer with its eyes, drifts on scroll, and replays on click.
  * The server render is the final frame; the timeline only runs when motion is allowed.
  */
-export function MitosisHero({ className }: { className?: string }) {
+export function MitosisHero({ className, locale }: { className?: string; locale: Locale }) {
   const wrapper = useRef<HTMLDivElement>(null)
   const root = useRef<SVGSVGElement>(null)
   const intro = useRef<gsap.core.Timeline | null>(null)
@@ -58,7 +60,7 @@ export function MitosisHero({ className }: { className?: string }) {
         gsap.set(q('.flask'), { autoAlpha: 1 })
         gsap.set(root.current, { autoAlpha: 1 })
 
-        const introTl = gsap.timeline({ delay: 0.3 })
+        const introTl = gsap.timeline({ delay: 0.1, paused: true }).timeScale(2.5)
         introTl
           .to(q('.cell'), { scale: 1.12, svgOrigin: '32.5 17.5', duration: 0.3, ease: stepped(2), repeat: 3, yoyo: true })
           .set(q('.cell'), hidden)
@@ -82,9 +84,9 @@ export function MitosisHero({ className }: { className?: string }) {
           .from(q('.laptop'), { y: 1, duration: 0.2, ease: stepped(1) })
 
         // Idle loop: a 1px bob, an occasional blink, and the braces breathing
-        const idleTl = gsap.timeline({ paused: true, repeat: -1 })
+        const idleTl = gsap.timeline({ paused: true })
         idleTl
-          .to(q('.avatar'), { y: -1, duration: 0.5, ease: stepped(1), yoyo: true, repeat: 5 })
+          .to(q('.avatar'), { y: -1, duration: 0.5, ease: stepped(1), yoyo: true, repeat: 3 })
           .to(q('.brace'), { scaleY: 1.1, svgOrigin: '32 17.5', duration: 0.5, ease: stepped(1), yoyo: true, repeat: 1 }, 0.5)
           .set(q('.eyes-open'), hidden, '-=0.6')
           .set(q('.eyes-closed'), { autoAlpha: 1 }, '<')
@@ -97,15 +99,17 @@ export function MitosisHero({ className }: { className?: string }) {
         intro.current = introTl
         idle.current = idleTl
         setCanReplay(true)
-
-        // Gentle parallax while the hero scrolls away
-        gsap.to(wrapper.current, {
-          y: -48,
-          ease: 'none',
-          scrollTrigger: { trigger: wrapper.current, start: 'top 40%', end: 'bottom top', scrub: 0.5 },
+        const start = window.IntersectionObserver && new IntersectionObserver(([entry], observer) => {
+          if (entry.isIntersecting) {
+            observer.disconnect()
+            introTl.play()
+          }
         })
+        if (start && wrapper.current) start.observe(wrapper.current)
+        else introTl.play()
 
         return () => {
+          start?.disconnect()
           intro.current = null
           idle.current = null
           setCanReplay(false)
@@ -113,14 +117,14 @@ export function MitosisHero({ className }: { className?: string }) {
       })
 
       // Eyes follow a fine pointer, one pixel at a time
-      mm.add(`${MOTION_OK} and (pointer: fine)`, () => {
+      mm.add(`${MOTION_OK} and (hover: hover) and (pointer: fine)`, () => {
         const eyes = root.current?.querySelector('.eyes')
         const moveEyes = gsap.quickSetter(eyes ?? [], 'x')
         const tiltEyes = gsap.quickSetter(eyes ?? [], 'y')
 
         const onMove = (event: PointerEvent) => {
           const box = root.current?.getBoundingClientRect()
-          if (!box) return
+          if (!box || box.bottom < 0 || box.top > window.innerHeight) return
           // The avatar's eyes sit around (32, 14) in the 64 x 36 viewBox
           const eyeX = box.left + (box.width * 32) / 64
           const eyeY = box.top + (box.height * 14) / 36
@@ -131,7 +135,11 @@ export function MitosisHero({ className }: { className?: string }) {
         }
 
         window.addEventListener('pointermove', onMove)
-        return () => window.removeEventListener('pointermove', onMove)
+        return () => {
+          window.removeEventListener('pointermove', onMove)
+          moveEyes(0)
+          tiltEyes(0)
+        }
       })
 
       return () => mm.revert()
@@ -152,7 +160,7 @@ export function MitosisHero({ className }: { className?: string }) {
         shapeRendering="crispEdges"
         className="block w-full"
         role="img"
-        aria-label="Pixel art: a cell divides into code braces, and a pixel developer appears between them holding a laptop."
+        aria-label={locale === 'th' ? 'ภาพพิกเซลนักพัฒนาในเสื้อกาวน์ถือแล็ปท็อประหว่างวงเล็บปีกกา' : 'Pixel developer in a lab coat holding a laptop between code braces'}
         data-motion-pending
       >
         {/* Floor */}
@@ -188,9 +196,10 @@ export function MitosisHero({ className }: { className?: string }) {
         <button
           type="button"
           onClick={replay}
-          className="pixel-label absolute bottom-0 right-0 text-muted-foreground transition-colors hover:text-[hsl(var(--accent))] active:translate-y-px"
+          aria-label={locale === 'th' ? 'เล่นภาพการแบ่งเซลล์ซ้ำ' : 'Replay cell animation'}
+          className="group absolute inset-0 flex items-end justify-end text-muted-foreground hover:text-accent"
         >
-          ↻ replay
+          <RotateCcw className="hidden h-4 w-4 opacity-70 group-hover:opacity-100 md:block" aria-hidden />
         </button>
       )}
     </div>

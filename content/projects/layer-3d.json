@@ -29,7 +29,24 @@
       "screenshotAlt": "Layer 3D website with Thai service information, quote buttons and an interactive printer preview",
       "screenshotCaption": "Desktop landing page and its interactive printer preview.",
       "screenshotWidth": 1440,
-      "screenshotHeight": 900
+      "screenshotHeight": 900,
+      "th": {
+        "contribution": "ผมพัฒนาหน้าเว็บด้วย Next.js สร้างฉากเครื่องพิมพ์แบบโต้ตอบ และเชื่อมหน้าบริการกับการขอราคา รวมถึงดูแลการจัดตัวอักษรไทยและหน้าจอมือถือ",
+        "designDecision": "แยกโหลดฉากสามมิติ หยุดวาดฉากเมื่ออยู่นอกจอ และรองรับโหมดลดการเคลื่อนไหว เพื่อให้ผู้ใช้ยังอ่านข้อมูลได้โดยไม่ต้องรอฉากทั้งฉาก",
+        "outcome": "ผู้ใช้เทียบวัสดุ ดูชิ้นงานตัวอย่าง และไปขอราคาทาง LINE ได้จากหน้าเดียวกัน",
+        "screenshotAlt": "หน้าเว็บ Layer 3D พร้อมรายละเอียดบริการภาษาไทย ปุ่มขอราคา และตัวอย่างเครื่องพิมพ์สามมิติ",
+        "screenshotCaption": "หน้าเว็บบนจอใหญ่พร้อมโมเดลเครื่องพิมพ์แบบโต้ตอบ"
+      }
     }
-  }
+  },
+  "label": "3D printing studio",
+  "headline": "From choosing a material to requesting a quote",
+  "th": {
+    "label": "สตูดิโอพิมพ์สามมิติ",
+    "headline": "เลือกวัสดุ ดูผลงาน แล้วขอราคาได้ในหน้าเดียว",
+    "description": "เว็บไซต์ภาษาไทยของสตูดิโอพิมพ์สามมิติในกรุงเทพฯ ช่วยลูกค้าเปรียบเทียบวัสดุ ดูตัวอย่างเครื่องพิมพ์ และขอราคาผ่าน LINE",
+    "problemStatement": "ลูกค้าต้องเข้าใจตัวเลือกการพิมพ์และรู้ว่าควรติดต่อขอราคาอย่างไร",
+    "solution": "สร้างเว็บที่ปรับตามขนาดหน้าจอ ให้ผู้ใช้เทียบวัสดุ ดูตัวอย่างงาน และสำรวจโมเดลเครื่องพิมพ์สามมิติได้"
+  },
+  "showOnHome": true
 }

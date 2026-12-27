@@ -1,8 +1,8 @@
 {
   "title": "ByteTrack",
   "order": 4,
-  "notes": "",
-  "githubRepoId": 9999,
+  "notes": "A browser-local frontend demonstration. Metrics embedded in the mockup are illustrative. No adoption or health outcomes have been measured.",
+  "githubRepoId": 1001900009,
   "githubUrl": "https://github.com/naiplawan/bytetrack",
   "liveUrl": "https://bytetrack-vert.vercel.app/",
   "description": "A bilingual calorie-tracking frontend demo with Thai food search, daily summaries and browser-local storage.",
@@ -25,6 +25,32 @@
   "status": "live",
   "completedYear": 2025,
   "caseStudy": {
-    "discriminant": false
-  }
+    "discriminant": true,
+    "value": {
+      "contribution": "I built the Next.js interface and the flow from searching for a Thai dish to reviewing the day’s entries. The demo supports Thai and English.",
+      "designDecision": "I used localStorage for a lightweight demo. Entries stay in the same browser profile. Clearing site data removes them, and another device cannot pick up the log.",
+      "outcome": "The demo lets visitors look up Thai foods and review a daily summary. It illustrates the interface with local data. The sample counters in the mockup do not measure real usage.",
+      "screenshotAlt": "ByteTrack demo landing page with actions for starting a food log and viewing the dashboard",
+      "screenshotCaption": "Demo landing page. The counters in this screenshot are sample data.",
+      "screenshotWidth": 1920,
+      "screenshotHeight": 849,
+      "th": {
+        "contribution": "ผมสร้างหน้าจอด้วย Next.js ตั้งแต่การค้นหาชื่ออาหารไทยและเพิ่มรายการ ไปจนถึงการดูสรุปของวัน รองรับทั้งภาษาไทยและภาษาอังกฤษ",
+        "designDecision": "ผมเลือกใช้ localStorage เพื่อให้ทดลองได้ในเบราว์เซอร์โดยตรง ข้อมูลอยู่ในโปรไฟล์เบราว์เซอร์เดิมเท่านั้น หากล้างข้อมูลเว็บ ประวัติจะหายไป และยังใช้ประวัติเดียวกันข้ามอุปกรณ์ไม่ได้",
+        "outcome": "ผู้ใช้ทดลองค้นหาอาหารไทยและดูสรุปประจำวันได้ ตัวอย่างนี้สาธิตการทำงานด้วยข้อมูลในเบราว์เซอร์ ตัวเลขบนภาพเป็นข้อมูลสมมติ",
+        "screenshotAlt": "หน้าแรก ByteTrack พร้อมปุ่มเริ่มบันทึกอาหารและเปิดแดชบอร์ด",
+        "screenshotCaption": "หน้าแรกของเวอร์ชันเดโม ตัวเลขในภาพเป็นข้อมูลสมมติ"
+      }
+    }
+  },
+  "label": "Food log",
+  "headline": "What did I eat today?",
+  "th": {
+    "label": "บันทึกอาหาร",
+    "headline": "วันนี้กินอะไรไปแล้วบ้าง?",
+    "description": "เว็บตัวอย่างสองภาษาสำหรับค้นหาอาหารไทย จดบันทึก และดูสรุปประจำวัน โดยเก็บข้อมูลในเบราว์เซอร์",
+    "problemStatement": "คนที่ติดตามโภชนาการต้องการบันทึกอาหารและดูภาพรวมของวันได้โดยไม่ต้องผ่านเมนูซับซ้อน",
+    "solution": "พัฒนาหน้าจอด้วย Next.js รองรับมือถือและภาษาไทยกับอังกฤษ ค้นหาอาหารและบันทึกข้อมูลตัวอย่างไว้ใน localStorage"
+  },
+  "showOnHome": false
 }

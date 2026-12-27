@@ -29,25 +29,33 @@ export function DnaDivider() {
         const rungs = gsap.utils.toArray<SVGRectElement>('.rung', root.current)
         const state = { progress: 0 }
 
-        const render = () => {
-          // Quantise progress so the strands move in visible pixel steps
-          const p = Math.round(state.progress * 8) / 8
-          const filled = Math.round(p * COLUMNS)
+        let previous = 0
+        const render = (progress: number) => {
+          const step = Math.round(progress * 8) / 8
+          if (step === previous) return
+
+          // Only touch the pixels that moved or changed colour between frames.
+          const filled = Math.round(step * COLUMNS)
+          const oldFilled = Math.round(previous * COLUMNS)
           top.forEach((rect, column) => {
-            rect.setAttribute('y', String(MID - offset(column, p)))
-            rect.setAttribute('class', column < filled ? 'strand-a px-g' : 'strand-a px-l')
+            const dy = offset(column, step)
+            if (dy !== offset(column, previous)) {
+              rect.setAttribute('y', String(MID - dy))
+              bottom[column].setAttribute('y', String(MID + dy))
+            }
+            if ((column < filled) !== (column < oldFilled)) {
+              rect.setAttribute('class', column < filled ? 'strand-a px-g' : 'strand-a px-l')
+              bottom[column].setAttribute('class', column < filled ? 'strand-b px-g' : 'strand-b px-m')
+            }
           })
-          bottom.forEach((rect, column) => {
-            rect.setAttribute('y', String(MID + offset(column, p)))
-            rect.setAttribute('class', column < filled ? 'strand-b px-g' : 'strand-b px-m')
-          })
-          rungs.forEach((rect) => rect.setAttribute('opacity', String(1 - p)))
+          rungs.forEach((rect) => rect.setAttribute('opacity', String(1 - step)))
+          previous = step
         }
 
         gsap.to(state, {
           progress: 1,
           ease: 'none',
-          onUpdate: render,
+          onUpdate: () => render(state.progress),
           scrollTrigger: {
             trigger: root.current,
             start: 'top 85%',
@@ -55,6 +63,7 @@ export function DnaDivider() {
             scrub: true,
           },
         })
+        return () => render(0)
       })
 
       return () => mm.revert()

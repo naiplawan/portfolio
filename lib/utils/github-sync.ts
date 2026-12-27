@@ -1,6 +1,7 @@
 // GitHub to Project transformation utilities
-import { GitHubRepo } from '../github-api';
-import { Project } from '../types/types';
+import { githubAPI, GITHUB_USERNAME, type GitHubRepo } from '../github-api';
+import { getCuratedProjects } from '../data/featured-projects';
+import type { Project } from '../types/types';
 
 interface GitHubToProjectOptions {
   includeForks?: boolean;
@@ -15,7 +16,7 @@ interface GitHubToProjectOptions {
  */
 export function githubRepoToProject(
   repo: GitHubRepo,
-  _username: string,
+  username: string,
   options: GitHubToProjectOptions = {}
 ): Project | null {
   const {
@@ -24,6 +25,8 @@ export function githubRepoToProject(
     excludeTopics = [],
     onlyTopics = [],
   } = options;
+
+  if (repo.owner.login.toLowerCase() !== username.toLowerCase()) return null;
 
   // Skip forks if not included
   if (!includeForks && repo.fork) {
@@ -53,7 +56,7 @@ export function githubRepoToProject(
   const isRecentlyUpdated = () => {
     const updatedAt = new Date(repo.updated_at);
     const threeMonthsAgo = new Date();
-    threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+    threeMonthsAgo.setUTCMonth(threeMonthsAgo.getUTCMonth() - 3);
     return updatedAt > threeMonthsAgo;
   };
 
@@ -167,7 +170,7 @@ export function githubRepoToProject(
     return highlights.slice(0, 6);
   };
 
-  const completedYear = new Date(repo.created_at).getFullYear();
+  const completedYear = new Date(repo.created_at).getUTCFullYear();
 
   return {
     id: repo.id,
@@ -187,7 +190,7 @@ export function githubRepoToProject(
     metrics: {
       users: repo.forks_count > 0 ? `${repo.forks_count} forks` : undefined,
       performance: repo.stargazers_count > 0 ? `${repo.stargazers_count} star${repo.stargazers_count === 1 ? '' : 's'}` : undefined,
-      responseTime: repo.updated_at ? `Updated ${new Date(repo.updated_at).toLocaleDateString()}` : undefined,
+      responseTime: repo.updated_at ? `Updated ${new Date(repo.updated_at).toLocaleDateString('en-US', { timeZone: 'UTC' })}` : undefined,
     },
   };
 }
@@ -196,58 +199,43 @@ export function githubRepoToProject(
  * Fetch and transform GitHub repositories into Projects
  */
 export async function fetchProjectsFromGitHub(
-  username: string,
+  username = GITHUB_USERNAME,
   options: GitHubToProjectOptions = {}
 ): Promise<readonly Project[]> {
-  const GitHubAPIService = (await import('../github-api')).githubAPI;
-
-  try {
-    const repos = await GitHubAPIService.getUserRepos();
-
-    // GitHub already returns repositories by most recently updated. Preserve
-    // that order unless another sort mode was explicitly requested.
-    const projects = repos
-      .map(repo => githubRepoToProject(repo, username, options))
-      .filter((project): project is Project => project !== null);
-
-    if (options.sortBy === 'stars') {
-      projects.sort((a, b) => {
-        const aStars = a.metrics?.performance ? parseInt(a.metrics.performance) || 0 : 0;
-        const bStars = b.metrics?.performance ? parseInt(b.metrics.performance) || 0 : 0;
-        return bStars - aStars;
-      });
-    } else if (options.sortBy === 'name') {
-      projects.sort((a, b) => a.title.localeCompare(b.title));
-    }
-
-    return projects;
-  } catch (error) {
-    console.error('Error fetching projects from GitHub:', error);
-    return [];
+  const repos = await githubAPI.getUserRepos(username);
+  // GitHub already returns repositories in most recently updated order.
+  if (options.sortBy === 'stars') {
+    repos.sort((a, b) => b.stargazers_count - a.stargazers_count);
   }
+  const projects = repos
+    .map((repo) => githubRepoToProject(repo, username, options))
+    .filter((project): project is Project => project !== null);
+  if (options.sortBy === 'name') projects.sort((a, b) => a.title.localeCompare(b.title));
+  return projects;
 }
 
-/**
- * Get fallback projects (manual list) when GitHub API fails
- */
+export interface ProjectArchive {
+  projects: readonly Project[];
+  source: 'github' | 'fallback';
+}
+
 export async function getProjectsWithFallback(
-  username: string,
+  username = GITHUB_USERNAME,
   options: GitHubToProjectOptions = {}
-): Promise<{ projects: readonly Project[]; source: 'github' | 'fallback' }> {
+): Promise<ProjectArchive> {
   try {
-    const projects = await fetchProjectsFromGitHub(username, options);
-
-    if (projects.length > 0) {
-      return { projects, source: 'github' as const };
-    }
+    // A successful empty or fully filtered result is authoritative.
+    return { projects: await fetchProjectsFromGitHub(username, options), source: 'github' };
   } catch (error) {
-    console.warn('GitHub API failed, using fallback:', error);
+    console.warn('GitHub API failed, using curated projects:', error);
+    // Local records have no star counts or repository topics to check against.
+    const needsMetadata = (options.minStars ?? 0) > 0 || options.onlyTopics?.length || options.excludeTopics?.length;
+    const owner = `https://github.com/${username.toLowerCase()}/`;
+    const projects = needsMetadata ? [] : getCuratedProjects()
+      .filter((project) => project.githubUrl.toLowerCase().startsWith(owner));
+    if (options.sortBy === 'name') projects.sort((a, b) => a.title.localeCompare(b.title));
+    return { projects, source: 'fallback' };
   }
-
-  // Import fallback projects
-  const { getProjects } = await import('../data/projects-data');
-  const fallbackProjects = await getProjects();
-  return { projects: fallbackProjects, source: 'fallback' as const };
 }
 
 export type ProjectSyncOptions = GitHubToProjectOptions;

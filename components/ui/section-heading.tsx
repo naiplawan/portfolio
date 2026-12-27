@@ -25,7 +25,9 @@ export function SectionHeading({
     <header className={cn('mb-12 sm:mb-16', className)}>
       <div className="mb-6 flex items-baseline gap-4 border-t border-foreground pt-3">
         {index && <span className="pixel-label text-foreground">[{index}]</span>}
-        <DecodeText text={label.toLowerCase()} className="code-comment font-mono text-xs text-muted-foreground" />
+        {/[ก-๙]/.test(label)
+          ? <span className="code-comment font-mono text-xs text-muted-foreground">{label}</span>
+          : <DecodeText text={label.toLowerCase()} className="code-comment font-mono text-xs text-muted-foreground" />}
       </div>
       <Heading
         className={cn(

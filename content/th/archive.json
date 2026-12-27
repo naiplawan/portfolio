@@ -1,0 +1,108 @@
+{
+  "items": [
+    {
+      "repo": "agent-communication-protocal",
+      "description": "โปรโตคอลสำหรับส่งงานและรับคำตอบระหว่างเอเจนต์บนเครื่องต่าง ๆ โดยตั้งเซิร์ฟเวอร์เองได้"
+    },
+    {
+      "repo": "code-craft-studio",
+      "description": "เครื่องมือสร้างเว็บด้วย Next.js ที่เชื่อมกับเอเจนต์เขียนโค้ดผ่าน Claude Code และ Cursor CLI"
+    },
+    {
+      "repo": "code-rewind",
+      "description": "สรุปกิจกรรมการเขียนโค้ดตลอดปี 2025 จาก GitHub และ GitLab"
+    },
+    {
+      "repo": "fx-craft",
+      "description": "คลังเอกสารในรูปแบบ MDX สำหรับโปรเจกต์ FX Craft"
+    },
+    {
+      "repo": "home-services-project",
+      "description": "เว็บสำหรับเลือกบริการดูแลบ้าน เช่น ติดตั้งเครื่องปรับอากาศหรือทำความสะอาดห้อง"
+    },
+    {
+      "repo": "intro-rag-101",
+      "description": "แอป Streamlit สำหรับค้นข้อมูลในไฟล์ PDF และใช้โมเดล AI สร้างคำตอบจากเอกสาร"
+    },
+    {
+      "repo": "kiddugorn-backend",
+      "description": "ระบบหลังบ้านของ Kiddugorn เขียนด้วย TypeScript"
+    },
+    {
+      "repo": "kiddugorn-frontend",
+      "description": "เว็บให้กลุ่มเพื่อนหรือเพื่อนร่วมงานเสนอวันและโหวตเวลานัดหมายได้โดยไม่ต้องเข้าสู่ระบบ"
+    },
+    {
+      "repo": "kol-finder-frontend",
+      "description": "ส่วนติดต่อผู้ใช้ของ KOL Finder ที่เรียกข้อมูลผ่าน API ของระบบหลังบ้านแยกต่างหาก"
+    },
+    {
+      "repo": "learn-django",
+      "description": "โปรเจกต์ฝึกสร้างเว็บด้วย Django บน Python"
+    },
+    {
+      "repo": "learn-wagtail",
+      "description": "บันทึกการทดลองใช้ Wagtail ระบบจัดการเนื้อหาที่สร้างบน Django"
+    },
+    {
+      "repo": "marvel-ts-app",
+      "description": "เว็บสำหรับค้นหาตัวละครจาก Marvel และอ่านประวัติของแต่ละตัวละคร"
+    },
+    {
+      "repo": "my-book-list-react-native",
+      "description": "แอปมือถือสำหรับบันทึกรายชื่อหนังสือ แยกเล่มที่อ่านแล้วกับเล่มที่ยังไม่ได้อ่าน"
+    },
+    {
+      "repo": "naiplawan",
+      "description": "โปรเจกต์สำหรับหน้าโปรไฟล์ของ naiplawan บน GitHub"
+    },
+    {
+      "repo": "nexus-cli",
+      "description": "เครื่องมือจัดการ Ubuntu ผ่านเทอร์มินัล ใช้ React และ Ink เพื่อแสดงสถานะระบบและจัดการโปรเซสกับบริการต่าง ๆ"
+    },
+    {
+      "repo": "paykit",
+      "description": "ต้นแบบระบบขายหน้าร้านสำหรับเว็บและเดสก์ท็อป ใช้ Next.js กับ Electron และเชื่อมต่อฐานข้อมูลของร้านได้"
+    },
+    {
+      "repo": "portfolio",
+      "description": "เว็บไซต์ที่คุณกำลังอ่าน สร้างด้วย Next.js และ TypeScript มีกรณีศึกษา บันทึกการพัฒนา และตัวอย่างให้ทดลองใช้"
+    },
+    {
+      "repo": "resucraft",
+      "description": "แอปสร้างเรซูเม่ด้วย Next.js 16 และ React 19"
+    },
+    {
+      "repo": "rob-ban",
+      "description": "รอบบ้านช่วยให้ผู้ใช้สังเกตและสะสมรายชื่อสัตว์กับพืชที่พบในสวนสาธารณะของกรุงเทพฯ"
+    },
+    {
+      "repo": "skill-tree",
+      "description": "คลังทักษะสำหรับเอเจนต์ จัดหมวดตามงานหลักและเรียงตามตัวอักษรเพื่อให้ค้นหาได้ง่าย"
+    },
+    {
+      "repo": "swarm-fish",
+      "description": "สร้างกราฟความรู้ตามลำดับเวลาจากเอกสาร แล้วจำลองปฏิสัมพันธ์ของเอเจนต์บนโซเชียลมีเดียเพื่อจัดทำรายงานวิเคราะห์"
+    },
+    {
+      "repo": "to-do-list-next-js",
+      "description": "เว็บจดและจัดระเบียบรายการงานที่ต้องทำ สร้างด้วย React และ Ant Design"
+    },
+    {
+      "repo": "todo-react-django",
+      "description": "แอปรายการสิ่งที่ต้องทำ ใช้ React สำหรับหน้าบ้านและ Django สำหรับหลังบ้าน"
+    },
+    {
+      "repo": "tourist-attraction-webpage",
+      "description": "เว็บรวมข้อมูล รูปภาพ และรีวิวสถานที่ท่องเที่ยวสำหรับวางแผนการเดินทาง"
+    },
+    {
+      "repo": "ux-code",
+      "description": "คลังเอกสารในรูปแบบ MDX สำหรับโปรเจกต์ UX Code"
+    },
+    {
+      "repo": "venustus",
+      "description": "เครื่องมือช่วยเอเจนต์ออกแบบส่วนติดต่อผู้ใช้ มีทั้งคำสั่งตรวจโค้ดและส่วนขยายเบราว์เซอร์สำหรับตรวจหน้าเว็บ"
+    }
+  ]
+}

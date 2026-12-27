@@ -1,10 +1,11 @@
-import { SITE_URL } from '@/lib/constants';
+import { localPath, type Locale } from '@/lib/i18n';
+import { PROFESSIONAL_INFO, SITE_URL } from '@/lib/constants';
 import { SCHEMA_IDS, siteGraph } from '@/lib/seo';
 import type { FaqItem } from '@/lib/data/faq-data';
 import type { Project } from '@/lib/types/types';
 
 /** Renders JSON-LD; `<` is escaped so text from GitHub can't close the script tag. */
-function JsonLd({ data }: { data: object }) {
+export function JsonLd({ data }: { data: object }) {
   return (
     <script
       type="application/ld+json"
@@ -14,19 +15,21 @@ function JsonLd({ data }: { data: object }) {
 }
 
 /** Person, employer and WebSite entities; rendered once in the root layout. */
-export function SiteStructuredData() {
-  return <JsonLd data={siteGraph()} />;
+export function SiteStructuredData({ locale = 'en' }: { locale?: Locale }) {
+  return <JsonLd data={siteGraph(locale)} />;
 }
 
 /** Marks the home page as the profile page about the site's Person entity. */
-export function ProfilePageStructuredData() {
+export function ProfilePageStructuredData({ locale = 'en' }: { locale?: Locale }) {
+  const url = SITE_URL + localPath(locale, '/');
   return (
     <JsonLd
       data={{
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
-        '@id': `${SITE_URL}/#profile`,
-        url: SITE_URL,
+        '@id': `${url}#profile`,
+        url,
+        inLanguage: locale,
         mainEntity: { '@id': SCHEMA_IDS.person },
         isPartOf: { '@id': SCHEMA_IDS.website },
       }}
@@ -51,13 +54,13 @@ export function FaqStructuredData({ items }: { items: readonly FaqItem[] }) {
 }
 
 /** The project list as an ItemList of source-code works by the site's Person. */
-export function ProjectsStructuredData({ projects }: { projects: readonly Project[] }) {
+export function ProjectsStructuredData({ projects, locale = 'en' }: { projects: readonly Project[]; locale?: Locale }) {
   return (
     <JsonLd
       data={{
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: 'Projects by Rachaphol Plookaom',
+        name: locale === 'th' ? `ผลงานของ ${PROFESSIONAL_INFO.name}` : `Projects by ${PROFESSIONAL_INFO.name}`,
         numberOfItems: projects.length,
         itemListElement: projects.map((project, index) => ({
           '@type': 'ListItem',
@@ -78,16 +81,22 @@ export function ProjectsStructuredData({ projects }: { projects: readonly Projec
   );
 }
 
-export function BreadcrumbStructuredData({ name, path }: { name: string; path: string }) {
+export function BreadcrumbStructuredData({ name, path, locale = 'en', parent }: {
+  name: string; path: string; locale?: Locale; parent?: { name: string; path: string }
+}) {
   return (
     <JsonLd
       data={{
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name, item: `${SITE_URL}${path}` },
-        ],
+          { name: locale === 'th' ? 'หน้าแรก' : 'Home', path: '/' },
+          ...(parent ? [parent] : []),
+          { name, path },
+        ].map((entry, index) => ({
+          '@type': 'ListItem', position: index + 1, name: entry.name,
+          item: SITE_URL + localPath(locale, entry.path),
+        })),
       }}
     />
   );
