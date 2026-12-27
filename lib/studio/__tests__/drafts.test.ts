@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { articleSchema, isArticleLink, localize, relatedTo } from '@/lib/journal/model'
+import { articleSchema, isArticleLink, linkedService, localize, relatedTo } from '@/lib/journal/model'
 import { draftEntry, legacyDrafts, newEntry, serialize, validate, type Draft } from '../drafts'
 
 const copy = { title: 'A test', topic: 'Topic', answer: 'An answer', summary: 'Summary',
@@ -53,6 +53,34 @@ describe('drafts and validation', () => {
       'http://example.com', 'https://user:pass@example.com', 'data:text/html,test']) {
       expect(isArticleLink(href)).toBe(false)
       expect(articleSchema.safeParse({ ...entry, links: [{ label: 'test', href }] }).success).toBe(false)
+    }
+  })
+
+  it('warns about duplicate search copy without blocking publication or comparing the post to itself', () => {
+    const other = { slug: 'second', entry: { ...entry, title: '  a   TEST ' } }
+    const result = validate(item, [other])
+    expect(result.clean).toEqual(entry)
+    expect(result.notes).toHaveLength(4)
+    expect(result.notes).toContainEqual({ locale: 'en', label: 'ชื่อเรื่องซ้ำกับ second' })
+    expect(validate(item, [{ ...other, entry: { ...entry, status: 'draft' } }]).notes).toEqual([])
+    expect(validate({ ...item, base: 'old' }, [item]).notes).toEqual([])
+    const shared = { ...entry, answer: entry.summary }
+    expect(validate({ ...item, entry: shared }, []).notes.map(n => n.locale)).toEqual(['en'])
+  })
+
+  it('applies explicit service links to both languages and preserves a deliberate empty selection', () => {
+    const website = { slug: 'business-websites', guides: [item.slug] }
+    const app = { slug: 'web-app-development', guides: [] }
+    for (const locale of ['th', 'en'] as const) {
+      expect(linkedService(localize(item, locale), website)).toBe(true)
+      const edited = draftEntry.parse({ ...entry, serviceSlugs: [app.slug] })
+      const article = localize({ ...item, entry: edited }, locale)
+      expect(linkedService(article, app)).toBe(true)
+      expect(linkedService(article, website)).toBe(false)
+      expect(linkedService({ ...article, serviceSlugs: [] }, website)).toBe(false)
+    }
+    for (const invalid of [['../bad'], [app.slug, app.slug], ['']]) {
+      expect(articleSchema.safeParse({ ...entry, serviceSlugs: invalid }).success).toBe(false)
     }
   })
 

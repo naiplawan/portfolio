@@ -7,6 +7,7 @@ import { BreadcrumbStructuredData, JsonLd } from '@/components/seo/structured-da
 import { getProjectStories } from '@/lib/data/featured-projects'
 import { localPath, type Locale } from '@/lib/i18n'
 import { SCHEMA_IDS } from '@/lib/seo'
+import { serviceForProject, servicePath } from '@/lib/content/services'
 import { SITE_URL } from '@/lib/constants'
 
 export default function ProjectPage({ slug, locale }: { slug: string; locale: Locale }) {
@@ -17,6 +18,8 @@ export default function ProjectPage({ slug, locale }: { slug: string; locale: Lo
   if (!p) notFound()
   const next = projects[(index + 1) % projects.length]
   const path = '/projects/' + slug
+  const url = SITE_URL + localPath(locale, path)
+  const service = serviceForProject(slug, locale)
   const parent = { name: th ? 'ผลงาน' : 'Projects', path: '/projects' }
   const study = 'screenshot' in p ? p : undefined
   const entries = [
@@ -35,8 +38,10 @@ export default function ProjectPage({ slug, locale }: { slug: string; locale: Lo
       <BreadcrumbStructuredData name={p.title} path={path} locale={locale} parent={parent} />
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'CreativeWork',
+        '@id': url + '#case-study', mainEntityOfPage: url, isPartOf: { '@id': SCHEMA_IDS.website },
+        headline: p.headline, keywords: p.technologies,
         name: p.title, inLanguage: locale, description: p.description, author: { '@id': SCHEMA_IDS.person },
-        url: SITE_URL + localPath(locale, path), image: SITE_URL + p.image,
+        url, image: SITE_URL + p.image,
         about: { '@type': 'SoftwareSourceCode', name: p.title, codeRepository: p.githubUrl },
       }} />
       <Link href={localPath(locale, parent.path)} className="ed-link inline-flex min-h-11 items-center gap-2 text-sm">
@@ -80,6 +85,9 @@ export default function ProjectPage({ slug, locale }: { slug: string; locale: Lo
         <Link href={localPath(locale, '/contact?subject=' + encodeURIComponent((th ? 'สนใจงานลักษณะเดียวกับ ' : 'A project like ') + p.title))} className="primary-link">
           {th ? 'คุยเรื่องโปรเจกต์ของคุณ' : 'Discuss a similar project'} <ArrowUpRight size={16} aria-hidden />
         </Link>
+        {service && <Link className="ed-link inline-flex min-h-11 items-center gap-1" href={servicePath(service, locale)}>
+          {service.title} <ArrowUpRight size={16} aria-hidden />
+        </Link>}
         {projects.length > 1 &&
           <Link href={localPath(locale, '/projects/' + next.slug)} className="ed-link inline-flex min-h-11 items-center gap-2">
             {th ? 'ถัดไป' : 'Next'} · {next.title} <ArrowRight aria-hidden size={16} />

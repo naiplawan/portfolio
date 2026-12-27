@@ -59,7 +59,7 @@ async function releasePaths(request: APIRequestContext, baseURL?: string) {
   return paths
 }
 
-test('the sitemap lists working English and Thai pages', async ({ request, baseURL }) => {
+test('all sitemap pages expose the correct canonical URL, language and structured data in HTML', async ({ request, page, baseURL }) => {
   test.setTimeout(90_000)
   const paths = await releasePaths(request, baseURL)
   for (let i = 0; i < paths.length; i += 3) {
@@ -67,7 +67,77 @@ test('the sitemap lists working English and Thai pages', async ({ request, baseU
       const response = await request.get(path, { maxRedirects: 0, timeout: 15_000 })
       expect(response.status(), path).toBe(200)
       const lang = path === '/th' || path.startsWith('/th/') ? 'th' : 'en'
-      expect((await response.text()).includes(`<html lang="${lang}"`), `Language on ${path}`).toBe(true)
+      // Parse the HTTP response itself. There is no hydration or client-side rewriting here.
+      const result = await page.evaluate(html => {
+        const doc = new DOMParser().parseFromString(html, 'text/html')
+        const url = (selector: string, attribute = 'href') => {
+          const nodes = doc.querySelectorAll(selector)
+          if (nodes.length !== 1) return ''
+          return nodes[0].getAttribute(attribute) || ''
+        }
+        const graphs = [...doc.querySelectorAll('script[type="application/ld+json"]')]
+          .flatMap(node => {
+            const value = JSON.parse(node.textContent!)
+            return value['@graph'] || [value]
+          })
+        const service = graphs.find(node => node.mainEntity?.['@type'] === 'Service')
+        const faq = graphs.find(node => node['@type'] === 'FAQPage')
+        const article = graphs.find(node => node['@type'] === 'BlogPosting')
+        const questions = service?.mentions ?? faq?.mainEntity ?? []
+        const clean = (text?: string | null) => text?.replace(/\s+/g, ' ').trim()
+        const matches = questions.every((q: { url: string; name: string; acceptedAnswer: { text: string } }) => {
+          const node = doc.getElementById(new URL(q.url).hash.slice(1))
+          return !!node && clean(node.querySelector('h3,summary')?.textContent) === clean(q.name) &&
+            clean(node.querySelector('p')?.textContent) === clean(q.acceptedAnswer.text)
+        })
+        return {
+          answers: matches && questions.length > 0,
+          service: service?.mainEntity?.provider?.['@id'],
+          abstractMatches: !!article?.abstract && clean(article.abstract) === clean(doc.querySelector('#answer p')?.textContent),
+          lang: doc.documentElement.lang, title: doc.title, headings: doc.querySelectorAll('main h1').length,
+          description: url('meta[name=description]', 'content'),
+          card: url('meta[property="og:image"]', 'content'),
+          canonical: url('link[rel=canonical]'), en: url('link[hreflang=en]'), th: url('link[hreflang=th]'),
+          fallback: url('link[hreflang=x-default]'), social: url('meta[property="og:url"]', 'content'),
+          blocked: [...doc.querySelectorAll('meta[name=robots],meta[name=googlebot]')].some(n =>
+            /noindex|nosnippet/.test(n.getAttribute('content') || '')),
+          types: graphs.map(node => node['@type']),
+        }
+      }, await response.text())
+      const english = lang === 'en' ? path : path.slice(3) || '/'
+      const origin = baseURL?.startsWith('https:') ? baseURL : new URL(result.canonical).origin
+      const href = (input: string) => new URL(input).href
+      expect(result.lang, path).toBe(lang)
+      expect(result.headings, path).toBe(1)
+      expect(result.title.trim(), path).toBeTruthy()
+      expect(result.description.trim(), path).toBeTruthy()
+      expect(result.blocked, path).toBe(false)
+      expect(href(result.canonical), path).toBe(origin + path)
+      expect(href(result.social), path).toBe(origin + path)
+      expect(href(result.en), path).toBe(origin + english)
+      expect(href(result.fallback), path).toBe(origin + english)
+      expect(href(result.th), path).toBe(origin + '/th' + (english === '/' ? '' : english))
+      expect(result.types, path).toEqual(expect.arrayContaining(['Person', 'WebSite']))
+      if (english !== '/') expect(result.types, path).toContain('BreadcrumbList')
+      if (english === '/') expect(result.types, path).toContain('FAQPage')
+      if (english === '/about') expect(result.types, path).toContain('ProfilePage')
+      if (english === '/services') expect(result.types, path).toContain('CollectionPage')
+      if (english === '/' || english.startsWith('/services/')) expect(result.answers, path).toBe(true)
+      if (english.startsWith('/services/')) expect(result.service, path).toBe(origin + '/#person')
+      if (english.startsWith('/journal/')) {
+        expect(result.types, path).toContain('BlogPosting')
+        expect(result.abstractMatches, path).toBe(true)
+      }
+      if (english.startsWith('/projects/') || english.startsWith('/services/')) {
+        const card = new URL(result.card)
+        expect(card.origin, path).toBe(origin)
+        const image = await request.get(card.pathname, { maxRedirects: 0, timeout: 15_000 })
+        expect(image.status(), path).toBe(200)
+        expect(image.headers()['content-type'], path).toMatch(/^image\/png/)
+        const file = await image.body()
+        expect([file.readUInt32BE(16), file.readUInt32BE(20)], path).toEqual([1200, 630])
+        await image.dispose()
+      }
       await response.dispose()
     }))
   }
@@ -128,5 +198,32 @@ test('Studio keeps the owner catalog private on the public domain', async ({ req
     expect((await read('read')).status()).toBe(401)
   } else {
     expect(session.status()).toBe(404)
+  }
+})
+
+test('localized discovery profiles and IndexNow proof are publicly readable', async ({ request, baseURL }) => {
+  const paths = await releasePaths(request, baseURL)
+  const robots = await request.get('/robots.txt', { maxRedirects: 0 })
+  expect(robots.status()).toBe(200)
+  const directives = await robots.text()
+  expect(directives).toMatch(/^Allow: \/$/m)
+  for (const agent of ['*', 'Googlebot', 'Bingbot', 'OAI-SearchBot']) {
+    expect(directives).toContain('User-agent: ' + agent)
+  }
+  for (const name of ['studio', 'api/', 'keystatic']) expect(directives).toContain('Disallow: /' + name)
+  if (baseURL?.startsWith('https:')) expect(directives).toContain('Sitemap: ' + baseURL + '/sitemap.xml')
+  const proof = await request.get('/indexnow.txt', { maxRedirects: 0 })
+  expect(proof.status()).toBe(200)
+  expect(proof.headers()['content-type']).toContain('text/plain')
+  expect(await proof.text()).toMatch(/^[a-f0-9]{32}$/)
+  for (const prefix of ['', '/th']) {
+    const profile = await request.get(prefix + '/llms.txt', { maxRedirects: 0 })
+    expect(profile.status()).toBe(200)
+    expect(profile.headers()['content-language']).toBe(prefix ? 'th' : 'en')
+    const text = await profile.text()
+    for (const path of paths.filter(path => ['services', 'journal', 'projects'].some(type => path.startsWith(prefix + '/' + type + '/')))) {
+      expect(text.includes(path + ')'), path).toBe(true)
+    }
+    expect(text).not.toContain('/api/studio')
   }
 })

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { Locale } from '@/lib/i18n'
-import { categories, demos, languages, visuals } from './options'
+import { articleSlug, categories, demos, languages, visuals } from './options'
 
 export * from './options'
 
@@ -40,6 +40,9 @@ function validCopy(copy: Copy) {
 const copyError = 'Pair the measurement with a caption and use different section headings'
 export const articleSchema = fields.extend({
   status: z.enum(['draft', 'published']),
+  // Existing posts use the curated links until the owner makes an explicit selection.
+  serviceSlugs: z.array(z.string().max(72).regex(articleSlug)).max(12)
+    .refine(items => new Set(items).size === items.length).optional(),
   category: z.enum(keys(categories)),
   visual: z.enum(keys(visuals)),
   demo: z.enum(keys(demos)),
@@ -54,7 +57,7 @@ export type Entry = z.infer<typeof articleSchema>
 export type Document = { slug: string; entry: Entry }
 
 export function localize({ slug, entry }: Document, locale: Locale) {
-  const { th, category, visual, demo, featured, date, updated, tags, status, ...en } = entry
+  const { th, category, visual, demo, featured, date, updated, tags, status, serviceSlugs, ...en } = entry
   const copy = locale === 'th' ? th : en
   const raw = copy.answer + ' ' + copy.sections.map(s => s.heading + ' ' + s.body + ' ' + s.code).join(' ')
   let words = 0
@@ -62,10 +65,17 @@ export function localize({ slug, entry }: Document, locale: Locale) {
     if (word.isWordLike) words++
   }
   const minutes = Math.max(1, Math.ceil(words / (locale === 'th' ? 160 : 200)))
-  return { slug, category, visual, demo, featured, date, updated, tags, status, minutes, ...copy }
+  return { slug, category, visual, demo, featured, date, updated, tags, status, minutes, serviceSlugs, ...copy }
 }
 export type Article = ReturnType<typeof localize>
-export type Summary = Omit<Article, 'sections' | 'answer' | 'links'>
+export function linkedService(
+  post: { slug: string; serviceSlugs?: string[] },
+  service: { slug: string; guides: string[] },
+) {
+  return post.serviceSlugs?.includes(service.slug) ?? service.guides.includes(post.slug)
+}
+
+export type Summary = Omit<Article, 'sections' | 'answer' | 'links' | 'serviceSlugs'>
 export function summarize(article: Article): Summary {
   const { slug, category, visual, demo, featured, date, updated, tags, status, minutes, measurement, caption, title, topic, summary } = article
   return { slug, category, visual, demo, featured, date, updated, tags, status, minutes, measurement, caption, title, topic, summary }

@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react'
+import { useServices } from './ServiceOptions'
 import { Illustration } from '@/components/journal/Illustration'
 import type { Entry } from '@/lib/journal/model'
 import { categoryLabels, coverLabels, demoLabels, languages, section, type Draft, type Translation } from '@/lib/studio/drafts'
@@ -88,6 +89,7 @@ export function CopyFields({ data, change }: { data: Translation; change: (part:
 }
 
 export function Settings({ item, change }: { item: Draft; change: (patch: Partial<Draft>) => void }) {
+  const { choices, selected } = useServices(item)
   const { entry } = item
   const update = (patch: Partial<Entry>) => change({ entry: { ...entry, ...patch } })
   return <aside className="st-settings">
@@ -99,6 +101,17 @@ export function Settings({ item, change }: { item: Draft; change: (patch: Partia
       <Field label="ชื่อใน URL" value={item.slug} limit={86} placeholder="my-first-post" change={slug => change({ slug })} hint="ใช้ตัวพิมพ์เล็ก a–z ตัวเลข หรือขีดกลาง" />}
     <Select label="หมวดหมู่" value={entry.category} choices={categoryLabels} change={category => update({ category })} />
     <Field label="แท็ก" value={entry.tags.join(',')} change={s => update({ tags: s.split(',') })} placeholder="React, UX" hint="ใช้จุลภาคคั่น 1–8 แท็ก" />
+    <fieldset className="st-relations">
+      <legend>บริการที่เกี่ยวข้อง</legend>
+      <p className="st-hint">เมื่อเผยแพร่ บทความและหน้าบริการที่เลือกจะลิงก์ถึงกันทั้งสองภาษา</p>
+      {choices.map(service => <label className="st-check" key={service.slug}>
+        <input type="checkbox" checked={selected.includes(service)} onChange={event => {
+          const slugs = selected.map(item => item.slug)
+          update({ serviceSlugs: event.target.checked ? [...slugs, service.slug] : slugs.filter(slug => slug !== service.slug) })
+        }} />
+        {service.title}
+      </label>)}
+    </fieldset>
     <Field label="วันที่เผยแพร่" date value={entry.date} change={date => update({ date })} hint="วันที่แสดงบนเว็บ กดเผยแพร่แล้วขึ้นเว็บทันที ไม่มีการตั้งเวลาล่วงหน้า" />
     <Field label="วันที่แก้ไข (ถ้ามี)" date value={entry.updated || ''} change={date => update({ updated: date || null })} />
     <label className="st-check"><input type="checkbox" checked={entry.featured} onChange={e => update({ featured: e.target.checked })} />แนะนำบนหน้ารวม</label>

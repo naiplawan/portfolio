@@ -7,6 +7,7 @@ import { DarkModeToggle } from '@/components/ui/dark-mode-toggle'
 import { useHydrated } from '@/components/ui/use-hydrated'
 import type { Catalog } from '@/lib/studio/catalog'
 import { errorMessage, studioAction, StudioError } from '@/lib/studio/client'
+import { ServiceOptions, type ServiceChoice } from './ServiceOptions'
 import { Access } from './Access'
 
 const Workspace = dynamic(() => import('./Workspace').then(m => m.Workspace), {
@@ -17,7 +18,7 @@ function Loading() {
   return <p role="status" className="py-10">กำลังเปิดคลังบทความ…<noscript> กรุณาเปิด JavaScript เพื่อใช้ Studio</noscript></p>
 }
 
-export function Studio({ site }: { site: string }) {
+export function Studio({ site, services }: { site: string; services: ServiceChoice[] }) {
   const ready = useHydrated()
   return <main className="studio">
     <header className="st-top"><div className="st-width st-between">
@@ -28,7 +29,7 @@ export function Studio({ site }: { site: string }) {
       </div>
     </div></header>
     <div className="st-width">
-      {ready ? <Session site={site} /> : <Loading />}
+      <ServiceOptions value={services}>{ready ? <Session site={site} /> : <Loading />}</ServiceOptions>
     </div>
   </main>
 }

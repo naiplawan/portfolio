@@ -299,6 +299,19 @@ const singletons = {
       offers: fields.array(
         fields.object({
           title: fields.text({ label: 'Title', validation: required }),
+          slug: fields.text({
+            label: 'Service URL slug',
+            description: 'Keep the same URL in English and Thai. Do not rename published URLs without a redirect.',
+            validation: { ...required, pattern: { regex: articleSlug, message: 'Use lowercase words separated by hyphens' } },
+          }),
+          heading: fields.text({ label: 'Service page heading and search title', validation: required }),
+          summary: multiline('Short answer and search description'),
+          questions: fields.array(
+            fields.object({ question: multiline('Question'), answer: multiline('Answer') }),
+            { label: 'Questions before starting', itemLabel: props => props.fields.question.value }
+          ),
+          brief: textList('Brief checklist', 'Item'),
+          guides: textList('Related article URL slugs', 'Slug'),
           suitableFor: multiline('For'),
           deliverable: multiline('You receive'),
           features: textList('Features', 'Feature'),

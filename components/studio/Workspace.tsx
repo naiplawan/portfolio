@@ -178,7 +178,8 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
         <button className="st-text" aria-expanded={stats} onClick={() => setStats(!stats)}><BarChart3 size={16} />{stats ? 'ซ่อนสถิติ' : 'ดูสถิติและการค้นหา'}</button>
         <button className="st-text" onClick={() => refresh()} disabled={busy}><RefreshCw size={14} />{busy ? 'กำลังทำรายการ…' : 'โหลดข้อมูลล่าสุด'}</button>
       </div>
-      {stats && <Insights site={site} />}
+      {stats && <Insights site={site} current={catalog.verification}
+        update={verification => update(data => data && ({ ...data, verification }))} />}
       <p className="st-hint">ร่างจะบันทึกอัตโนมัติในคลังส่วนตัว เปิดเขียนต่อจากเครื่องอื่นได้เมื่อเข้าสู่ระบบ</p>
       {legacy.length > 0 && <details className="st-setup"><summary>ร่างเดิมในเบราว์เซอร์นี้ ({legacy.length})</summary>
         {legacy.map(item => <button key={item.id} className="st-text" onClick={() => imported(item.entry, item.slug)}>

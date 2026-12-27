@@ -1,5 +1,6 @@
 import type { Entry } from '@/lib/journal/model'
 import type { AuthAction } from './auth'
+import type { ProofRequest } from './verification'
 import type { Edit } from './catalog'
 import { serialize } from './drafts'
 
@@ -7,7 +8,7 @@ export class StudioError extends Error {
   constructor(public status: number, message: string) { super(message) }
 }
 
-export async function studioAction<T = void>(body: AuthAction | Edit | { action: 'read' | 'session' }): Promise<T> {
+export async function studioAction<T = void>(body: AuthAction | ProofRequest | Edit | { action: 'read' | 'session' }): Promise<T> {
   let response: Response
   try {
     response = await fetch('/api/studio', {
@@ -22,11 +23,12 @@ export async function studioAction<T = void>(body: AuthAction | Edit | { action:
     const messages: Record<number, string> = {
       400: 'ข้อมูลไม่ครบหรือรูปแบบไม่ถูกต้อง โปรดตรวจอีกครั้ง',
       401: body.action === 'activate' ? 'รหัสเปิดใช้งานไม่ถูกต้องหรือถูกใช้ไปแล้ว' :
-        body.action === 'login' || body.action === 'changePassword' ? 'รหัสผ่านไม่ถูกต้อง' :
+        body.action === 'login' || body.action === 'changePassword' || body.action === 'verifySite' ? 'รหัสผ่านไม่ถูกต้อง' :
         'หมดเวลาใช้งาน โปรดเข้าสู่ระบบอีกครั้ง',
       403: 'กรุณาเปิด Studio ที่เว็บไซต์หลักของคุณ',
       404: 'ระบบจัดการเปิดให้ใช้ที่เว็บไซต์หลักเท่านั้น',
-      409: 'มีฉบับใหม่กว่า หรือชื่อ URL นี้ถูกใช้แล้ว โปรดสำรองร่างและโหลดข้อมูลล่าสุดก่อนแก้อีกครั้ง',
+      409: body.action === 'verifySite' ? 'ข้อมูลการยืนยันถูกแก้ไขจากอีกหน้าต่าง กดโหลดข้อมูลล่าสุดแล้วลองอีกครั้ง' :
+        'มีฉบับใหม่กว่า หรือชื่อ URL นี้ถูกใช้แล้ว โปรดสำรองร่างและโหลดข้อมูลล่าสุดก่อนแก้อีกครั้ง',
       413: 'ไฟล์หรือคลังมีขนาดใหญ่เกินไป สำรองไฟล์แล้วลดขนาดเนื้อหาก่อนลองอีกครั้ง',
       429: 'ลองเข้าสู่ระบบหลายครั้งเกินไป โปรดรอ 10 นาที',
     }

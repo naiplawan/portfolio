@@ -1,7 +1,10 @@
 import HomePage from '@/app/_views/HomePage'
+import { publicVerification } from '@/lib/journal/live'
 import { homeMetadata } from '@/lib/seo'
 
-export const metadata = homeMetadata('th')
+export async function generateMetadata() {
+  return homeMetadata('th', await publicVerification())
+}
 
 export default function Page() {
   return <HomePage locale="th" />

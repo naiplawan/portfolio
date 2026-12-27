@@ -37,7 +37,7 @@ const copy = z.object({
 export const draftEntry = copy.extend({
   date: text, status: articleSchema.shape.status, featured: z.boolean(), category: articleSchema.shape.category,
   visual: articleSchema.shape.visual, demo: articleSchema.shape.demo, tags: z.array(text),
-  updated: text.nullish(), th: copy,
+  updated: text.nullish(), th: copy, serviceSlugs: articleSchema.shape.serviceSlugs,
 })
 // Legacy browser-only drafts can be copied into the signed-in workspace.
 const legacy = z.object({
@@ -57,6 +57,26 @@ export function legacyDrafts() {
   return items.sort((a, b) => b.saved.localeCompare(a.saved))
 }
 
+const normalized = (text: string) => text.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
+
+// Editorial guidance only. The owner decides when shared copy is intentional.
+function searchNotes(slug: string, entry: Entry, articles: Document[]) {
+  const live = articles.filter(post => post.entry.status === 'published' && post.slug !== slug)
+  return (['th', 'en'] as const).flatMap(locale => {
+    const copy = locale === 'th' ? entry.th : entry
+    const messages: string[] = []
+    for (const key of ['title', 'summary'] as const) {
+      const value = normalized(copy[key])
+      const match = live.find(({ entry }) => normalized((locale === 'th' ? entry.th : entry)[key]) === value)
+      if (match) messages.push((key === 'title' ? 'ชื่อเรื่อง' : 'คำโปรย') + 'ซ้ำกับ ' + match.slug)
+    }
+    if (normalized(copy.summary) === normalized(copy.answer)) {
+      messages.push('คำโปรยกับคำตอบสั้นเหมือนกัน ลองใช้คำโปรยบอกสิ่งที่ผู้อ่านจะได้ แล้วตอบคำถามในสรุป')
+    }
+    return messages.map(label => ({ locale, label }))
+  })
+}
+
 export function validate(item: Draft, articles: Document[]) {
   const issues: { label: string; locale?: Locale }[] = []
   const slug = item.slug
@@ -70,6 +90,7 @@ export function validate(item: Draft, articles: Document[]) {
       const path = issue.path.slice(th ? 1 : 0)
       const key = String(path[0] || '')
       const common: Record<string, string> = {
+        serviceSlugs: 'ตรวจรายการบริการที่เกี่ยวข้อง',
         date: 'ตรวจวันที่เผยแพร่', updated: 'วันที่แก้ไขต้องไม่ก่อนวันเผยแพร่', tags: 'ใส่แท็ก 1–8 คำ ไม่ซ้ำกัน คำละไม่เกิน 32 ตัวอักษร',
       }
       const fields: Record<string, string> = {
@@ -87,7 +108,8 @@ export function validate(item: Draft, articles: Document[]) {
     issues.push({ label: 'ยังไม่มีการเปลี่ยนแปลงจากฉบับที่บันทึกไว้' })
   }
   return { issues: issues.filter((v, i) => issues.findIndex(a => a.label === v.label && a.locale === v.locale) === i),
-    clean: result.success && !issues.length ? result.data : null }
+    clean: result.success && !issues.length ? result.data : null,
+    notes: result.success && !issues.length ? searchNotes(slug, result.data, articles) : [] }
 }
 
 export function serialize(entry: Entry) {

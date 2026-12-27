@@ -62,7 +62,7 @@ export async function requireSession(store: Storage, token?: string) {
 }
 
 // Opaque session ids never enter the catalogue or browser JavaScript.
-export async function authenticate(store: Storage, input: AuthAction, address: string, token?: string) {
+export async function authenticate(store: Storage, input: AuthAction | { action: 'confirm'; current: string }, address: string, token?: string) {
   const { value: owner, etag } = await readChecked(store, 'owner', ownerSchema)
   const now = Date.now()
   const active = owner.sessions.filter(s => s.expires > now && (!token || !equals(s.digest, hash(token))))
@@ -70,7 +70,7 @@ export async function authenticate(store: Storage, input: AuthAction, address: s
     if (validSession(owner, token)) await store.write('owner', { ...owner, sessions: active }, etag)
     return null
   }
-  if (input.action === 'changePassword' && !validSession(owner, token)) throw new Unauthorized()
+  if ((input.action === 'changePassword' || input.action === 'confirm') && !validSession(owner, token)) throw new Unauthorized()
   // Invalid public requests must not lock out an owner who has not activated yet.
   const credential = owner.credential
   if ((credential.type === 'activation') !== (input.action === 'activate')) throw new Unauthorized()
@@ -96,6 +96,8 @@ export async function authenticate(store: Storage, input: AuthAction, address: s
     throw new Unauthorized()
   }
 
+  // Confirm sensitive settings without rotating or extending the current session.
+  if (input.action === 'confirm') return null
   const session = secret()
   const account: Owner = {
     ...owner,

@@ -131,6 +131,8 @@ describe('content', () => {
       expect(TIMELINE.items.map((item) => item.id)).toContain(timelineEntry[1])
     } else if (href.startsWith('/projects/')) {
       expect(PROJECTS.map(item => item.slug)).toContain(href.slice('/projects/'.length))
+    } else if (href.startsWith('/services/')) {
+      expect(SERVICES.offers.map(item => item.slug)).toContain(href.slice('/services/'.length))
     } else if (href.startsWith('/journal/')) {
       expect(getArticles('en').map(item => item.slug)).toContain(href.slice('/journal/'.length))
     } else {

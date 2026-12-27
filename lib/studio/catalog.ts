@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { articleSchema, articleSlug, type Document } from '@/lib/journal/model'
+import { proofSchema, type Verification } from './verification'
 import { draftEntry } from './drafts'
 import { Conflict, LimitExceeded, readChecked, type Storage } from './storage'
 
@@ -15,7 +16,7 @@ const draft = z.object({
   id: z.uuid(), slug: z.string().max(86), entry: draftEntry, base: revision.nullable(), revision, saved: stamp,
 })
 export const catalogSchema = z.object({
-  version: z.literal(1), articles: z.array(article), drafts: z.array(draft),
+  version: z.literal(1), articles: z.array(article), drafts: z.array(draft), verification: proofSchema.optional(),
 }).refine(data => new Set(data.articles.map(d => d.slug)).size === data.articles.length &&
   new Set(data.drafts.map(d => d.id)).size === data.drafts.length)
 
@@ -102,11 +103,23 @@ export async function loadCatalog(store: Storage) {
   return readChecked(store, 'catalog', catalogSchema)
 }
 
+export async function updateVerification(store: Storage, proofs: Omit<Verification, 'revision'>, revision: string | null) {
+  const { value, etag } = await loadCatalog(store)
+  assertCurrent((value.verification?.revision ?? null) === revision)
+  const verification = proofSchema.parse({ ...proofs, revision: randomUUID() })
+  await store.write('catalog', { ...value, verification }, etag)
+  return verification
+}
+
 export async function commitEdit(store: Storage, edit: Edit) {
   const { value, etag } = await loadCatalog(store)
   const next = catalogSchema.parse(editCatalog(value, edit))
   if (Buffer.byteLength(JSON.stringify(next)) > 3_800_000 ||
       Buffer.byteLength(JSON.stringify(publicDocuments(next))) > 1_800_000) throw new LimitExceeded()
+  const visibleRevision = (data: Catalog, slug: string) => data.articles.find(post =>
+    post.slug === slug && !post.trashed && post.entry.status === 'published')?.revision
+  const publicChange = edit.action !== 'save' && edit.action !== 'discard' &&
+    visibleRevision(value, edit.slug) !== visibleRevision(next, edit.slug) ? edit.slug : null
   await store.write('catalog', next, etag)
-  return next
+  return { catalog: next, publicChange }
 }
