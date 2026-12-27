@@ -109,6 +109,8 @@ test('all sitemap pages include localized metadata and readable social images fo
           articleImage: article?.image, author: url('meta[property="article:author"]', 'content'),
           published: url('meta[property="article:published_time"]', 'content'), articleDate: article?.datePublished,
           canonical: url('link[rel=canonical]'), en: url('link[hreflang=en]'), th: url('link[hreflang=th]'),
+          languageLink: doc.querySelector('nav a[hreflang]')?.getAttribute('href'),
+          sectionGuide: !!doc.querySelector('nav .section-guide'),
           fallback: url('link[hreflang=x-default]'), social: og('url'),
           blocked: [...doc.querySelectorAll('meta[name=robots],meta[name=googlebot]')].some(n =>
             /noindex|nosnippet/.test(n.getAttribute('content') || '')),
@@ -137,6 +139,8 @@ test('all sitemap pages include localized metadata and readable social images fo
       expect(href(result.en), path).toBe(origin + english)
       expect(href(result.fallback), path).toBe(origin + english)
       expect(href(result.th), path).toBe(origin + '/th' + (english === '/' ? '' : english))
+      expect(result.languageLink, path).toBe(new URL(lang === 'en' ? result.th : result.en).pathname)
+      expect(result.sectionGuide, path).toBe(english === '/')
       expect(result.types, path).toEqual(expect.arrayContaining(['Person', 'WebSite']))
       if (english !== '/') expect(result.types, path).toContain('BreadcrumbList')
       if (english === '/') expect(result.types, path).toContain('FAQPage')
@@ -166,6 +170,15 @@ test('all sitemap pages include localized metadata and readable social images fo
       await image.dispose()
       await response.dispose()
     }))
+  }
+})
+
+test('previous home links redirect to the canonical URL in each language', async ({ request, baseURL }) => {
+  for (const prefix of ['', '/th']) {
+    const response = await request.get(prefix + '/index?ref=share', { maxRedirects: 0 })
+    expect(response.status()).toBe(308)
+    const target = new URL(response.headers().location, baseURL)
+    expect(target.href).toBe(baseURL + (prefix || '/') + '?ref=share')
   }
 })
 

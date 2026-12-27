@@ -7,6 +7,11 @@ export function localPath(locale: Locale, path: string): string {
   return '/th' + path.replace(/^\/(?=[?#]|$)/, '')
 }
 
+/** During regeneration Vercel can render the English home page under /index. */
+export function navigationPath(pathname: string): string {
+  return pathname === '/index' ? '/' : pathname
+}
+
 export function languageSwitch(pathname: string) {
   const thai = /^\/th(?:\/|$)/.test(pathname)
   return thai
