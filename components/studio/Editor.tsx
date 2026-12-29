@@ -158,7 +158,7 @@ export function Editor({ initial, imported, catalog, onSave, onPublish, back, ex
     {mode === 'preview' && preview()}
     {mode === 'sharing' && <div inert={leaving}>
       <p className="st-path">/{lang === 'th' ? 'th/' : ''}journal/{draft.slug || '…'}</p>
-      <ShareFields key={lang} base={journalSource(draft, lang)} locale={lang} library={library}
+      <ShareFields key={lang} base={journalSource(draft, lang)} locale={lang} library={library} published={draft.original?.status === 'published'}
         settings={(lang === 'th' ? entry.th : entry).sharing} other={(lang === 'th' ? entry : entry.th).sharing}
         change={sharing => edit({ sharing: hasSharing(sharing) ? sharing : undefined })} />
     </div>}

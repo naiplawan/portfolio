@@ -5,6 +5,7 @@ import '@/app/globals.css'
 import '@/components/journal/journal.css'
 import './studio.css'
 import './sharing.css'
+import './seo-score.css'
 
 const thai = Noto_Sans_Thai({ subsets: ['thai'], variable: '--font-thai' })
 const geist = Geist({ subsets: ['latin'], variable: '--font-display' })
