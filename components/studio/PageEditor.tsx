@@ -1,11 +1,12 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, Cloud, PenLine, Send, Trash2 } from 'lucide-react'
 import { localPath, type Locale } from '@/lib/i18n'
-import { cleanSharing, emptyPair, type PageEdit, type PageRecord, type SharePair, type SitePage } from '@/lib/sharing'
+import { cleanSharing, displayCopy, emptyPair, type PageEdit, type PageRecord, type SharePair, type SitePage } from '@/lib/sharing'
 import { errorMessage, studioAction, StudioError } from '@/lib/studio/client'
 import { ShareFields } from './ShareFields'
 import type { ImageLibrary } from './ShareImages'
 import { SharePreview } from './SharePreview'
+import { ReviewScore } from './SeoScore'
 
 type Props = {
   page: SitePage
@@ -120,6 +121,7 @@ export function PageEditor({ page, initial, locale, setLocale, library, back, up
             </button>
             <span className="st-hint">{JSON.stringify(cleanSharing(pair[lang])) === JSON.stringify(published[lang]) ? 'เหมือนเดิม' : 'มีการแก้ไข'}</span>
           </div>
+          <ReviewScore path={page.path} locale={lang} text={displayCopy(page[lang], pair[lang])} published />
           <SharePreview base={{ ...page[lang], path: page.path }} value={pair[lang]} locale={lang} />
         </div>)}</div>
       <div className="st-actions st-confirm">
@@ -129,7 +131,7 @@ export function PageEditor({ page, initial, locale, setLocale, library, back, up
         </button>
       </div>
     </> : <div inert={busy}>
-      <ShareFields key={locale} base={{ ...page[locale], path: page.path }} locale={locale} library={library}
+      <ShareFields key={locale} base={{ ...page[locale], path: page.path }} locale={locale} library={library} published
         settings={pair[locale]} other={pair[locale === 'th' ? 'en' : 'th']}
         change={value => setPair(current => ({ ...current, [locale]: value }))} />
     </div>}

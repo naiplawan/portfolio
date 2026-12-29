@@ -1,5 +1,7 @@
 import { ArrowRight, Check, EyeOff, Globe, TriangleAlert } from 'lucide-react'
 import { journalSource } from '@/lib/studio/preview'
+import { displayCopy } from '@/lib/sharing'
+import { ReviewScore } from './SeoScore'
 import { SharePreview } from './SharePreview'
 import { useServices } from './ServiceOptions'
 import type { Locale } from '@/lib/i18n'
@@ -56,9 +58,11 @@ export function Publish({ item, validation, fix, sharing, submit, pending, publi
       <h3>ผลค้นหาและภาพแชร์</h3>
       <div className="st-share-review">{(['th', 'en'] as const).map(locale => {
         const copy = locale === 'th' ? clean.th : clean
+        const base = journalSource({ ...item, entry: clean }, locale)
         return <div key={locale}>
           <button className="st-text" disabled={pending} onClick={() => sharing(locale)}>แก้ไข SEO · {locale === 'th' ? 'ภาษาไทย' : 'English'}</button>
-          <SharePreview base={journalSource({ ...item, entry: clean }, locale)} locale={locale} value={copy.sharing} />
+          <ReviewScore path={base.path} locale={locale} text={displayCopy(base, copy.sharing)} published={visible} />
+          <SharePreview base={base} locale={locale} value={copy.sharing} />
           <details className="st-extra" lang={locale}><summary>{locale === 'th' ? 'คำตอบสั้น' : 'Short answer'}</summary><p>{copy.answer}</p></details>
         </div>
       })}</div>

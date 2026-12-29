@@ -11,6 +11,7 @@ import { draftEntry, legacyDrafts, newEntry, type Draft } from '@/lib/studio/dra
 import { downloadEntry, errorMessage, studioAction, StudioError } from '@/lib/studio/client'
 import { Access } from './Access'
 import { Editor } from './Editor'
+import { SeoProvider } from './SeoDirectory'
 import { Insights } from './Insights'
 
 const SharingLibrary = dynamic(() => import('./SharingLibrary').then(module => module.SharingLibrary), {
@@ -155,25 +156,29 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
     setSettings(false)
     setNotice({ message: 'เปลี่ยนรหัสผ่านแล้ว และออกจากระบบในอุปกรณ์อื่นแล้ว' })
   }} />
-  if (active) return <Editor initial={active.draft} imported={active.imported} catalog={catalog} expired={expired}
-    library={library} sharingLocale={sharing ? language : undefined}
-    back={saved => { if (saved) tab('drafts'); open() }}
-    onSave={draft => update(data => data && ({ ...data, drafts: [draft, ...data.drafts.filter(d => d.id !== draft.id)] }))}
-    onPublish={(data, slug) => {
-      update(data)
-      setSharing(false)
-      open()
-      const live = data.articles.find(a => a.slug === slug)?.entry.status === 'published'
-      tab(live ? 'published' : 'hidden')
-      setNotice({ message: live ? 'เผยแพร่ทั้งสองภาษาแล้ว' : 'บันทึกบทความแบบซ่อนแล้ว', slug: live ? slug : undefined })
-    }} />
-
-  if (sharing) return <SharingLibrary catalog={catalog} library={library} locale={language} setLocale={setLanguage}
-    back={() => { setSharing(false); window.scrollTo({ top: 0, behavior: 'instant' }) }}
-    edit={doc => edit(doc)}
-    update={record => update(data => data && ({
-      ...data, pages: [record, ...(data.pages ?? []).filter(page => page.path !== record.path)],
-    }))} />
+  if (active || sharing) {
+    const editor = active && <Editor initial={active.draft} imported={active.imported} catalog={catalog} expired={expired}
+      library={library} sharingLocale={sharing ? language : undefined}
+      back={saved => { if (saved) tab('drafts'); open() }}
+      onSave={draft => update(data => data && ({ ...data, drafts: [draft, ...data.drafts.filter(d => d.id !== draft.id)] }))}
+      onPublish={(data, slug) => {
+        update(data)
+        setSharing(false)
+        open()
+        const live = data.articles.find(a => a.slug === slug)?.entry.status === 'published'
+        tab(live ? 'published' : 'hidden')
+        setNotice({ message: live ? 'เผยแพร่ทั้งสองภาษาแล้ว' : 'บันทึกบทความแบบซ่อนแล้ว', slug: live ? slug : undefined })
+      }} />
+    return <SeoProvider catalog={catalog} expired={expired}>
+      {sharing ? <SharingLibrary catalog={catalog} library={library} locale={language} setLocale={setLanguage}
+        back={() => { setSharing(false); window.scrollTo({ top: 0, behavior: 'instant' }) }}
+        edit={doc => edit(doc)}
+        update={record => update(data => data && ({
+          ...data, pages: [record, ...(data.pages ?? []).filter(page => page.path !== record.path)],
+        }))}
+      >{editor}</SharingLibrary> : editor}
+    </SeoProvider>
+  }
 
   return <div className="st-library">
     <div className="st-between">

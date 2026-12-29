@@ -4,6 +4,7 @@
 
 ### Added
 
+- See a search title and description score for each language in Studio, compare drafts with published pages, and check the live HTML and share images for selected URLs.
 - Edit bilingual search metadata, social text, image descriptions and OG images in Studio with private drafts, live previews, templates and a reusable upload library.
 - Give every public page its own bilingual sharing preview, check Open Graph and X metadata on deployment, and open saved shortcuts in the selected language.
 - Connect bilingual service guides, direct answers and project evidence with localized search metadata, structured data and dedicated social images.

@@ -5,6 +5,7 @@ import type { Entry } from '@/lib/journal/model'
 import { categoryLabels, coverLabels, demoLabels, languages, section, type Draft, type Translation } from '@/lib/studio/drafts'
 
 type FieldProps = {
+  id?: string
   label: string
   value: string
   change: (value: string) => void
@@ -15,13 +16,14 @@ type FieldProps = {
   date?: boolean
 }
 
-export function Field({ label, value, change, rows, limit, hint, placeholder, date }: FieldProps) {
-  const props = { value, placeholder, 'aria-label': label, maxLength: limit }
+export function Field({ id, label, value, change, rows, limit, hint, placeholder, date }: FieldProps) {
+  const hintId = id && hint ? id + '-hint' : undefined
+  const props = { id, value, placeholder, 'aria-label': label, 'aria-describedby': hintId, maxLength: limit }
   return <label className="st-field">
     <span>{label}{limit && <small>{value.length} / {limit}</small>}</span>
     {rows ? <textarea {...props} rows={rows} onChange={e => change(e.target.value)} />
       : <input {...props} type={date ? 'date' : 'text'} onChange={e => change(e.target.value)} />}
-    {hint && <small>{hint}</small>}
+    {hint && <small id={hintId}>{hint}</small>}
   </label>
 }
 
