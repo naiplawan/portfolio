@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import sharp from 'sharp'
 import type { Catalog } from '../lib/studio/catalog'
 import type { SharingIndex } from '../lib/sharing'
 import { studioSandbox } from './studio-sandbox'
@@ -90,6 +91,17 @@ test('a Studio owner stages, publishes and resets search and sharing tags withou
   expect((await page.request.post(images, { headers: { ...uploadHeaders, Origin: 'https://example.org' }, data: bad })).status()).toBe(403)
   const missing = { image: { kind: 'upload', id: randomUUID() } }
   expect((await action({ ...pageAction, value: { th: missing, en: {} } })).status()).toBe(422)
+
+  // An unbroken title can come from the longer social field. Neither it nor
+  // an unbroken caption may push the footer down or cover the site name.
+  async function footer(headline: string, caption: string) {
+    const image = { kind: 'design', art: 'lab', headline, caption }
+    const result = await page.request.post(images, { headers, data: { locale: 'en', image } })
+    expect(result.status()).toBe(200)
+    return sharp(await result.body()).extract({ left: 860, top: 530, width: 340, height: 100 }).raw().toBuffer()
+  }
+  const expected = await footer('Short heading', 'Short caption')
+  expect((await footer('W'.repeat(126), 'W'.repeat(80))).equals(expected)).toBe(true)
 
   const original = await metadata(page, request, '/th/about')
   const english = await metadata(page, request, '/about')

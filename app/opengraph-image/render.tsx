@@ -70,7 +70,7 @@ async function renderCard(locale: Locale, art: Design['art'], heading: string, c
             <div style={{ display: 'flex', fontSize: th ? 74 : 83, letterSpacing: th ? 0 : -3, lineHeight: 1.2, color: accent }}>
               {hero[1] + (th ? '' : '.')}
             </div>
-          </div> : <div style={{ display: 'flex', fontSize: size, lineHeight: th ? 1.32 : 1.15,
+          </div> : <div style={{ display: 'block', fontSize: size, lineHeight: th ? 1.32 : 1.15,
             letterSpacing: th ? 0 : -2, wordBreak: 'break-word', lineClamp: 4 }}>{cardText(heading, locale)}</div>}
         </div>
         <img alt="" src={'data:image/png;base64,' + picture.toString('base64')} width={imageWidth} height={height}
@@ -78,7 +78,7 @@ async function renderCard(locale: Locale, art: Design['art'], heading: string, c
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #bbb7af',
         paddingTop: 16, fontSize: 23 }}>
-        <span style={{ maxWidth: 760, lineClamp: 1, color: accent }}>{caption}</span>
+        <span style={{ display: 'block', maxWidth: 760, wordBreak: 'break-word', lineClamp: 1, color: accent }}>{caption}</span>
         <span>{new URL(SITE_URL).hostname}</span>
       </div>
     </div>,

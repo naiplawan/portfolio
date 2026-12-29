@@ -28,7 +28,7 @@ export async function renderJournalCard(post: Post, locale: Locale) {
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center', width: 705 }}>
         <span style={{ fontSize: 28, color: accent }}>{categories[post.category][locale]}</span>
-        <div style={{ display: 'flex', fontSize: size, lineHeight: 1.32, marginTop: 20, letterSpacing: locale === 'en' ? -2 : 0,
+        <div style={{ display: 'block', fontSize: size, lineHeight: 1.32, marginTop: 20, letterSpacing: locale === 'en' ? -2 : 0,
           wordBreak: 'break-word', lineClamp: 4 }}>{title}</div>
       </div>
       {/* ImageResponse renders this data URI into a PNG. */}
@@ -37,7 +37,9 @@ export async function renderJournalCard(post: Post, locale: Locale) {
         style={{ position: 'absolute', right: 38, top: 172 }} />
       <div style={{ display: 'flex', fontSize: 23, gap: 24, borderTop: '1px solid #b4b1a9', paddingTop: 16 }}>
         <span>{artworkText(post.date)}</span>
-        <span style={{ maxWidth: 880, lineClamp: 1, color: accent }}>{post.tags.slice(0, 3).map(tag => '#' + artworkText(tag)).join('   ')}</span>
+        <span style={{ display: 'block', maxWidth: 880, wordBreak: 'break-word', lineClamp: 1, color: accent }}>
+          {post.tags.slice(0, 3).map(tag => '#' + artworkText(tag)).join('   ')}
+        </span>
       </div>
     </div>,
     options,
