@@ -1,48 +1,16 @@
-import { after, NextRequest, NextResponse } from 'next/server'
-import { SITE_URL } from '@/lib/constants'
-import { notifyArticleChange } from '@/lib/indexnow'
-import { refreshJournal, refreshVerification } from '@/lib/journal/live'
+import { after, NextRequest } from 'next/server'
+import { localPath } from '@/lib/i18n'
+import { payload, reply, sessionCookie, trustedRequest } from '@/lib/studio/http'
+import { siteInput, sharingIndex } from '@/lib/share-pages'
+import { pageEdit, removeImage } from '@/lib/sharing'
+import { notifyArticleChange, notifyPages } from '@/lib/indexnow'
+import { refreshJournal, refreshPage, refreshVerification } from '@/lib/journal/live'
 import { authenticate, authSchema, requireSession, sessionSeconds, Throttled, Unauthorized } from '@/lib/studio/auth'
-import { commitEdit, editSchema, loadCatalog, updateVerification } from '@/lib/studio/catalog'
+import { commitEdit, editPage, editSchema, ImageInUse, loadCatalog, MissingImage, publicDocuments, publicPages, unregisterImage, updateVerification } from '@/lib/studio/catalog'
 import { proofRequest } from '@/lib/studio/verification'
 import { configuredStorage, Conflict, LimitExceeded } from '@/lib/studio/storage'
 
 export const runtime = 'nodejs'
-
-function reply(body: object, status = 200) {
-  return NextResponse.json(body, {
-    status, headers: { 'Cache-Control': 'private, no-store, max-age=0', Vary: 'Origin, Cookie, Sec-Fetch-Site' },
-  })
-}
-
-function trustedRequest(headers: Headers, production: boolean) {
-  const origin = headers.get('origin')
-  const host = headers.get('host')
-  if (!origin || !host || headers.get('sec-fetch-site') !== 'same-origin' ||
-    headers.get('x-journal-studio') !== '1' || headers.get('content-type') !== 'application/json') return false
-  if (production) return origin === SITE_URL && host === new URL(SITE_URL).host
-  return /^(?:127\.0\.0\.1|localhost):[0-9]+$/.test(host) && origin === 'http://' + host
-}
-
-async function payload(request: Request) {
-  const limit = 512_000
-  if (Number(request.headers.get('content-length')) > limit) throw new LimitExceeded()
-  const reader = request.body?.getReader()
-  if (!reader) return null
-  const chunks: Uint8Array[] = []
-  let size = 0
-  while (true) {
-    const { value, done } = await reader.read()
-    if (done) break
-    size += value.byteLength
-    if (size > limit) {
-      await reader.cancel()
-      throw new LimitExceeded()
-    }
-    chunks.push(value)
-  }
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')) } catch { return null }
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -50,7 +18,7 @@ export async function POST(request: NextRequest) {
     if (!store) return reply({ error: 'disabled' }, 404)
     const production = process.env.VERCEL_ENV === 'production'
     if (!trustedRequest(request.headers, production)) return reply({ error: 'origin' }, 403)
-    const name = production ? '__Host-journal' : 'journal-sandbox'
+    const name = sessionCookie(production)
     const address = production ? request.headers.get('x-vercel-forwarded-for') || 'unknown' : 'sandbox'
     const session = request.cookies.get(name)?.value
     const body = await payload(request)
@@ -76,6 +44,30 @@ export async function POST(request: NextRequest) {
     }
     await requireSession(store, session)
     if (body.action === 'read') return reply((await loadCatalog(store)).value)
+    if (body.action === 'pages') {
+      const { value } = await loadCatalog(store)
+      return reply(sharingIndex(publicPages(value), publicDocuments(value)))
+    }
+    if (body.action === 'removeImage') {
+      const parsed = removeImage.safeParse(body)
+      if (!parsed.success || !store.images) return reply({ error: 'invalid' }, 400)
+      // Remove the reference under the catalogue's write lock before deleting the private file.
+      await unregisterImage(store, parsed.data.id)
+      await store.images.remove(parsed.data.id)
+      return reply({ ok: true })
+    }
+    if (['savePage', 'publishPage', 'discardPage'].includes(body.action)) {
+      const parsed = pageEdit.safeParse(body)
+      if (!parsed.success || !siteInput(parsed.data.path, 'en') || !siteInput(parsed.data.path, 'th')) {
+        return reply({ error: 'invalid' }, 400)
+      }
+      const record = await editPage(store, parsed.data)
+      if (parsed.data.action === 'publishPage') {
+        refreshPage(record.path)
+        if (production) after(() => notifyPages([record.path, localPath('th', record.path)]))
+      }
+      return reply(record)
+    }
     if (body.action === 'verifySite') {
       const proof = proofRequest.safeParse(body)
       if (!proof.success) return reply({ error: 'invalid' }, 400)
@@ -102,6 +94,8 @@ export async function POST(request: NextRequest) {
       response.headers.set('Retry-After', '600')
       return response
     }
+    if (error instanceof ImageInUse) return reply({ error: 'inUse' }, 409)
+    if (error instanceof MissingImage) return reply({ error: 'missingImage' }, 422)
     if (error instanceof Conflict) return reply({ error: 'conflict' }, 409)
     if (error instanceof LimitExceeded) return reply({ error: 'size' }, 413)
     // Never send storage URLs, credential details, submitted text or stack traces to clients or logs.

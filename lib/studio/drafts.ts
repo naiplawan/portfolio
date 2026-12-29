@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { articleSchema, articleSlug, categories, demos, languages, visuals, type Document, type Entry } from '@/lib/journal/model'
 import type { Locale } from '@/lib/i18n'
+import { articleCopy, displayCopy, sharingSchema } from '@/lib/sharing'
 
 export type Section = Entry['sections'][number]
 export type Translation = Entry['th']
@@ -28,6 +29,7 @@ export function newEntry(): Entry {
 // A private draft can be incomplete. Its structure still has to be safe to edit.
 const text = z.string().max(100_000)
 const copy = z.object({
+  sharing: sharingSchema.optional(),
   title: text, topic: text, summary: text, answer: text, measurement: text, caption: text,
   sections: z.array(z.object({
     heading: text, body: text, code: text, language: articleSchema.shape.sections.element.shape.language,
@@ -64,16 +66,22 @@ function searchNotes(slug: string, entry: Entry, articles: Document[]) {
   const live = articles.filter(post => post.entry.status === 'published' && post.slug !== slug)
   return (['th', 'en'] as const).flatMap(locale => {
     const copy = locale === 'th' ? entry.th : entry
-    const messages: string[] = []
-    for (const key of ['title', 'summary'] as const) {
-      const value = normalized(copy[key])
-      const match = live.find(({ entry }) => normalized((locale === 'th' ? entry.th : entry)[key]) === value)
-      if (match) messages.push((key === 'title' ? 'ชื่อเรื่อง' : 'คำโปรย') + 'ซ้ำกับ ' + match.slug)
+    const messages: { label: string; locale: Locale; sharing?: boolean }[] = []
+    const search = (part: Translation) => displayCopy(articleCopy(part), part.sharing)
+    const active = search(copy)
+    for (const key of ['title', 'description'] as const) {
+      const value = normalized(active[key])
+      const match = live.find(({ entry }) => normalized(search(locale === 'th' ? entry.th : entry)[key]) === value)
+      if (!match) continue
+      const custom = copy.sharing?.[key]?.trim()
+      const label = custom ? (key === 'title' ? 'ชื่อสำหรับผลค้นหา' : 'คำอธิบายสำหรับผลค้นหา') :
+        (key === 'title' ? 'ชื่อเรื่อง' : 'คำโปรย')
+      messages.push({ locale, label: label + 'ซ้ำกับ ' + match.slug, ...(custom && { sharing: true }) })
     }
     if (normalized(copy.summary) === normalized(copy.answer)) {
-      messages.push('คำโปรยกับคำตอบสั้นเหมือนกัน ลองใช้คำโปรยบอกสิ่งที่ผู้อ่านจะได้ แล้วตอบคำถามในสรุป')
+      messages.push({ locale, label: 'คำโปรยกับคำตอบสั้นเหมือนกัน ลองใช้คำโปรยบอกสิ่งที่ผู้อ่านจะได้ แล้วตอบคำถามในสรุป' })
     }
-    return messages.map(label => ({ locale, label }))
+    return messages
   })
 }
 
@@ -94,6 +102,7 @@ export function validate(item: Draft, articles: Document[]) {
         date: 'ตรวจวันที่เผยแพร่', updated: 'วันที่แก้ไขต้องไม่ก่อนวันเผยแพร่', tags: 'ใส่แท็ก 1–8 คำ ไม่ซ้ำกัน คำละไม่เกิน 32 ตัวอักษร',
       }
       const fields: Record<string, string> = {
+        sharing: 'ตรวจข้อมูล SEO และภาพแชร์ของภาษานี้',
         topic: 'ใส่หัวข้อย่อย ไม่เกิน 54 ตัวอักษร', title: 'ใส่ชื่อเรื่อง ไม่เกิน 126 ตัวอักษร',
         summary: 'ใส่คำโปรย ไม่เกิน 200 ตัวอักษร', answer: 'ใส่สรุปสั้น ๆ ไม่เกิน 660 ตัวอักษร',
         measurement: 'ค่าที่วัดได้ยาวเกิน 36 ตัวอักษร', caption: 'คำอธิบายผลยาวเกิน 240 ตัวอักษร',

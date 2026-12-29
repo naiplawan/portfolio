@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { articleSchema, articleSlug, type Document } from '@/lib/journal/model'
+import { cleanSharing, emptyPair, pageRecord, uploadRecord, type PageEdit, type SavedImage, type Sharing } from '@/lib/sharing'
 import { proofSchema, type Verification } from './verification'
 import { draftEntry } from './drafts'
 import { Conflict, LimitExceeded, readChecked, type Storage } from './storage'
@@ -17,7 +18,11 @@ const draft = z.object({
 })
 export const catalogSchema = z.object({
   version: z.literal(1), articles: z.array(article), drafts: z.array(draft), verification: proofSchema.optional(),
+  pages: z.array(pageRecord).optional(),
+  uploads: z.array(uploadRecord).optional(),
 }).refine(data => new Set(data.articles.map(d => d.slug)).size === data.articles.length &&
+  new Set(data.pages?.map(p => p.path)).size === (data.pages?.length ?? 0) &&
+  new Set(data.uploads?.map(p => p.id)).size === (data.uploads?.length ?? 0) &&
   new Set(data.drafts.map(d => d.id)).size === data.drafts.length)
 
 export type Catalog = z.infer<typeof catalogSchema>
@@ -103,23 +108,90 @@ export async function loadCatalog(store: Storage) {
   return readChecked(store, 'catalog', catalogSchema)
 }
 
+// References in drafts and history also keep an image alive, so restoring a version is safe.
+export function usedImages(catalog: Catalog) {
+  const used = new Set<string>()
+  function add(value?: Sharing) {
+    if (value?.image?.kind === 'upload') used.add(value.image.id)
+  }
+  function addEntry(entry: Document['entry']) {
+    add(entry.sharing)
+    add(entry.th.sharing)
+  }
+  for (const page of catalog.pages ?? []) {
+    add(page.published.th)
+    add(page.published.en)
+    add(page.draft?.th)
+    add(page.draft?.en)
+  }
+  for (const item of catalog.articles) {
+    addEntry(item.entry)
+    for (const version of item.previous) addEntry(version.entry)
+  }
+  for (const draft of catalog.drafts) addEntry(draft.entry)
+  return used
+}
+
+export class ImageInUse extends Error {}
+export class MissingImage extends Error {}
+
+async function writeCatalog(store: Storage, catalog: Catalog, etag: string) {
+  const next = catalogSchema.parse(catalog)
+  const available = new Set(next.uploads?.map(item => item.id))
+  for (const id of usedImages(next)) if (!available.has(id)) throw new MissingImage()
+  if (Buffer.byteLength(JSON.stringify(next)) > 3_800_000 ||
+      Buffer.byteLength(JSON.stringify([publicDocuments(next), publicPages(next)])) > 1_800_000) throw new LimitExceeded()
+  await store.write('catalog', next, etag)
+  return next
+}
+
+export function publicPages(catalog: Catalog) {
+  return (catalog.pages ?? []).map(({ path, published }) => ({ path, published }))
+}
+
+export async function editPage(store: Storage, edit: PageEdit) {
+  const { value, etag } = await loadCatalog(store)
+  const old = value.pages?.find(page => page.path === edit.path)
+  assertCurrent((old?.revision ?? null) === edit.revision)
+  if (edit.action === 'discardPage') assertCurrent(old?.draft)
+  const pair = { en: cleanSharing(edit.value.en), th: cleanSharing(edit.value.th) }
+  const record = {
+    path: edit.path, revision: randomUUID(), changed: new Date().toISOString(),
+    published: edit.action === 'publishPage' ? pair : old?.published ?? emptyPair(),
+    ...(edit.action === 'savePage' && { draft: pair }),
+  }
+  // Keep an empty record on reset to protect against stale editors.
+  const pages = [record, ...(value.pages ?? []).filter(page => page.path !== edit.path)]
+  const next = await writeCatalog(store, { ...value, pages }, etag)
+  return next.pages![0]
+}
+
+export async function registerImage(store: Storage, item: SavedImage) {
+  const { value, etag } = await loadCatalog(store)
+  await writeCatalog(store, { ...value, uploads: [item, ...value.uploads ?? []] }, etag)
+}
+
+export async function unregisterImage(store: Storage, id: string) {
+  const { value, etag } = await loadCatalog(store)
+  assertCurrent(value.uploads?.some(item => item.id === id))
+  if (usedImages(value).has(id)) throw new ImageInUse()
+  await writeCatalog(store, { ...value, uploads: value.uploads?.filter(item => item.id !== id) }, etag)
+}
+
 export async function updateVerification(store: Storage, proofs: Omit<Verification, 'revision'>, revision: string | null) {
   const { value, etag } = await loadCatalog(store)
   assertCurrent((value.verification?.revision ?? null) === revision)
   const verification = proofSchema.parse({ ...proofs, revision: randomUUID() })
-  await store.write('catalog', { ...value, verification }, etag)
+  await writeCatalog(store, { ...value, verification }, etag)
   return verification
 }
 
 export async function commitEdit(store: Storage, edit: Edit) {
   const { value, etag } = await loadCatalog(store)
-  const next = catalogSchema.parse(editCatalog(value, edit))
-  if (Buffer.byteLength(JSON.stringify(next)) > 3_800_000 ||
-      Buffer.byteLength(JSON.stringify(publicDocuments(next))) > 1_800_000) throw new LimitExceeded()
+  const next = await writeCatalog(store, editCatalog(value, edit), etag)
   const visibleRevision = (data: Catalog, slug: string) => data.articles.find(post =>
     post.slug === slug && !post.trashed && post.entry.status === 'published')?.revision
   const publicChange = edit.action !== 'save' && edit.action !== 'discard' &&
     visibleRevision(value, edit.slug) !== visibleRevision(next, edit.slug) ? edit.slug : null
-  await store.write('catalog', next, etag)
   return { catalog: next, publicChange }
 }

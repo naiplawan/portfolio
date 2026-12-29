@@ -1,15 +1,22 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { BlobPreconditionFailedError, get, put } from '@vercel/blob'
-import type { ZodType } from 'zod'
+import { BlobPreconditionFailedError, del, get, put } from '@vercel/blob'
+import { z, type ZodType } from 'zod'
 
 export type FileName = 'owner' | 'catalog'
 export type Snapshot<T> = { value: T; etag: string }
 export interface Storage {
   read(file: FileName): Promise<Snapshot<unknown> | null>
   write(file: FileName, value: unknown, previous: string | null): Promise<void>
+  images?: {
+    read(id: string): Promise<Uint8Array | null>
+    put(id: string, png: Uint8Array): Promise<void>
+    remove(id: string): Promise<void>
+  }
 }
+
+const imageFile = (id: string) => 'share-' + z.uuid().parse(id) + '.png'
 
 export class Conflict extends Error {}
 export class StoreUnavailable extends Error {}
@@ -24,7 +31,20 @@ export async function readChecked<T>(store: Storage, file: FileName, schema: Zod
 
 export function privateStorage(token: string): Storage {
   const path = (file: FileName) => 'journal/v1/' + file + '.json'
+  const picture = (id: string) => 'journal/v1/images/' + imageFile(id)
   return {
+    images: {
+      async read(id) {
+        const result = await get(picture(id), { access: 'private', useCache: false, token })
+        return result?.stream ? new Uint8Array(await new Response(result.stream).arrayBuffer()) : null
+      },
+      async put(id, png) {
+        await put(picture(id), Buffer.from(png), {
+          token, access: 'private', contentType: 'image/png', addRandomSuffix: false, allowOverwrite: false,
+        })
+      },
+      async remove(id) { await del(picture(id), { token }) },
+    },
     async read(file) {
       const result = await get(path(file), { access: 'private', useCache: false, token })
       if (!result) return null
@@ -58,6 +78,20 @@ export function diskStorage(directory: string): Storage {
     }
   }
   return {
+    images: {
+      async read(id) {
+        try { return readFileSync(join(directory, imageFile(id))) }
+        catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+          throw error
+        }
+      },
+      async put(id, png) {
+        mkdirSync(directory, { recursive: true, mode: 0o700 })
+        writeFileSync(join(directory, imageFile(id)), png, { flag: 'wx', mode: 0o600 })
+      },
+      async remove(id) { unlinkSync(join(directory, imageFile(id))) },
+    },
     async read(file) { return read(file) },
     async write(file, value, previous) {
       mkdirSync(directory, { recursive: true, mode: 0o700 })

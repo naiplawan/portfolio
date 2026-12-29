@@ -29,12 +29,16 @@ export async function submitIndexNow(paths: string[]) {
   return response.status
 }
 
-export async function notifyArticleChange(slug: string) {
+export function notifyArticleChange(slug: string) {
+  return notifyPages(articleUpdates(slug))
+}
+
+export async function notifyPages(paths: string[]) {
   if (process.env.VERCEL_ENV !== 'production' || SITE_URL !== production) return
   try {
-    await submitIndexNow(articleUpdates(slug))
+    await submitIndexNow(paths)
   } catch {
     // Studio has committed the article. A crawler outage must not turn that into a failed edit.
-    console.warn('IndexNow unavailable. The journal sitemap is still updated.')
+    console.warn('IndexNow unavailable. The sitemap remains available.')
   }
 }

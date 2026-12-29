@@ -9,7 +9,7 @@ import { PROFESSIONAL_INFO, SITE_URL } from '@/lib/constants'
 import { liveArticles } from '@/lib/journal/live'
 import { localPath, type Locale } from '@/lib/i18n'
 import { relatedTo } from '@/lib/journal/model'
-import { articleCard } from '@/lib/share-images'
+import { articleInput, resolvedPage } from '@/lib/share-pages'
 import { SCHEMA_IDS } from '@/lib/seo'
 import '@/components/journal/journal.css'
 
@@ -17,6 +17,7 @@ export default async function ArticlePage({ slug, locale }: { slug: string; loca
   const articles = await liveArticles(locale)
   const article = articles.find(item => item.slug === slug)
   if (!article) notFound()
+  const meta = resolvedPage(articleInput(article, locale), locale, article.sharing)
   const related = relatedTo(article, articles)
   const th = locale === 'th'
   const path = '/journal/' + slug
@@ -28,9 +29,9 @@ export default async function ArticlePage({ slug, locale }: { slug: string; loca
       <BreadcrumbStructuredData name={article.title} path={path} locale={locale} parent={parent} />
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': url + '#post', headline: article.title,
-        description: article.summary, abstract: article.answer, datePublished: article.date, inLanguage: locale,
+        description: meta.description, abstract: article.answer, datePublished: article.date, inLanguage: locale,
         ...(article.updated && { dateModified: article.updated }),
-        url, mainEntityOfPage: url, image: SITE_URL + articleCard(article, locale).url,
+        url, mainEntityOfPage: url, image: SITE_URL + meta.card.url,
         articleSection: article.topic, keywords: article.tags,
         author: {
           '@type': 'Person', '@id': SCHEMA_IDS.person, name: PROFESSIONAL_INFO.name,

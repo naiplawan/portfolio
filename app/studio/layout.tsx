@@ -4,13 +4,14 @@ import { Providers } from '@/components/layout/providers'
 import '@/app/globals.css'
 import '@/components/journal/journal.css'
 import './studio.css'
+import './sharing.css'
 
 const thai = Noto_Sans_Thai({ subsets: ['thai'], variable: '--font-thai' })
 const geist = Geist({ subsets: ['latin'], variable: '--font-display' })
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
 
 export const metadata: Metadata = {
-  title: 'จัดการบทความ · Journal Studio',
+  title: 'จัดการบทความและ SEO · Journal Studio',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 }

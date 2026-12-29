@@ -1,6 +1,7 @@
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, Check, Cloud, Download, Eye, PenLine, Send } from 'lucide-react'
+import { ArrowLeft, Check, Cloud, Download, Eye, PenLine, Send, Share2 } from 'lucide-react'
+import { hasSharing } from '@/lib/sharing'
 import { isArticleLink, localize, type Entry } from '@/lib/journal/model'
 import type { Locale } from '@/lib/i18n'
 import type { Catalog, SavedDraft } from '@/lib/studio/catalog'
@@ -8,9 +9,12 @@ import { validate, type Draft, type Translation } from '@/lib/studio/drafts'
 import { downloadEntry, errorMessage, studioAction, StudioError } from '@/lib/studio/client'
 import { CopyFields, Settings } from './Fields'
 import { Publish } from './Publish'
+import { ShareFields } from './ShareFields'
+import { journalSource } from '@/lib/studio/preview'
+import type { ImageLibrary } from './ShareImages'
 
 const ArticleContent = dynamic(() => import('@/components/journal/ArticleContent').then(m => m.ArticleContent))
-type Mode = 'write' | 'preview' | 'review'
+type Mode = 'write' | 'preview' | 'review' | 'sharing'
 type Props = {
   initial: Draft
   imported: boolean
@@ -19,12 +23,14 @@ type Props = {
   onPublish: (catalog: Catalog, slug: string) => void
   back: (saved: boolean) => void
   expired: () => void
+  library: ImageLibrary
+  sharingLocale?: Locale
 }
 
-export function Editor({ initial, imported, catalog, onSave, onPublish, back, expired }: Props) {
+export function Editor({ initial, imported, catalog, onSave, onPublish, back, expired, library, sharingLocale }: Props) {
   const [draft, setDraft] = useState(initial)
-  const [lang, setLang] = useState<Locale>('th')
-  const [mode, setMode] = useState<Mode>('write')
+  const [lang, setLang] = useState<Locale>(sharingLocale ?? 'th')
+  const [mode, setMode] = useState<Mode>(sharingLocale ? 'sharing' : 'write')
   const [saving, setSaving] = useState(false)
   const [publishing, setPublishing] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -115,7 +121,7 @@ export function Editor({ initial, imported, catalog, onSave, onPublish, back, ex
       draft.original ? 'แก้ไขบทความ' : 'เขียนบทความใหม่'}</h1>}
     <div className="st-toolbar">
       <div className="st-actions">
-        <button className="st-icon" aria-label="กลับคลังบทความ" disabled={busy} onClick={async () => {
+        <button className="st-icon" aria-label={sharingLocale ? 'กลับรายการ SEO' : 'กลับคลังบทความ'} disabled={busy} onClick={async () => {
           setLeaving(true)
           if (await save()) back(Boolean(draft.revision || dirty))
           else setLeaving(false)
@@ -127,6 +133,7 @@ export function Editor({ initial, imported, catalog, onSave, onPublish, back, ex
         <button className="st-icon" title="สำรองไฟล์" aria-label="สำรองไฟล์" onClick={() => downloadEntry(draft.slug, entry)}><Download size={18} /></button>
         <button disabled={busy || !dirty} className="st-button" onClick={() => void save()}><Cloud size={16} />บันทึกร่าง</button>
         <button disabled={publishing} aria-pressed={mode === 'write'} className="st-button" onClick={() => view('write')}><PenLine size={16} />เขียน</button>
+        <button disabled={publishing} aria-pressed={mode === 'sharing'} className="st-button" onClick={() => view('sharing')}><Share2 size={16} />SEO และภาพแชร์</button>
         <button disabled={publishing} aria-pressed={mode === 'preview'} className="st-button" onClick={() => view('preview')}><Eye size={16} />ตัวอย่าง</button>
         <button disabled={publishing} className="st-button st-primary" onClick={() => view('review')}><Send size={16} />ตรวจและเผยแพร่</button>
       </div>
@@ -149,8 +156,14 @@ export function Editor({ initial, imported, catalog, onSave, onPublish, back, ex
       <Settings item={draft} change={change} />
     </div>}
     {mode === 'preview' && preview()}
+    {mode === 'sharing' && <div inert={leaving}>
+      <p className="st-path">/{lang === 'th' ? 'th/' : ''}journal/{draft.slug || '…'}</p>
+      <ShareFields key={lang} base={journalSource(draft, lang)} locale={lang} library={library}
+        settings={(lang === 'th' ? entry.th : entry).sharing} other={(lang === 'th' ? entry : entry.th).sharing}
+        change={sharing => edit({ sharing: hasSharing(sharing) ? sharing : undefined })} />
+    </div>}
     {mode === 'review' && <Publish item={draft} validation={validate(draft, catalog.articles)}
       pending={busy || stale} publishing={publishing} fix={language => { if (language) setLang(language); view('write') }}
-      submit={publish} />}
+      sharing={language => { setLang(language); view('sharing') }} submit={publish} />}
   </div>
 }

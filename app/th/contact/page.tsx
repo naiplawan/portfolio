@@ -1,8 +1,10 @@
 import { PageStructuredData, BreadcrumbStructuredData } from '@/components/seo/structured-data'
 import ContactPage from '@/app/_views/ContactPage'
-import { pageSeo } from '@/lib/seo'
+import { mainMetadata } from '@/lib/route-metadata'
 
-export const metadata = pageSeo('/contact', 'th')
+export function generateMetadata() {
+  return mainMetadata('/contact', 'th')
+}
 
 export default function Page() {
   return (

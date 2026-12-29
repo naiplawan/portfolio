@@ -1,4 +1,8 @@
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import dynamic from 'next/dynamic'
+import { Share2 } from 'lucide-react'
+import type { Locale } from '@/lib/i18n'
+import type { ImageLibrary } from './ShareImages'
 import { BarChart3, Check, Download, ExternalLink, Eye, EyeOff, FilePenLine, History, KeyRound, LogOut, Plus, RefreshCw, RotateCcw, Search, Trash2, Upload } from 'lucide-react'
 import { Illustration } from '@/components/journal/Illustration'
 import { articleDate, categories, type Entry } from '@/lib/journal/model'
@@ -8,6 +12,10 @@ import { downloadEntry, errorMessage, studioAction, StudioError } from '@/lib/st
 import { Access } from './Access'
 import { Editor } from './Editor'
 import { Insights } from './Insights'
+
+const SharingLibrary = dynamic(() => import('./SharingLibrary').then(module => module.SharingLibrary), {
+  loading: () => <p className="st-blank" role="status">กำลังเปิดรายการหน้าเว็บ…</p>,
+})
 
 type Props = {
   catalog: Catalog
@@ -43,9 +51,17 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ message: string; slug?: string; failed?: boolean }>()
   const [stats, setStats] = useState(false)
+  const [sharing, setSharing] = useState(false)
+  const [language, setLanguage] = useState<Locale>('th')
   const [settings, setSettings] = useState(false)
   const [versions, setVersions] = useState('')
   const [legacy] = useState(legacyDrafts)
+  const library: ImageLibrary = {
+    items: catalog.uploads ?? [],
+    add: item => update(data => data && ({ ...data, uploads: [item, ...data.uploads ?? []] })),
+    remove: id => update(data => data && ({ ...data, uploads: data.uploads?.filter(item => item.id !== id) })),
+    expired,
+  }
   const file = useRef<HTMLInputElement>(null)
   const docs = [...catalog.articles].sort((a,b) => b.changed.localeCompare(a.changed))
   const groups = {
@@ -140,15 +156,24 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
     setNotice({ message: 'เปลี่ยนรหัสผ่านแล้ว และออกจากระบบในอุปกรณ์อื่นแล้ว' })
   }} />
   if (active) return <Editor initial={active.draft} imported={active.imported} catalog={catalog} expired={expired}
+    library={library} sharingLocale={sharing ? language : undefined}
     back={saved => { if (saved) tab('drafts'); open() }}
     onSave={draft => update(data => data && ({ ...data, drafts: [draft, ...data.drafts.filter(d => d.id !== draft.id)] }))}
     onPublish={(data, slug) => {
       update(data)
+      setSharing(false)
       open()
       const live = data.articles.find(a => a.slug === slug)?.entry.status === 'published'
       tab(live ? 'published' : 'hidden')
       setNotice({ message: live ? 'เผยแพร่ทั้งสองภาษาแล้ว' : 'บันทึกบทความแบบซ่อนแล้ว', slug: live ? slug : undefined })
     }} />
+
+  if (sharing) return <SharingLibrary catalog={catalog} library={library} locale={language} setLocale={setLanguage}
+    back={() => { setSharing(false); window.scrollTo({ top: 0, behavior: 'instant' }) }}
+    edit={doc => edit(doc)}
+    update={record => update(data => data && ({
+      ...data, pages: [record, ...(data.pages ?? []).filter(page => page.path !== record.path)],
+    }))} />
 
   return <div className="st-library">
     <div className="st-between">
@@ -164,6 +189,11 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
         <p>จัดการบทความภาษาไทยและอังกฤษบนเว็บเดียวกัน</p>
       </div>
       <div className="st-actions">
+        <button disabled={busy} className="st-button" onClick={() => {
+          setSharing(true)
+          setNotice(undefined)
+          window.scrollTo({ top: 0, behavior: 'instant' })
+        }}><Share2 size={16} />SEO และภาพแชร์</button>
         <button disabled={busy} className="st-button" onClick={() => file.current?.click()}><Upload size={16} />นำเข้า</button>
         <input ref={file} type="file" hidden accept=".json,application/json" aria-label="นำเข้าไฟล์บทความ" onChange={e => {
           const input = e.target.files?.[0]

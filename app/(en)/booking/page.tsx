@@ -1,7 +1,9 @@
 import BookingPage from '@/app/_views/BookingPage'
-import { pageSeo } from '@/lib/seo'
+import { mainMetadata } from '@/lib/route-metadata'
 
-export const metadata = pageSeo('/booking', 'en')
+export function generateMetadata() {
+  return mainMetadata('/booking', 'en')
+}
 
 export default function Page() {
   return <BookingPage locale="en" />

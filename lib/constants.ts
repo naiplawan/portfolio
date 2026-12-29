@@ -1,7 +1,7 @@
 // Raw JSON on purpose: client components (NavBar, contact form) import these
 // constants, and zod should not ship to the browser. `lib/content` validates the
 // same file on the server at build time and in the content tests.
-import SITE from '@/content/site.json';
+import SITE from '@/content/site.json' with { type: 'json' };
 
 // Social Media Links (edited in Keystatic: Site & contact)
 export const SOCIAL_LINKS = {
