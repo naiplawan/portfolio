@@ -42,6 +42,9 @@ function cspHeaders(source, extraImgSrc = '') {
   ]
 }
 
+const cardAssets = ['./app/opengraph-image/fonts/*.woff', './app/opengraph-image/lab.png']
+const studioAssets = [...cardAssets, './public/assets/lab/dna.webp', './public/assets/lab/terminal.webp']
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -53,7 +56,9 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/**': ['./content/**/*'],
     // Studio can publish a new article after the static build.
-    '/journal-card/**': ['./app/opengraph-image/fonts/*.woff', './app/opengraph-image/lab.png'],
+    '/journal-card/**': cardAssets,
+    '/social-image/**': studioAssets,
+    '/api/studio/images': studioAssets,
   },
 
   // Image optimization

@@ -4,6 +4,7 @@ import { contentFor } from '@/lib/content'
 import { SEO_PAGE_PATHS, type SeoPagePath } from '@/lib/content/schemas'
 import type { Locale } from '@/lib/i18n'
 import type { Article } from '@/lib/journal/model'
+import { articleAlt } from './sharing'
 
 export type MainPath = '/' | SeoPagePath
 
@@ -44,6 +45,6 @@ export function articleCard(article: Article, locale: Locale) {
     .digest('hex').slice(0, 12)
   return {
     url: '/journal-card/' + locale + '/' + slug + '?v=' + version,
-    alt: title + ' — ' + descriptions.lab[locale],
+    alt: articleAlt(title, locale),
   }
 }

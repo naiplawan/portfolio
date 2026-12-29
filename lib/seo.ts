@@ -1,5 +1,5 @@
-import { mainCard } from './share-images';
-import { pageTitle } from './page-title';
+import { mainInput, resolvedPage, type PageInput } from './share-pages';
+import type { Sharing } from './sharing';
 import type { Metadata } from 'next';
 import { FIRST_NAME, PROFESSIONAL_INFO, SITE_URL, SOCIAL_LINKS } from './constants';
 import { localPath, type Locale } from './i18n';
@@ -20,14 +20,6 @@ export const KNOWS_ABOUT = SEO.knowsAbout;
 
 export const SAME_AS = [SOCIAL_LINKS.github, SOCIAL_LINKS.linkedin, SOCIAL_LINKS.facebook];
 
-interface PageMetadataInput {
-  title: string;
-  description: string;
-  /** Path from the site root, e.g. `/about` */
-  path: string;
-  image: { url: string; alt: string };
-}
-
 export function alternates(path: string, locale: Locale) {
   return {
     canonical: localPath(locale, path),
@@ -36,23 +28,23 @@ export function alternates(path: string, locale: Locale) {
   };
 }
 
-export function pageMetadata({ title, description, path, image }: PageMetadataInput, locale: Locale = 'en'): Metadata {
-  // Only include image metadata here. The card's internal art and copy are not OG fields.
-  const images = [{ url: image.url, width: 1200, height: 630, alt: image.alt }];
-  const fullTitle = path === '/' ? title : pageTitle(title);
+export function pageMetadata(input: PageInput, locale: Locale = 'en', settings?: Sharing): Metadata {
+  const { path } = input;
+  const { title, description, socialTitle, socialDescription, card } = resolvedPage(input, locale, settings);
+  const images = [{ ...card, width: 1200, height: 630 }];
   return {
-    title: { absolute: fullTitle },
+    title: { absolute: title },
     description,
     alternates: alternates(path, locale),
     openGraph: {
-      title: fullTitle, description, url: localPath(locale, path),
+      title: socialTitle, description: socialDescription, url: localPath(locale, path),
       type: path === '/' || path === '/about' ? 'profile' : 'website',
       siteName: PROFESSIONAL_INFO.name,
       alternateLocale: locale === 'th' ? 'en_US' : 'th_TH',
       locale: locale === 'th' ? 'th_TH' : 'en_US',
       images: [{ ...images[0], type: 'image/png' }],
     },
-    twitter: { card: 'summary_large_image', title: fullTitle, description, images },
+    twitter: { card: 'summary_large_image', title: socialTitle, description: socialDescription, images },
   };
 }
 
@@ -67,18 +59,15 @@ function verificationTags(proofs?: { google: string; bing: string } | null): Met
   }
 }
 
-export function homeMetadata(locale: Locale, proofs?: { google: string; bing: string } | null): Metadata {
-  const { homeTitle, defaultDescription } = contentFor(locale).seo;
+export function homeMetadata(locale: Locale, proofs?: { google: string; bing: string } | null, settings?: Sharing): Metadata {
   return {
-    ...pageMetadata({ title: homeTitle, description: defaultDescription, path: '/', image: mainCard('/', locale) }, locale),
+    ...pageMetadata(mainInput('/', locale), locale, settings),
     verification: verificationTags(proofs),
   };
 }
 
-export function pageSeo(path: SeoPagePath, locale: Locale = 'en'): Metadata {
-  const page = contentFor(locale).seo.pages.find((entry) => entry.path === path);
-  if (!page) throw new Error(`Missing SEO entry for ${path} (${locale})`);
-  return pageMetadata({ ...page, image: mainCard(path, locale) }, locale);
+export function pageSeo(path: SeoPagePath, locale: Locale = 'en', settings?: Sharing): Metadata {
+  return pageMetadata(mainInput(path, locale), locale, settings);
 }
 
 /** Person + WebSite graph, rendered once in the root layout. */

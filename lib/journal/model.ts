@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Locale } from '@/lib/i18n'
+import { sharingSchema } from '@/lib/sharing'
 import { articleSlug, categories, demos, languages, visuals } from './options'
 
 export * from './options'
@@ -17,6 +18,7 @@ export function isArticleLink(value: string) {
   } catch { return false }
 }
 const fields = z.object({
+  sharing: sharingSchema.optional(),
   title: text.max(126),
   topic: text.max(54),
   summary: text.max(200),
@@ -75,7 +77,7 @@ export function linkedService(
   return post.serviceSlugs?.includes(service.slug) ?? service.guides.includes(post.slug)
 }
 
-export type Summary = Omit<Article, 'sections' | 'answer' | 'links' | 'serviceSlugs'>
+export type Summary = Omit<Article, 'sections' | 'answer' | 'links' | 'serviceSlugs' | 'sharing'>
 export function summarize(article: Article): Summary {
   const { slug, category, visual, demo, featured, date, updated, tags, status, minutes, measurement, caption, title, topic, summary } = article
   return { slug, category, visual, demo, featured, date, updated, tags, status, minutes, measurement, caption, title, topic, summary }

@@ -1,7 +1,9 @@
 import AboutPage from '@/app/_views/AboutPage'
-import { pageSeo } from '@/lib/seo'
+import { mainMetadata } from '@/lib/route-metadata'
 
-export const metadata = pageSeo('/about', 'en')
+export function generateMetadata() {
+  return mainMetadata('/about', 'en')
+}
 
 export default function Page() {
   return <AboutPage locale="en" />

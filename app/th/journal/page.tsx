@@ -1,7 +1,9 @@
 import JournalPage from '@/app/_views/JournalPage'
-import { pageSeo } from '@/lib/seo'
+import { mainMetadata } from '@/lib/route-metadata'
 
-export const metadata = pageSeo('/journal', 'th')
+export function generateMetadata() {
+  return mainMetadata('/journal', 'th')
+}
 
 export default function Page() {
   return <JournalPage locale="th" />

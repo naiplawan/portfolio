@@ -1,7 +1,9 @@
 import ServicesPage from '@/app/_views/ServicesPage'
-import { pageSeo } from '@/lib/seo'
+import { mainMetadata } from '@/lib/route-metadata'
 
-export const metadata = pageSeo('/services', 'en')
+export function generateMetadata() {
+  return mainMetadata('/services', 'en')
+}
 
 export default function Page() {
   return <ServicesPage locale="en" />

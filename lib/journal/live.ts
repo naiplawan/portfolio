@@ -2,33 +2,46 @@ import { cache } from 'react'
 import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache'
 import { serviceParams } from '@/lib/content/services'
 import { getArticles, publishedDocuments } from '@/lib/content/journal'
-import { loadCatalog, publicDocuments } from '@/lib/studio/catalog'
+import { loadCatalog, publicDocuments, publicPages } from '@/lib/studio/catalog'
 import { configuredStorage } from '@/lib/studio/storage'
-import type { Locale } from '@/lib/i18n'
+import { localPath, type Locale } from '@/lib/i18n'
 
-const tag = 'journal-public-v2'
+const tag = 'journal-public-v3'
 const source = process.env.VERCEL_ENV === 'production' ? 'production' : 'sandbox'
 
 // Cache only the public projection. Passwords, draft text, history and trash never enter Next's data cache.
 const cachedJournal = unstable_cache(async () => {
   const store = configuredStorage()
-  if (!store) return { articles: publishedDocuments(), verification: null }
+  if (!store) return { articles: publishedDocuments(), pages: [], verification: null }
   const { value } = await loadCatalog(store)
   const proofs = value.verification
   return {
     articles: publicDocuments(value),
+    pages: publicPages(value),
     verification: proofs ? { google: proofs.google, bing: proofs.bing } : null,
   }
 }, [tag, source], { tags: [tag], revalidate: 300 })
+const current = cache(cachedJournal)
 
 export const liveArticles = cache(async (locale: Locale) => {
   // The seed is part of the build. Only remote or sandbox edits need Next's shared data cache.
   if (!configuredStorage()) return getArticles(locale)
-  return getArticles(locale, (await cachedJournal()).articles)
+  return getArticles(locale, (await current()).articles)
 })
 
 export async function publicVerification() {
-  return configuredStorage() ? (await cachedJournal()).verification : null
+  return configuredStorage() ? (await current()).verification : null
+}
+
+export async function liveSettings(path: string, locale: Locale) {
+  if (!configuredStorage()) return
+  return (await current()).pages.find(page => page.path === path)?.published[locale]
+}
+
+export function refreshPage(path: string) {
+  revalidateTag(tag, { expire: 0 })
+  revalidatePath(path)
+  revalidatePath(localPath('th', path))
 }
 
 export function refreshVerification() {

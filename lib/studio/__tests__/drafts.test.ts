@@ -66,6 +66,11 @@ describe('drafts and validation', () => {
     expect(validate({ ...item, base: 'old' }, [item]).notes).toEqual([])
     const shared = { ...entry, answer: entry.summary }
     expect(validate({ ...item, entry: shared }, []).notes.map(n => n.locale)).toEqual(['en'])
+    const sharing = { title: 'A shared search title', description: 'Search summary' }
+    const updated = { ...item, entry: { ...entry, sharing } }
+    expect(validate(updated, [other]).notes.some(note => note.locale === 'en')).toBe(false)
+    const repeated = { ...other, entry: { ...other.entry, sharing } }
+    expect(validate(updated, [repeated]).notes.filter(note => note.sharing)).toHaveLength(2)
   })
 
   it('applies explicit service links to both languages and preserves a deliberate empty selection', () => {

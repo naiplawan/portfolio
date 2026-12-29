@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ArrowUpRight, BookOpenText } from 'lucide-react'
 import { DarkModeToggle } from '@/components/ui/dark-mode-toggle'
 import { useHydrated } from '@/components/ui/use-hydrated'
@@ -41,6 +41,10 @@ function Session({ site }: { site: string }) {
   const [catalog, setCatalog] = useState<Catalog>()
   const [error, setError] = useState('')
   const [expired, setExpired] = useState(false)
+  const expireSession = useCallback(() => {
+    setExpired(true)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [])
   useEffect(() => {
     if (location.hash) window.history.replaceState(null, '', location.pathname)
     let stopped = false
@@ -72,7 +76,7 @@ function Session({ site }: { site: string }) {
     {(!catalog || expired) && <Access code={code} onAccess={signIn} />}
     {catalog && <div hidden={expired}>
       <Workspace site={site} catalog={catalog} update={setCatalog}
-        expired={() => { setExpired(true); window.scrollTo({ top: 0, behavior: 'instant' }) }}
+        expired={expireSession}
         signedOut={() => { setCatalog(undefined); setExpired(false); window.scrollTo({ top: 0, behavior: 'instant' }) }} />
     </div>}
   </>

@@ -1,9 +1,8 @@
 import HomePage from '@/app/_views/HomePage'
-import { publicVerification } from '@/lib/journal/live'
-import { homeMetadata } from '@/lib/seo'
+import { mainMetadata } from '@/lib/route-metadata'
 
-export async function generateMetadata() {
-  return homeMetadata('en', await publicVerification())
+export function generateMetadata() {
+  return mainMetadata('/', 'en')
 }
 
 export default function Page() {

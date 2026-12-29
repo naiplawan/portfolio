@@ -130,10 +130,16 @@ test('all sitemap pages include localized metadata and readable social images fo
       expect(result.manifest, path).toBe(lang === 'th' ? '/th/manifest.json' : '/manifest.json')
       expect([result.locale, result.alternateLocale], path).toEqual(lang === 'th' ? ['th_TH', 'en_US'] : ['en_US', 'th_TH'])
       const type = english === '/' || english === '/about' ? 'profile' : english.startsWith('/journal/') ? 'article' : 'website'
-      expect([result.ogTitle, result.ogDescription, result.ogType], path).toEqual([result.title, result.description, type])
+      expect(result.ogType, path).toBe(type)
+      expect(result.ogTitle.trim(), path).toBeTruthy()
+      expect(result.ogDescription.trim(), path).toBeTruthy()
+      // Studio can publish distinct social copy. The original seed still follows the search copy.
+      if (!baseURL?.startsWith('https:')) {
+        expect([result.ogTitle, result.ogDescription], path).toEqual([result.title, result.description])
+      }
       expect(result.alt.trim(), path).toBeTruthy()
       expect([result.imageType, result.width, result.height], path).toEqual(['image/png', '1200', '630'])
-      expect(result.twitter, path).toEqual(['summary_large_image', result.title, result.description, result.card, result.alt])
+      expect(result.twitter, path).toEqual(['summary_large_image', result.ogTitle, result.ogDescription, result.card, result.alt])
       expect(href(result.canonical), path).toBe(origin + path)
       expect(href(result.social), path).toBe(origin + path)
       expect(href(result.en), path).toBe(origin + english)

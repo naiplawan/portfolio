@@ -1,33 +1,17 @@
 import { randomBytes } from 'node:crypto'
-import { readFileSync, unlinkSync, rmdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { seedDocuments } from '../lib/content/journal'
-import { diskStorage } from '../lib/studio/storage'
-import { newOwner } from '../lib/studio/auth'
-import { seedCatalog } from '../lib/studio/catalog'
+import { studioSandbox } from './studio-sandbox'
 
+const setup = studioSandbox()
 const password = randomBytes(24).toString('hex')
-const setup = newOwner()
-const store = diskStorage(process.env.STUDIO_TEST_DIR!)
 const slug = 'studio-test-' + randomBytes(4).toString('hex')
 const title = 'บทความทดสอบการเผยแพร่บนเว็บ ' + slug.slice(-8)
 const englishTitle = 'Direct publishing test'
 const routes = ['/journal', '/th/journal', '/journal/feed.xml', '/th/journal/feed.xml', '/sitemap.xml', '/llms.txt', '/th/llms.txt']
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
-
-test.beforeAll(async () => {
-  await store.write('catalog', seedCatalog(seedDocuments()), null)
-  await store.write('owner', setup.owner, null)
-})
-
-test.afterAll(() => {
-  const directory = process.env.STUDIO_TEST_DIR!
-  if (process.env.STUDIO_TEST_OWNED !== directory) return
-  for (const file of ['catalog', 'owner']) unlinkSync(directory + '/' + file + '.json')
-  rmdirSync(directory)
-})
 
 async function signIn(page: Page) {
   await page.goto('/studio')
@@ -43,12 +27,17 @@ async function accessible(page: Page) {
 }
 
 // next start can read the whole checkout. Vercel regenerates cards using only traced files.
-test('the deployed article renderer includes its fonts and illustration', () => {
-  const trace = resolve('.next/server/app/journal-card/[locale]/[slug]/route.js.nft.json')
-  const { files }: { files: string[] } = JSON.parse(readFileSync(trace, 'utf8'))
-  const bundled = new Set(files.map(file => resolve(dirname(trace), file)))
-  for (const asset of ['lab.png', 'fonts/noto-sans-thai-latin-700-normal.woff', 'fonts/noto-sans-thai-thai-700-normal.woff']) {
-    expect(bundled.has(resolve('app/opengraph-image', asset)), asset).toBe(true)
+test('deployed card and preview renderers include the relevant fonts and illustrations', () => {
+  const fonts = ['lab.png', 'fonts/noto-sans-thai-latin-700-normal.woff', 'fonts/noto-sans-thai-thai-700-normal.woff']
+    .map(asset => resolve('app/opengraph-image', asset))
+  const illustrations = ['dna.webp', 'terminal.webp'].map(asset => resolve('public/assets/lab', asset))
+  for (const route of ['journal-card/[locale]/[slug]', 'api/studio/images', 'social-image/[locale]/[version]/[...target]']) {
+    const trace = resolve('.next/server/app', route, 'route.js.nft.json')
+    const { files }: { files: string[] } = JSON.parse(readFileSync(trace, 'utf8'))
+    const bundled = new Set(files.map(file => resolve(dirname(trace), file)))
+    for (const asset of route.startsWith('journal-card/') ? fonts : [...fonts, ...illustrations]) {
+      expect(bundled.has(asset), route + ' needs ' + asset).toBe(true)
+    }
   }
 })
 
