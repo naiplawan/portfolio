@@ -10,7 +10,7 @@ export class StudioError extends Error {
   constructor(public status: number, message: string) { super(message) }
 }
 
-type Command = AuthAction | ProofRequest | Edit | PageEdit | { action: 'read' | 'session' | 'pages' } | { action: 'removeImage'; id: string }
+type Command = import('./control').ControlAction | AuthAction | ProofRequest | Edit | PageEdit | { action: 'read' | 'session' | 'pages' } | { action: 'removeImage'; id: string }
 
 async function send(path: string, data: string | Blob, action: string, signal?: AbortSignal) {
   let response: Response

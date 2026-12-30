@@ -23,7 +23,7 @@ export function studioSandbox() {
     if (!written.length) return
     if (process.env.STUDIO_TEST_OWNED === directory) {
       for (const file of readdirSync(directory)) {
-        if (/^share-[a-f0-9-]{36}\.png$/.test(file)) written.push(file)
+        if (file === 'inbox.json' || file === 'traffic.json' || /^share-[a-f0-9-]{36}\.png$/.test(file)) written.push(file)
       }
     }
     for (const file of written) unlinkSync(join(directory, file))

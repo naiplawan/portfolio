@@ -1,3 +1,6 @@
+import { priceList } from '@/lib/studio/inbox'
+import { RequestForm } from '@/components/portfolio/RequestForm'
+import { liveSite } from '@/lib/journal/live'
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/ui/section-heading';
@@ -6,10 +9,11 @@ import { ROUTES } from '@/lib/constants/routes';
 import { contentFor } from '@/lib/content'
 import { localPath, type LocalizedProps } from '@/lib/i18n'
 
-export default function BookingPage({ locale }: LocalizedProps) {
+export default async function BookingPage({ locale }: LocalizedProps) {
+  const site = await liveSite()
   const th = locale === 'th'
   const contact = localPath(locale, ROUTES.CONTACT)
-  const { timeSlots, topics, preparation } = contentFor(locale).booking
+  const { timeSlots, topics, preparation } = (site?.[locale].booking ?? contentFor(locale).booking)
   const meetingRequestHref = (duration?: string) => {
     const request = th ? 'ขอนัดคุย' : 'Meeting request'
     return contact + '?subject=' + encodeURIComponent(duration ? `${request} · ${duration}` : request)
@@ -74,6 +78,7 @@ export default function BookingPage({ locale }: LocalizedProps) {
         </section>
       </div>
 
+      {site?.settings.requests && <RequestForm th={th} prices={site.settings.prices} version={priceList(site.settings)}/>}
       <Link
         href={meetingRequestHref()}
         className="mt-16 inline-flex h-11 items-center gap-2 rounded-lg bg-foreground px-5 text-sm text-background transition-opacity hover:opacity-85"

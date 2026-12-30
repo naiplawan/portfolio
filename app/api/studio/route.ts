@@ -1,3 +1,12 @@
+import { siteCommand, scheduleCommand, leadCommand } from '@/lib/studio/control'
+import { snapshot } from '@/lib/studio/history'
+import { defaults, validRoutes, saveSite } from '@/lib/studio/site'
+import { schedule } from '@/lib/studio/schedule'
+import { inbox, manage } from '@/lib/studio/inbox'
+import { traffic } from '@/lib/studio/traffic'
+import { metrics } from '@/lib/studio/metrics'
+import { refreshSite } from '@/lib/journal/live'
+import { writeCatalog } from '@/lib/studio/catalog'
 import { after, NextRequest } from 'next/server'
 import { localPath } from '@/lib/i18n'
 import { payload, reply, sessionCookie, trustedRequest } from '@/lib/studio/http'
@@ -44,9 +53,45 @@ export async function POST(request: NextRequest) {
     }
     await requireSession(store, session)
     if (body.action === 'read') return reply((await loadCatalog(store)).value)
+    if (body.action === 'site') return reply(defaults())
+    if (body.action === 'traffic') return reply((await traffic(store)).data)
+    if (body.action === 'metrics') return reply(await metrics())
+    if (body.action === 'inbox') return reply((await inbox(store)).leads)
+    if (body.action === 'lead') {
+      const input = leadCommand.safeParse(body)
+      if (!input.success) return reply({ error: 'invalid' }, 400)
+      return reply(await manage(store, input.data))
+    }
+    if (body.action === 'snapshot') {
+      const { value, etag } = await loadCatalog(store)
+      snapshot(value)
+      return reply(await writeCatalog(store, value, etag))
+    }
+    if (body.action === 'schedule') {
+      const input = scheduleCommand.safeParse(body)
+      if (!input.success) return reply({ error: 'invalid' }, 400)
+      const { id, revision, at } = input.data
+      const result = await schedule(store, id, revision, at)
+      return result ? reply(result) : reply({ error: 'invalid' }, 400)
+    }
+    if (body.action === 'discardSite') {
+      const { value, etag } = await loadCatalog(store)
+      if (!value.site?.draft || value.site.revision !== body.revision) throw new Conflict()
+      delete value.site.draft
+      value.site.revision = crypto.randomUUID()
+      return reply(await writeCatalog(store, value, etag))
+    }
+    if (body.action === 'siteDraft' || body.action === 'sitePublish') {
+      const input = siteCommand.safeParse(body)
+      if (!input.success || !validRoutes(input.data.site)) return reply({ error: 'invalid' }, 400)
+      const publish = body.action === 'sitePublish'
+      const result = await saveSite(store, input.data.revision, input.data.site, publish)
+      if (publish) refreshSite()
+      return reply(result)
+    }
     if (body.action === 'pages') {
       const { value } = await loadCatalog(store)
-      return reply(sharingIndex(publicPages(value), publicDocuments(value)))
+      return reply(sharingIndex(publicPages(value), publicDocuments(value), value.site?.published))
     }
     if (body.action === 'removeImage') {
       const parsed = removeImage.safeParse(body)

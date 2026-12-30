@@ -24,11 +24,11 @@ export function articleInput(article: Article, locale: Locale): PageInput {
   return { path: '/journal/' + article.slug, ...articleCopy(article), image: articleCard(article, locale) }
 }
 
-export function siteInput(path: string, locale: Locale): PageInput | undefined {
+export function siteInput(path: string, locale: Locale, site?: import('./studio/control').Site): PageInput | undefined {
   const main = (['/', ...SEO_PAGE_PATHS] as const).find(item => item === path)
   if (main) return mainInput(main, locale)
   if (path.startsWith('/projects/')) {
-    const story = getProjectStories(locale).find(p => '/projects/' + p.slug === path)
+    const story = getProjectStories(locale, site).find(p => '/projects/' + p.slug === path)
     if (!story) return
     return {
       path, title: pageTitle(story.title + ' — ' + story.label), description: story.description,
@@ -39,7 +39,7 @@ export function siteInput(path: string, locale: Locale): PageInput | undefined {
     }
   }
   if (path.startsWith('/services/')) {
-    const service = serviceFor(path.slice('/services/'.length), locale)
+    const service = site?.[locale].services.offers.find(item => '/services/' + item.slug === path) ?? serviceFor(path.slice('/services/'.length), locale)
     if (!service) return
     return {
       path, title: pageTitle(service.heading), description: service.summary,
@@ -50,19 +50,19 @@ export function siteInput(path: string, locale: Locale): PageInput | undefined {
 }
 
 // Use the exact same underlying content for Studio placeholders, resets and the public tags.
-export function sitePages(): SitePage[] {
+export function sitePages(site?: import('./studio/control').Site): SitePage[] {
   const paths = ['/', ...SEO_PAGE_PATHS,
     ...getProjectStories('en').map(p => '/projects/' + p.slug),
     ...serviceParams().map(p => '/services/' + p.slug)]
   return paths.map(path => ({
-    path, en: siteInput(path, 'en')!, th: siteInput(path, 'th')!,
+    path, en: siteInput(path, 'en', site)!, th: siteInput(path, 'th', site)!,
     group: path.startsWith('/services/') ? 'services' : path.startsWith('/projects/') ? 'projects' : 'main',
   }))
 }
 
-export function sharingIndex(published: { path: string; published: SharePair }[], posts: Document[]): SharingIndex {
+export function sharingIndex(published: { path: string; published: SharePair }[], posts: Document[], site?: import('./studio/control').Site): SharingIndex {
   const images: Record<string, string> = {}
-  const pages = sitePages()
+  const pages = sitePages(site)
   for (const locale of ['th', 'en'] as const) {
     for (const page of pages) {
       const settings = published.find(item => item.path === page.path)?.published[locale]

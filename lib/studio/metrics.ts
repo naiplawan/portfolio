@@ -1,0 +1,130 @@
+import { createSign } from 'node:crypto'
+import { SITE_URL } from '@/lib/constants'
+
+export type SearchRow = { keys: string[]; clicks: number; impressions: number; ctr: number; position: number }
+export type Metrics = {
+  from: string
+  to: string
+  search?: { days: SearchRow[]; pages: SearchRow[]; terms: SearchRow[] }
+  analytics?: {
+    days: [string, number][]
+    pages: [string, number][]
+    sources: [string, number][]
+    leads: number
+    users: number
+  }
+  errors: string[]
+}
+
+function day(offset: number) {
+  return new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10)
+}
+
+async function token(email: string, key: string) {
+  const stamp = Math.floor(Date.now() / 1000)
+  const url = 'https://oauth2.googleapis.com/token'
+  const encode = (data: object) => Buffer.from(JSON.stringify(data)).toString('base64url')
+  const payload =
+    encode({ alg: 'RS256', typ: 'JWT' }) +
+    '.' +
+    encode({
+      iss: email,
+      aud: url,
+      iat: stamp,
+      exp: stamp + 900,
+      scope: 'https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly',
+    })
+  const signature = createSign('RSA-SHA256').update(payload).sign(key.replaceAll('\\n', '\n'), 'base64url')
+  const response = await fetch(url, {
+    method: 'POST',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10000),
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: payload + '.' + signature,
+    }),
+  })
+  if (!response.ok) throw new Error('Google')
+  const { access_token } = await response.json()
+  if (!access_token) throw new Error('Google')
+  return access_token as string
+}
+
+export async function metrics(): Promise<Metrics> {
+  const result: Metrics = { from: day(30), to: day(3), errors: [] }
+  const { STUDIO_GOOGLE_EMAIL: email, STUDIO_GOOGLE_KEY: key, STUDIO_GA_PROPERTY: property } = process.env
+  if (!email || !key) {
+    result.errors.push('ยังไม่เชื่อมบัญชี Google')
+    return result
+  }
+  const bearer = await token(email, key).catch(() => null)
+  if (!bearer) {
+    result.errors.push('เชื่อม Google ไม่สำเร็จ ตรวจบัญชีบริการและกุญแจฝั่งเซิร์ฟเวอร์')
+    return result
+  }
+  async function post(url: string, body: object) {
+    const res = await fetch(url, {
+      method: 'POST',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
+      headers: { Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (!res.ok) throw new Error('Google')
+    return res.json()
+  }
+  const period = { startDate: result.from, endDate: result.to }
+  const site = encodeURIComponent(process.env.STUDIO_SEARCH_SITE || SITE_URL + '/')
+  async function search(dimensions: string[]): Promise<SearchRow[]> {
+    const data = await post('https://www.googleapis.com/webmasters/v3/sites/' + site + '/searchAnalytics/query', {
+      ...period,
+      dimensions,
+      rowLimit: 1000,
+    })
+    return data.rows ?? []
+  }
+  async function analytics(dimension: string, metric: string, filter?: string): Promise<[string, number][]> {
+    const data = await post('https://analyticsdata.googleapis.com/v1beta/properties/' + property + ':runReport', {
+      dateRanges: [period],
+      dimensions: dimension ? [{ name: dimension }] : [],
+      metrics: [{ name: metric }],
+      ...(filter && {
+        dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { value: filter, matchType: 'EXACT' } } },
+      }),
+      limit: '1000',
+    })
+    return (data.rows ?? []).map(
+      (row: { dimensionValues?: { value: string }[]; metricValues: { value: string }[] }) => [
+        row.dimensionValues?.[0]?.value ?? '',
+        Number(row.metricValues[0].value),
+      ],
+    )
+  }
+  await Promise.all([
+    Promise.all([search(['date']), search(['page']), search(['query', 'page'])])
+      .then(([days, pages, terms]) => {
+        result.search = { days, pages, terms }
+      })
+      .catch(() => result.errors.push('อ่าน Search Console ไม่สำเร็จ ตรวจ URL เว็บไซต์ สิทธิ์ และการเปิด API')),
+    property && /^\d+$/.test(property)
+      ? Promise.all([
+          analytics('date', 'screenPageViews'),
+          analytics('pagePath', 'screenPageViews'),
+          analytics('sessionSource', 'sessions'),
+          analytics('', 'eventCount', 'generate_lead'),
+          analytics('', 'activeUsers'),
+        ])
+          .then(([days, pages, sources, leads, users]) => {
+            result.analytics = {
+              days: days.sort(([a], [b]) => a.localeCompare(b)),
+              pages,
+              sources,
+              leads: leads[0]?.[1] ?? 0,
+              users: users[0]?.[1] ?? 0,
+            }
+          })
+          .catch(() => result.errors.push('อ่าน GA4 ไม่สำเร็จ ตรวจ Property ID สิทธิ์และการเปิด API'))
+      : result.errors.push('ยังไม่ได้ตั้งค่า GA4 Property ID'),
+  ])
+  return result
+}

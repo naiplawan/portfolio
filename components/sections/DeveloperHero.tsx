@@ -1,3 +1,4 @@
+import type { Site } from '@/lib/studio/control'
 import Link from 'next/link'
 import { ArrowDown, ArrowUpRight, Download } from 'lucide-react'
 import { LabExplorer } from '@/components/lab/LabExplorer'
@@ -5,8 +6,8 @@ import { FIRST_NAME, RESUME_PATH } from '@/lib/constants'
 import { contentFor } from '@/lib/content'
 import { localPath, type LocalizedProps } from '@/lib/i18n'
 
-export default function DeveloperHero({ locale }: LocalizedProps) {
-  const { headline, lead, detail } = contentFor(locale).home
+export default function DeveloperHero({ locale, site }: LocalizedProps & { site?: Site }) {
+  const { headline, lead, detail } = (site?.[locale].home ?? contentFor(locale).home)
   const th = locale === 'th'
 
   return (

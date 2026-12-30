@@ -18,7 +18,7 @@ const navigation = [
   { en: 'Contact', th: 'ติดต่อ', href: '/contact' },
 ];
 
-function NavBar({ locale = 'en' }: { locale?: Locale }) {
+function NavBar({ locale = 'en', email = SOCIAL_LINKS.email }: { locale?: Locale; email?: string }) {
   const pathname = navigationPath(usePathname());
   const nextLanguage = languageSwitch(pathname);
   const th = locale === 'th';
@@ -229,8 +229,8 @@ function NavBar({ locale = 'en' }: { locale?: Locale }) {
           </ul>
 
           <div className="container-premium flex items-center justify-between py-6 text-sm text-muted-foreground">
-            <a href={`mailto:${SOCIAL_LINKS.email}`} className="ed-link">
-              {SOCIAL_LINKS.email}
+            <a href={`mailto:${email}`} className="ed-link">
+              {email}
             </a>
             <span>{PROFESSIONAL_INFO.location.split(',')[0]}</span>
           </div>

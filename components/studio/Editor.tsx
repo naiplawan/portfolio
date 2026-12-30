@@ -63,7 +63,7 @@ export function Editor({ initial, imported, catalog, onSave, onPublish, back, ex
       const { id, entry, slug, revision, base } = draft
       const result = await studioAction<SavedDraft>({ action: 'save', id, entry, slug, revision, base })
       // Keep edits typed while this request was in flight.
-      setDraft(current => ({ ...current, revision: result.revision, saved: result.saved }))
+      setDraft(current => ({ ...current, revision: result.revision, saved: result.saved, at: result.at }))
       setSynced(edits)
       onSave(result)
       return true
@@ -138,6 +138,7 @@ export function Editor({ initial, imported, catalog, onSave, onPublish, back, ex
         <button disabled={publishing} className="st-button st-primary" onClick={() => view('review')}><Send size={16} />ตรวจและเผยแพร่</button>
       </div>
     </div>
+    {draft.at && <p className="st-hint" role="status">ร่างนี้ตั้งเวลาเผยแพร่ไว้ การบันทึกการแก้ไขอัตโนมัติจะยกเลิกกำหนดเดิม โปรดตั้งเวลาใหม่หลังแก้ไข</p>}
     {(stale || error) && <div className="st-error" role="alert">
       <p>{error || 'ฉบับจริงมีการเปลี่ยนแปลงแล้ว ร่างนี้ยังอยู่ครบ แต่ไม่สามารถเขียนทับฉบับใหม่ได้'}</p>
       <div className="st-actions">

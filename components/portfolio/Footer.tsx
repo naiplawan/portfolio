@@ -1,13 +1,13 @@
+import type { Contact } from '@/lib/studio/control'
 import type { Locale } from '@/lib/i18n'
 import { PROFESSIONAL_INFO, SOCIAL_LINKS } from '@/lib/constants';
 
-const links = [
-  { label: 'GitHub', href: SOCIAL_LINKS.github, external: true },
-  { label: 'LinkedIn', href: SOCIAL_LINKS.linkedin, external: true },
-  { label: 'Email', href: `mailto:${SOCIAL_LINKS.email}`, external: false },
-];
-
-function Footer({ locale = 'en' }: { locale?: Locale }) {
+function Footer({ locale = 'en', contact }: { locale?: Locale; contact?: Contact }) {
+  const links = [
+    { label: 'GitHub', href: SOCIAL_LINKS.github, external: true },
+    { label: 'LinkedIn', href: (contact?.linkedin ?? SOCIAL_LINKS.linkedin), external: true },
+    { label: 'Email', href: `mailto:${(contact?.email ?? SOCIAL_LINKS.email)}`, external: false },
+  ];
   const year = new Date().getFullYear();
 
   return (

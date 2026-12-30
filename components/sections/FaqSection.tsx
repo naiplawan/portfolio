@@ -1,11 +1,12 @@
+import type { Site } from '@/lib/studio/control'
 import { FaqStructuredData } from '@/components/seo/structured-data'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { faqFor } from '@/lib/data/faq-data'
 import type { LocalizedProps } from '@/lib/i18n'
 
-export default function FaqSection({ locale }: LocalizedProps) {
+export default function FaqSection({ locale, site }: LocalizedProps & { site?: Site }) {
   const th = locale === 'th'
-  const items = faqFor(locale)
+  const items = (site?.[locale].faq ?? faqFor(locale))
   return (
     <section id="faq" className="home-block container-premium" aria-labelledby="faq-title" data-walk="book">
       <SectionHeading index="06" label="FAQ" title={<span id="faq-title">{th ? 'คำถามที่พบบ่อย' : 'Quick answers'}</span>} />

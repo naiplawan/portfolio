@@ -1,10 +1,12 @@
+import { liveSite } from '@/lib/journal/live'
 import { SectionHeading } from '@/components/ui/section-heading'
 import type { LocalizedProps } from '@/lib/i18n'
 import { contentFor } from '@/lib/content'
 
-export default function AboutMe({ locale }: LocalizedProps) {
+export default async function AboutMe({ locale }: LocalizedProps) {
+  const site = await liveSite()
   const th = locale === 'th'
-  const { paragraphs, capabilities } = contentFor(locale).about
+  const { paragraphs, capabilities } = (site?.[locale].about ?? contentFor(locale).about)
   return (
     <section className="section-padding">
       <div className="container-premium">

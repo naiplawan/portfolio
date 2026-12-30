@@ -63,6 +63,8 @@ test('all sitemap pages include localized metadata and readable social images fo
   test.setTimeout(120_000)
   const paths = await releasePaths(request, baseURL)
   const cards = new Set<string>()
+  const anchors = new Map<string,Set<string>>()
+  const links: { from:string; path:string; hash:string }[] = []
   const options = { maxRedirects: 0, timeout: 15_000, headers: { 'User-Agent': 'facebookexternalhit/1.1' } }
   for (let i = 0; i < paths.length; i += 3) {
     await Promise.all(paths.slice(i, i + 3).map(async path => {
@@ -95,6 +97,8 @@ test('all sitemap pages include localized metadata and readable social images fo
             clean(node.querySelector('p')?.textContent) === clean(q.acceptedAnswer.text)
         })
         return {
+          anchors: [...doc.querySelectorAll('[id]')].map(node => node.id),
+          links: [...doc.querySelectorAll('a[href]')].map(a => a.getAttribute('href')!),
           answers: matches && questions.length > 0,
           service: service?.mainEntity?.provider?.['@id'],
           abstractMatches: !!article?.abstract && clean(article.abstract) === clean(doc.querySelector('#answer p')?.textContent),
@@ -146,6 +150,13 @@ test('all sitemap pages include localized metadata and readable social images fo
       expect(href(result.fallback), path).toBe(origin + english)
       expect(href(result.th), path).toBe(origin + '/th' + (english === '/' ? '' : english))
       expect(result.languageLink, path).toBe(new URL(lang === 'en' ? result.th : result.en).pathname)
+      anchors.set(path, new Set(result.anchors))
+      for (const raw of result.links) {
+        const link = new URL(raw, origin + path)
+        if (link.origin === origin && !/\.[a-z0-9]+$/i.test(link.pathname)) {
+          links.push({from:path, path:link.pathname, hash:decodeURIComponent(link.hash.slice(1))})
+        }
+      }
       expect(result.sectionGuide, path).toBe(english === '/')
       expect(result.types, path).toEqual(expect.arrayContaining(['Person', 'WebSite']))
       if (english !== '/') expect(result.types, path).toContain('BreadcrumbList')
@@ -177,6 +188,8 @@ test('all sitemap pages include localized metadata and readable social images fo
       await response.dispose()
     }))
   }
+  const broken = links.filter(link => !anchors.has(link.path) || (link.hash && !anchors.get(link.path)?.has(link.hash)))
+  expect(broken, 'Internal links and fragment targets').toEqual([])
 })
 
 test('previous home links redirect to the canonical URL in each language', async ({ request, baseURL }) => {

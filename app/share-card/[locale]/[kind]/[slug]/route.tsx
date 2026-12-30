@@ -1,3 +1,5 @@
+import { liveSite } from '@/lib/journal/live'
+import { publishedPhoto } from '@/lib/studio/site'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { cardOptions, cardText } from '@/lib/card-graphics'
@@ -11,12 +13,12 @@ import type { Locale } from '@/lib/i18n'
 export const dynamic = 'force-static'
 export const dynamicParams = false
 
-function cards(locale: Locale) {
-  const projects = getProjectStories(locale)
+function cards(locale: Locale, site?: import('@/lib/studio/control').Site) {
+  const projects = getProjectStories(locale, site)
   const cases = projects.map(project => ({
     slug: project.slug, kind: 'projects', project, heading: project.title, caption: project.headline,
   }))
-  const services = contentFor(locale).services.offers.map(offer => {
+  const services = (site?.[locale].services ?? contentFor(locale).services).offers.map(offer => {
     const project = projects.find(p => offer.exampleHref === '/projects/' + p.slug)
     return {
       slug: offer.slug, kind: 'services', project, heading: offer.heading, caption: offer.exampleName,
@@ -31,7 +33,7 @@ export function generateStaticParams() {
 }
 
 async function preview(file: string, slug: string) {
-  const image = sharp(join(process.cwd(), 'public', file))
+  const image = sharp(file.startsWith('/media/') ? await publishedPhoto(file) : join(process.cwd(), 'public', file))
   const { width, height } = await image.metadata()
   const crop = Math.min(height, Math.round(width * 0.64))
   // Match the forecast view of the long simulator screenshot in ProjectPreview.
@@ -45,7 +47,7 @@ type Props = { params: Promise<{ locale: string; kind: string; slug: string }> }
 export async function GET(_request: Request, { params }: Props) {
   const { locale, kind, slug } = await params
   if (locale !== 'en' && locale !== 'th') return new Response(null, { status: 404 })
-  const card = cards(locale).find(item => item.kind === kind && item.slug === slug)
+  const card = cards(locale, await liveSite()).find(item => item.kind === kind && item.slug === slug)
   if (!card) return new Response(null, { status: 404 })
   if (!card.project) return renderPageCard('/services', locale, { heading: card.heading, title: card.caption })
   const [options, image] = await Promise.all([

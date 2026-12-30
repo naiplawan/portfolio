@@ -7,8 +7,8 @@ import { getCuratedProjects } from './featured-projects';
 const repositoryKey = (url: string) => url.replace(/\/+$/, '').toLowerCase();
 
 /** Editorial corrections belong to the profile's owner, even if the API account changes. */
-export function applyProjectOverrides(projects: readonly Project[], locale: Locale = 'en'): Project[] {
-  const curated = new Map(getCuratedProjects(locale).map((item) => [repositoryKey(item.githubUrl), item]));
+export function applyProjectOverrides(projects: readonly Project[], locale: Locale = 'en', site?: import('../studio/control').Site): Project[] {
+  const curated = new Map(getCuratedProjects(locale, site).map((item) => [repositoryKey(item.githubUrl), item]));
   const owner = repositoryKey(SITE.github);
   const thai = locale === 'th'
     ? new Map(ARCHIVE_TH.items.map((item) => [`${owner}/${item.repo}`, item.description]))
@@ -40,7 +40,7 @@ export function applyProjectOverrides(projects: readonly Project[], locale: Loca
 }
 
 /** Next caches GitHub's response. Apply the current editor data on each render. */
-export async function getProjectArchive(locale: Locale = 'en'): Promise<ProjectArchive> {
+export async function getProjectArchive(locale: Locale = 'en', site?: import('../studio/control').Site): Promise<ProjectArchive> {
   const result = await getProjectsWithFallback();
-  return { source: result.source, projects: applyProjectOverrides(result.projects, locale) };
+  return { source: result.source, projects: applyProjectOverrides(result.projects, locale, site) };
 }

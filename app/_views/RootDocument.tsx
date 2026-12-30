@@ -1,4 +1,8 @@
 import '@/app/globals.css'
+import { liveSite } from '@/lib/journal/live'
+import { Visit } from '@/components/analytics/Visit'
+import { SiteEffects } from '@/components/motion/SiteEffects'
+import { initialSettings } from '@/lib/studio/control'
 import { Suspense } from 'react'
 import type { Locale } from '@/lib/i18n'
 import { Providers } from '@/components/layout/providers'
@@ -58,9 +62,11 @@ interface RootLayoutProps {
   locale: Locale;
 }
 
-export default function RootDocument({ children, locale }: RootLayoutProps) {
+export default async function RootDocument({ children, locale }: RootLayoutProps) {
+  const site = await liveSite()
+  const settings = site?.settings ?? initialSettings
   return (
-    <html lang={locale} className={`${geist.variable} ${inter.variable} ${jetbrainsMono.variable} ${silkscreen.variable} ${thai.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html data-scroll-lab={settings.effects || undefined} lang={locale} className={`${geist.variable} ${inter.variable} ${jetbrainsMono.variable} ${silkscreen.variable} ${thai.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -94,20 +100,22 @@ export default function RootDocument({ children, locale }: RootLayoutProps) {
             `,
           }}
         />
-        <SiteStructuredData locale={locale} />
+        <SiteStructuredData site={site} locale={locale} />
       </head>
       <body className="antialiased bg-background text-foreground min-h-screen font-body overflow-x-hidden max-w-full">
         <Providers>
           <SkipLink locale={locale} />
           <Suspense fallback={null}>
+            {settings.stats && <Visit/>}
             <Analytics webAnalytics={process.env.VERCEL_ENV === 'production'} />
           </Suspense>
-          <NavBar locale={locale} />
+          <NavBar email={site?.contact.email} locale={locale} />
           <main id="main-content" tabIndex={-1} className="min-h-screen pt-14 focus:outline-none">
             <ClientErrorBoundary>{children}</ClientErrorBoundary>
           </main>
-          <Footer locale={locale} />
-          <KonamiCode locale={locale} />
+          <Footer contact={site?.contact} locale={locale} />
+          {settings.secrets && <KonamiCode locale={locale} />}
+          <SiteEffects cursor={settings.cursor} effects={settings.effects} />
         </Providers>
       </body>
     </html>

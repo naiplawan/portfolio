@@ -1,3 +1,4 @@
+import type { Contact } from '@/lib/studio/control'
 import { localPath, type LocalizedProps } from '@/lib/i18n'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
@@ -8,14 +9,13 @@ const profileName = (href: string) => {
   return url.pathname.split('/').filter(Boolean).at(-1) ?? url.hostname
 }
 
-const channels = [
-  { label: 'Phone', value: PHONE.label, href: PHONE.href, external: false },
-  { label: 'GitHub', value: profileName(SOCIAL_LINKS.github), href: SOCIAL_LINKS.github, external: true },
-  { label: 'LinkedIn', value: profileName(SOCIAL_LINKS.linkedin), href: SOCIAL_LINKS.linkedin, external: true },
-  { label: 'Facebook', value: profileName(SOCIAL_LINKS.facebook), href: SOCIAL_LINKS.facebook, external: true },
-]
-
-export default function ContactSection({ index, locale }: LocalizedProps & { index?: string }) {
+export default function ContactSection({ index, locale, contact }: LocalizedProps & { index?: string; contact?: Contact }) {
+  const channels = [
+    { label: 'Phone', value: contact?.phone ?? PHONE.label, href: contact ? 'tel:' + contact.phone.replaceAll(' ', '') : PHONE.href, external: false },
+    { label: 'GitHub', value: profileName(SOCIAL_LINKS.github), href: SOCIAL_LINKS.github, external: true },
+    { label: 'LinkedIn', value: profileName((contact?.linkedin ?? SOCIAL_LINKS.linkedin)), href: (contact?.linkedin ?? SOCIAL_LINKS.linkedin), external: true },
+    { label: 'Facebook', value: profileName((contact?.facebook ?? SOCIAL_LINKS.facebook)), href: (contact?.facebook ?? SOCIAL_LINKS.facebook), external: true },
+  ]
   const th = locale === 'th'
   return (
     <section id="contact" data-walk="mail" className="section-padding bg-foreground text-background">
@@ -32,10 +32,10 @@ export default function ContactSection({ index, locale }: LocalizedProps & { ind
         </h2>
 
         <a
-          href={`mailto:${SOCIAL_LINKS.email}`}
+          href={`mailto:${(contact?.email ?? SOCIAL_LINKS.email)}`}
           className="mt-10 inline-block break-all font-mono text-[clamp(1.25rem,4vw,2.5rem)] underline decoration-1 underline-offset-[0.2em] transition-colors hover:text-[hsl(var(--accent))]"
         >
-          {SOCIAL_LINKS.email}
+          {(contact?.email ?? SOCIAL_LINKS.email)}
         </a>
 
         <div className="mt-14 grid gap-10 border-t border-background/20 pt-8 md:grid-cols-[1fr_auto] md:items-end">

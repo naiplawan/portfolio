@@ -3,8 +3,8 @@ import { langTag, type Locale } from '@/lib/i18n'
 
 export type TimelineItem = Omit<(typeof TIMELINE.items)[number], 'th'>
 
-function entries(locale: Locale): TimelineItem[] {
-  return TIMELINE.items.map(({ th, ...entry }) => {
+function entries(locale: Locale, data = TIMELINE): TimelineItem[] {
+  return data.items.map(({ th, ...entry }) => {
     if (locale === 'en') return entry
     return {
       ...entry,
@@ -23,8 +23,8 @@ export function getTimelineByType(type?: TimelineItem['type']): TimelineItem[] {
   return type ? timelineData.filter(item => item.type === type) : timelineData
 }
 
-export function getTimelineSorted(locale: Locale = 'en'): TimelineItem[] {
-  return entries(locale).sort((a, b) => b.date.localeCompare(a.date))
+export function getTimelineSorted(locale: Locale = 'en', data = TIMELINE): TimelineItem[] {
+  return entries(locale, data).sort((a, b) => b.date.localeCompare(a.date))
 }
 
 export function formatTimelinePeriod(item: { date: string; endDate?: string }, locale: Locale = 'en'): string {

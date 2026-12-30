@@ -1,6 +1,19 @@
+import { createHash } from 'node:crypto'
+import type { Site } from '@/lib/studio/control'
 import { readProjects, type CuratedItem } from '@/lib/content/projects'
 import type { Locale } from '@/lib/i18n'
 import type { Project } from '@/lib/types/types'
+
+export function photoPath(id: string) {
+  return '/media/' + createHash('sha256').update(id).digest('hex').slice(0, 24)
+}
+
+function source(site?: Site) {
+  if (!site) return readProjects()
+  return site.projects.map(item => item.photo ? { ...item, image: photoPath(item.photo),
+    caseStudy: item.caseStudy.discriminant ? { ...item.caseStudy, value: { ...item.caseStudy.value,
+      screenshotWidth: 1200, screenshotHeight: 630 } } : item.caseStudy } : item)
+}
 
 const toProject = (item: CuratedItem, locale: Locale): Project => {
   const copy = locale === 'th' ? item.th : item
@@ -47,15 +60,15 @@ function story(item: CuratedItem, locale: Locale) {
 export type ProjectStory = ReturnType<typeof story>
 
 /** Project URLs and titles are shared. Only public fields go into a story. */
-export function getProjectStories(locale: Locale) {
-  return readProjects().map(item => story(item, locale))
+export function getProjectStories(locale: Locale, site?: Site) {
+  return source(site).map(item => story(item, locale))
 }
 
-export function getCuratedProjects(locale: Locale = 'en'): readonly Project[] {
-  return getProjectStories(locale)
+export function getCuratedProjects(locale: Locale = 'en', site?: Site): readonly Project[] {
+  return getProjectStories(locale, site)
 }
 
-export function getFeaturedProjects(locale: Locale = 'en') {
-  return readProjects().filter(item => item.showOnHome).map(item => story(item, locale))
+export function getFeaturedProjects(locale: Locale = 'en', site?: Site) {
+  return source(site).filter(item => item.showOnHome).map(item => story(item, locale))
     .filter(project => 'screenshot' in project)
 }

@@ -1,3 +1,4 @@
+import { siteRecord, historyEntry } from './control'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { articleSchema, articleSlug, type Document } from '@/lib/journal/model'
@@ -14,10 +15,11 @@ const article = z.object({
   previous: z.array(z.object({ entry: articleSchema, changed: stamp })).max(3),
 })
 const draft = z.object({
-  id: z.uuid(), slug: z.string().max(86), entry: draftEntry, base: revision.nullable(), revision, saved: stamp,
+  at: stamp.optional(), id: z.uuid(), slug: z.string().max(86), entry: draftEntry, base: revision.nullable(), revision, saved: stamp,
 })
 export const catalogSchema = z.object({
   version: z.literal(1), articles: z.array(article), drafts: z.array(draft), verification: proofSchema.optional(),
+  site: siteRecord.optional(), history: z.array(historyEntry).optional(),
   pages: z.array(pageRecord).optional(),
   uploads: z.array(uploadRecord).optional(),
 }).refine(data => new Set(data.articles.map(d => d.slug)).size === data.articles.length &&
@@ -29,7 +31,7 @@ export type Catalog = z.infer<typeof catalogSchema>
 export type RecordItem = Catalog['articles'][number]
 export type SavedDraft = Catalog['drafts'][number]
 
-const edit = draft.omit({ saved: true }).extend({ revision: revision.nullable() })
+const edit = draft.omit({ saved: true, at: true }).extend({ revision: revision.nullable() })
 export const editSchema = z.discriminatedUnion('action', [
   edit.extend({ action: z.literal('save') }),
   edit.extend({ action: z.literal('publish'), slug, entry: articleSchema }),
@@ -129,13 +131,16 @@ export function usedImages(catalog: Catalog) {
     for (const version of item.previous) addEntry(version.entry)
   }
   for (const draft of catalog.drafts) addEntry(draft.entry)
+  for (const site of [catalog.site?.draft, catalog.site?.published, catalog.site?.previous]) {
+    if (site) for (const item of [...site.projects, ...site.settings.showcases]) if (item.photo) used.add(item.photo)
+  }
   return used
 }
 
 export class ImageInUse extends Error {}
 export class MissingImage extends Error {}
 
-async function writeCatalog(store: Storage, catalog: Catalog, etag: string) {
+export async function writeCatalog(store: Storage, catalog: Catalog, etag: string) {
   const next = catalogSchema.parse(catalog)
   const available = new Set(next.uploads?.map(item => item.id))
   for (const id of usedImages(next)) if (!available.has(id)) throw new MissingImage()
@@ -162,7 +167,9 @@ export async function editPage(store: Storage, edit: PageEdit) {
   }
   // Keep an empty record on reset to protect against stale editors.
   const pages = [record, ...(value.pages ?? []).filter(page => page.path !== edit.path)]
-  const next = await writeCatalog(store, { ...value, pages }, etag)
+  const data = { ...value, pages }
+  if (edit.action === 'publishPage') (await import('./history')).snapshot(data)
+  const next = await writeCatalog(store, data, etag)
   return next.pages![0]
 }
 
@@ -188,10 +195,11 @@ export async function updateVerification(store: Storage, proofs: Omit<Verificati
 
 export async function commitEdit(store: Storage, edit: Edit) {
   const { value, etag } = await loadCatalog(store)
-  const next = await writeCatalog(store, editCatalog(value, edit), etag)
+  const next = editCatalog(value, edit)
   const visibleRevision = (data: Catalog, slug: string) => data.articles.find(post =>
     post.slug === slug && !post.trashed && post.entry.status === 'published')?.revision
   const publicChange = edit.action !== 'save' && edit.action !== 'discard' &&
     visibleRevision(value, edit.slug) !== visibleRevision(next, edit.slug) ? edit.slug : null
-  return { catalog: next, publicChange }
+  if (publicChange) (await import('./history')).snapshot(next)
+  return { catalog: await writeCatalog(store, next, etag), publicChange }
 }

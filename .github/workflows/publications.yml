@@ -1,0 +1,14 @@
+name: Publish scheduled Studio articles
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'naiplawan/portfolio'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Release approved articles that are due
+        run: curl --fail --silent --show-error --max-time 30 --retry 2 -X POST https://rachaphol.vercel.app/api/publications
