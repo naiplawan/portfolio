@@ -19,7 +19,7 @@ const EMAILJS_CONFIG_READY = Boolean(EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID &
 
 const MESSAGE_LIMIT = 5000;
 
-type EmailProps = { locale: Locale; hydrated: boolean; subject: string; mailto: string };
+type EmailProps = { recipient:string; locale: Locale; hydrated: boolean; subject: string; mailto: string };
 
 // Only the query reader needs the client router. Contact details stay in the static HTML.
 function ContactSubject({ onReady }: { onReady: (value: string) => void }) {
@@ -29,12 +29,12 @@ function ContactSubject({ onReady }: { onReady: (value: string) => void }) {
   return null;
 }
 
-function DirectEmail({ locale, subject, hydrated, mailto }: EmailProps) {
+function DirectEmail({ locale, subject, hydrated, mailto, recipient }: EmailProps) {
   const th = locale === 'th';
   const [copied, setCopied] = useState<'idle' | 'success' | 'error'>('idle');
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(SOCIAL_LINKS.email);
+      await navigator.clipboard.writeText(recipient);
       setCopied('success');
     } catch {
       setCopied('error');
@@ -45,7 +45,7 @@ function DirectEmail({ locale, subject, hydrated, mailto }: EmailProps) {
     <section aria-labelledby="direct-email" className="min-w-0 border-y py-5">
       <h2 id="direct-email" className="section-label mb-3">{th ? 'อีเมล' : 'Email'}</h2>
       <a href={mailto} className="break-all font-display text-2xl font-semibold tracking-tight hover:text-accent sm:text-3xl">
-        {SOCIAL_LINKS.email}
+        {recipient}
       </a>
       {subject && (
         <p className="mt-3 break-words text-muted-foreground">
@@ -70,7 +70,7 @@ function DirectEmail({ locale, subject, hydrated, mailto }: EmailProps) {
   );
 }
 
-function ContactForm({ locale, subject, hydrated, mailto }: EmailProps) {
+function ContactForm({ locale, subject, hydrated, mailto, recipient }: EmailProps) {
   const th = locale === 'th';
   const [senderEmail, setSenderEmail] = useState('');
   const [senderName, setSenderName] = useState('');
@@ -177,13 +177,13 @@ function ContactForm({ locale, subject, hydrated, mailto }: EmailProps) {
       {status === 'error' && (
         <p role="alert" className="mb-8 border-l-2 border-accent pl-4 text-sm leading-relaxed">
           {th ? 'ส่งข้อความไม่ได้ ลองอีกครั้งหรือส่งอีเมลไปที่ ' : "The message couldn't be sent. Please try again or email "}
-          <a className="ed-link break-all" href={mailto}>{SOCIAL_LINKS.email}</a>
+          <a className="ed-link break-all" href={mailto}>{recipient}</a>
         </p>
       )}
       <noscript>
         <p className="mb-8">
           {th ? 'เปิด JavaScript เพื่อส่งข้อความ หรือส่งอีเมลมาที่ ' : 'Sending this form requires JavaScript. Email '}
-          <a className="ed-link" href={mailto}>{SOCIAL_LINKS.email}</a>{th ? '' : ' directly.'}
+          <a className="ed-link" href={mailto}>{recipient}</a>{th ? '' : ' directly.'}
         </p>
       </noscript>
       <form method="post" noValidate onSubmit={handleSubmit} className="space-y-8">
@@ -281,18 +281,19 @@ function ContactForm({ locale, subject, hydrated, mailto }: EmailProps) {
   );
 }
 
-export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
+export default function ContactPage({ locale = 'en', contact }: { locale?: Locale; contact?: import('@/lib/studio/control').Contact }) {
+  const recipient = contact?.email ?? SOCIAL_LINKS.email
   const th = locale === 'th';
   const [input, setInput] = useState<string | null>(null);
   const hydrated = input !== null;
   // Only the first line belongs in a mail header. Keep the draft out of the URL.
   const subject = Array.from((input ?? '').split(/[\r\n]/, 1)[0]).slice(0, 180).join('');
-  const mailto = 'mailto:' + SOCIAL_LINKS.email + (subject ? '?subject=' + encodeURIComponent(subject) : '');
+  const mailto = 'mailto:' + recipient + (subject ? '?subject=' + encodeURIComponent(subject) : '');
   const translated = { Email: 'อีเมล', Phone: 'โทรศัพท์', Location: 'ที่ตั้ง' };
   const channels = [
-    ...(EMAILJS_CONFIG_READY ? [{ label: 'Email' as const, value: SOCIAL_LINKS.email, href: mailto }] : []),
-    { label: 'Phone', value: PHONE.label, href: PHONE.href },
-    { label: 'Location', value: PROFESSIONAL_INFO.location, href: undefined },
+    ...(EMAILJS_CONFIG_READY ? [{ label: 'Email' as const, value: recipient, href: mailto }] : []),
+    { label: 'Phone', value: contact?.phone ?? PHONE.label, href: contact ? 'tel:' + contact.phone.replaceAll(' ','') : PHONE.href },
+    { label: 'Location', value: contact?.location ?? PROFESSIONAL_INFO.location, href: undefined },
   ] as const;
 
   return (
@@ -304,8 +305,8 @@ export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
 
       <div className="grid items-start gap-10 lg:grid-cols-[3fr_2fr] lg:gap-20">
         {EMAILJS_CONFIG_READY
-          ? <ContactForm locale={locale} hydrated={hydrated} subject={input ?? ''} mailto={mailto} />
-          : <DirectEmail locale={locale} hydrated={hydrated} subject={subject} mailto={mailto} />}
+          ? <ContactForm locale={locale} hydrated={hydrated} subject={input ?? ''} mailto={mailto} recipient={recipient} />
+          : <DirectEmail locale={locale} hydrated={hydrated} subject={subject} mailto={mailto} recipient={recipient} />}
         <aside>
           <dl className="border-t border-[hsl(var(--rule))]">
             {channels.map(({ label, value, href }) => (

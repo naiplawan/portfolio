@@ -1,10 +1,12 @@
+import { liveSite } from '@/lib/journal/live'
 import type { LocalizedProps } from '@/lib/i18n'
 import { SectionHeading } from '@/components/ui/section-heading';
 import { formatTimelinePeriod, getTimelineSorted } from '@/lib/data/timeline-data';
 
-export default function Timeline({ locale }: LocalizedProps) {
+export default async function Timeline({ locale }: LocalizedProps) {
+  const site = await liveSite()
   const th = locale === 'th'
-  const timelineItems = getTimelineSorted(locale);
+  const timelineItems = getTimelineSorted(locale, site?.timeline);
 
   return (
     <section className="pb-[clamp(4rem,10vw,8rem)]">

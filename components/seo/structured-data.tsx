@@ -16,8 +16,8 @@ export function JsonLd({ data }: { data: object }) {
 }
 
 /** Person, employer and WebSite entities; rendered once in the root layout. */
-export function SiteStructuredData({ locale = 'en' }: { locale?: Locale }) {
-  return <JsonLd data={siteGraph(locale)} />;
+export function SiteStructuredData({ locale = 'en', site }: { locale?: Locale; site?: import('@/lib/studio/control').Site }) {
+  return <JsonLd data={siteGraph(locale, site)} />;
 }
 
 /** Marks the home page as the profile page about the site's Person entity. */

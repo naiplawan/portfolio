@@ -14,6 +14,7 @@ export function startViewer(
   const lab = createLab(canvas, gl)
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let view = initialView
+  const scrollLab = document.documentElement.hasAttribute('data-scroll-lab')
   let shot = shots[view]
   let transition: Transition | undefined
   let drag: Drag | undefined
@@ -72,7 +73,9 @@ export function startViewer(
     pan += (hoverX - pan) * follow
     tilt += (hoverY - tilt) * follow
     const progress = Math.max(0, Math.min(1, (now - greeting) / 1580))
-    lab.draw({ ...shot, yaw: shot.yaw + pan, pitch: elevation(shot.pitch + tilt) }, elapsed,
+    const travel = scrollLab && !still() && !drag && !canvas.closest('dialog')
+      ? Math.min(1, Math.max(0, window.scrollY / window.innerHeight)) : 0
+    lab.draw({ ...shot, yaw: shot.yaw + pan + travel * 0.65, pitch: elevation(shot.pitch + tilt) }, elapsed,
       still() && progress < 1 ? 0.55 : progress)
     if (!canvas.hasAttribute('data-ready')) canvas.setAttribute('data-ready', '')
     if (!still() && !drag) request()

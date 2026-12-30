@@ -1,3 +1,5 @@
+import { photoPath } from '@/lib/data/featured-projects'
+import { liveSite } from '@/lib/journal/live'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { ProjectList } from '@/components/projects/ProjectList'
@@ -9,9 +11,10 @@ import { GITHUB_USERNAME } from '@/lib/github-api'
 import { localPath, type Locale } from '@/lib/i18n'
 
 export default async function ProjectsPage({ locale = 'en' }: { locale?: Locale } = {}) {
-  const { projects, source } = await getProjectArchive(locale)
+  const site = await liveSite()
+  const { projects, source } = await getProjectArchive(locale, site)
   const th = locale === 'th'
-  const stories = getProjectStories(locale)
+  const stories = getProjectStories(locale, site)
   const empty = source === 'github'
     ? (th ? 'ยังไม่มีโปรเจกต์สาธารณะ' : 'No public repositories to show.')
     : (th ? 'ยังไม่มีข้อมูลที่บันทึกไว้' : 'No saved projects are available.')
@@ -24,6 +27,13 @@ export default async function ProjectsPage({ locale = 'en' }: { locale?: Locale 
           : (th ? 'ขณะนี้เชื่อมต่อ GitHub ไม่ได้ หน้านี้แสดงโปรเจกต์ที่บันทึกไว้ในเว็บ' : 'GitHub is temporarily unavailable. This page shows saved project details when available.')}
       </SectionHeading>
 
+      {!!site?.settings.showcases.length && <section className="mb-12 grid gap-8 md:grid-cols-2">
+        {site.settings.showcases.map((p,i) => <a key={i} href={p.url} target="_blank" rel="noreferrer" className="group border-t pt-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {p.photo && <img src={photoPath(p.photo)} width={1200} height={630} alt="" loading="lazy" />}
+          <h2 className="my-3 text-2xl group-hover:text-accent">{p.title} ↗</h2><p>{p[locale]}</p>
+        </a>)}
+      </section>}
       {projects.length === 0 && (
         <p className="border-y py-10 text-muted-foreground">
           {empty}{' '}

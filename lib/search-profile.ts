@@ -1,3 +1,4 @@
+import { liveSite } from '@/lib/journal/live'
 import { PROFESSIONAL_INFO, SITE_URL, SOCIAL_LINKS } from '@/lib/constants'
 import { contentFor } from '@/lib/content'
 import { servicePath } from '@/lib/content/services'
@@ -13,12 +14,14 @@ const line = (text: string) => text.replace(/\s+/g, ' ').trim().replace(/[\\[\]<
 const link = (title: string, url: string) => '[' + line(title) + '](' + url.replaceAll('(', '%28').replaceAll(')', '%29') + ')'
 
 export async function searchProfile(locale: Locale) {
+  const site = await liveSite()
   const th = locale === 'th'
   const label = (en: string, thai: string) => th ? thai : en
   const url = (path: string) => SITE_URL + localPath(locale, path)
-  const { seo, services } = contentFor(locale)
-  const [{ projects, source }, articles] = await Promise.all([getProjectArchive(locale), liveArticles(locale)])
-  const experience = getTimelineSorted(locale)
+  const { seo } = contentFor(locale)
+  const services = site?.[locale].services ?? contentFor(locale).services
+  const [{ projects, source }, articles] = await Promise.all([getProjectArchive(locale, site), liveArticles(locale)])
+  const experience = getTimelineSorted(locale, site?.timeline)
     .filter(entry => entry.type === 'education' || entry.type === 'work')
     .map(entry => {
       const kind = entry.type === 'education' ? label('Education', 'การศึกษา') :
@@ -26,7 +29,7 @@ export async function searchProfile(locale: Locale) {
       return '- ' + kind + ' — ' + line(entry.title) + label(' at ', ' ที่ ') + line(entry.organization) +
         ' (' + formatTimelinePeriod(entry, locale) + ')'
     })
-  const stories = getProjectStories(locale)
+  const stories = getProjectStories(locale, site)
   const archive = projects.filter(item => !stories.some(story => story.githubUrl === item.githubUrl))
   const text = [
     '# ' + PROFESSIONAL_INFO.name,
@@ -38,8 +41,8 @@ export async function searchProfile(locale: Locale) {
     [
       ...experience,
       '- ' + label('Skills', 'ทักษะ') + ' — ' + seo.knowsAbout.map(line).join(', '),
-      '- ' + link(label('Contact', 'ติดต่อ'), url('/contact')) + ' — ' + SOCIAL_LINKS.email,
-      '- ' + link('GitHub', SOCIAL_LINKS.github) + ' · ' + link('LinkedIn', SOCIAL_LINKS.linkedin),
+      '- ' + link(label('Contact', 'ติดต่อ'), url('/contact')) + ' — ' + (site?.contact.email ?? SOCIAL_LINKS.email),
+      '- ' + link('GitHub', SOCIAL_LINKS.github) + ' · ' + link('LinkedIn', site?.contact.linkedin ?? SOCIAL_LINKS.linkedin),
     ].join('\n'),
     '## ' + label('Pages', 'หน้าหลัก'),
     seo.pages.map(p => '- ' + link(p.title, url(p.path)) + ' — ' + line(p.description)).join('\n'),
@@ -56,7 +59,7 @@ export async function searchProfile(locale: Locale) {
         line(a.answer) + ' ' + link(th ? 'English' : 'ภาษาไทย', other)
     }).join('\n'),
     '## ' + label('Questions and answers', 'คำถามที่พบบ่อย'),
-    faqFor(locale).map(({ question, answer }, i) =>
+    (site?.[locale].faq ?? faqFor(locale)).map(({ question, answer }, i) =>
       '### ' + link(question, url('/') + '#faq-' + (i + 1)) + '\n\n' + line(answer)).join('\n\n'),
     source === 'github' ? '## ' + label('Other public projects', 'ผลงานสาธารณะอื่น ๆ') :
       '## ' + label('Selected projects (GitHub temporarily unavailable)', 'ผลงานที่คัดไว้ (ขณะนี้ติดต่อ GitHub ไม่ได้)'),

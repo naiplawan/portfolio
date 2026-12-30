@@ -1,3 +1,4 @@
+import type { Site } from '@/lib/studio/control'
 import { localPath, type LocalizedProps } from '@/lib/i18n'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
@@ -9,10 +10,10 @@ import { contentFor } from '@/lib/content'
 import { cn } from '@/lib/utils/cn'
 import { formatTimelinePeriod, getTimelineSorted } from '@/lib/data/timeline-data'
 
-export default function AboutSection({ locale }: LocalizedProps) {
+export default function AboutSection({ locale, site }: LocalizedProps & { site?: Site }) {
   const th = locale === 'th'
-  const timeline = getTimelineSorted(locale)
-  const { aboutParagraphs, config } = contentFor(locale).home
+  const timeline = getTimelineSorted(locale, site?.timeline)
+  const { aboutParagraphs, config } = (site?.[locale].home ?? contentFor(locale).home)
 
   return (
     <section id="about" className="home-block" data-walk="flask">

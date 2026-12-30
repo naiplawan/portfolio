@@ -1,3 +1,5 @@
+import { CaseWalk } from '@/components/projects/CaseWalk'
+import { liveSite } from '@/lib/journal/live'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
@@ -10,16 +12,17 @@ import { SCHEMA_IDS } from '@/lib/seo'
 import { serviceForProject, servicePath } from '@/lib/content/services'
 import { SITE_URL } from '@/lib/constants'
 
-export default function ProjectPage({ slug, locale }: { slug: string; locale: Locale }) {
+export default async function ProjectPage({ slug, locale }: { slug: string; locale: Locale }) {
+  const site = await liveSite()
   const th = locale === 'th'
-  const projects = getProjectStories(locale)
+  const projects = getProjectStories(locale, site)
   const index = projects.findIndex(p => p.slug === slug)
   const p = projects[index]
   if (!p) notFound()
   const next = projects[(index + 1) % projects.length]
   const path = '/projects/' + slug
   const url = SITE_URL + localPath(locale, path)
-  const service = serviceForProject(slug, locale)
+  const service = site ? site[locale].services.offers.find(o => o.exampleHref === '/projects/' + slug) : serviceForProject(slug, locale)
   const parent = { name: th ? 'ผลงาน' : 'Projects', path: '/projects' }
   const study = 'screenshot' in p ? p : undefined
   const entries = [
@@ -70,14 +73,7 @@ export default function ProjectPage({ slug, locale }: { slug: string; locale: Lo
         </div>
         <div>
           <h2 className="mb-7 text-balance text-3xl leading-tight">{p.headline}</h2>
-          <dl className="divide-y border-y">
-            {entries.map(([label, body]) => (
-              <div key={label} className="py-5">
-                <dt className="mb-2 font-mono text-sm text-accent">{label}</dt>
-                <dd className="text-pretty leading-relaxed">{body}</dd>
-              </div>
-            ))}
-          </dl>
+          <CaseWalk entries={entries} th={th}/>
         </div>
       </div>
       {slug === 'perd-wai' && <CafePlayground locale={locale} liveUrl={p.liveUrl} />}

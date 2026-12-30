@@ -1,3 +1,4 @@
+import { liveSite } from '@/lib/journal/live'
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/ui/section-heading';
@@ -8,14 +9,15 @@ import { servicePath } from '@/lib/content/services'
 import { contentFor } from '@/lib/content'
 import { localPath, type LocalizedProps } from '@/lib/i18n'
 
-export default function ServicesPage({ locale }: LocalizedProps) {
+export default async function ServicesPage({ locale }: LocalizedProps) {
+  const site = await liveSite()
   const th = locale === 'th'
   const contact = localPath(locale, ROUTES.CONTACT)
-  const { offers, process } = contentFor(locale).services
+  const { offers, process } = (site?.[locale].services ?? contentFor(locale).services)
 
   return (
     <>
-      <JsonLd data={serviceCatalog(locale)} />
+      <JsonLd data={serviceCatalog(locale, offers)} />
       <BreadcrumbStructuredData locale={locale} name={th ? 'บริการ' : 'Services'} path="/services" />
       <section className="container-premium pt-[clamp(4rem,10vw,8rem)]">
         <SectionHeading as="h1" label={th ? 'บริการ' : 'Services'} title={th ? 'บริการทำเว็บไซต์และเว็บแอป' : 'Web development services'}>

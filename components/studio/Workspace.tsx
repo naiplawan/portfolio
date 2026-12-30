@@ -14,6 +14,10 @@ import { Editor } from './Editor'
 import { SeoProvider } from './SeoDirectory'
 import { Insights } from './Insights'
 
+const ControlCenter = dynamic(() => import('./ControlCenter'), {
+  loading: () => <p className="st-blank" role="status">กำลังเปิดเครื่องมือเว็บไซต์…</p>,
+})
+
 const SharingLibrary = dynamic(() => import('./SharingLibrary').then(module => module.SharingLibrary), {
   loading: () => <p className="st-blank" role="status">กำลังเปิดรายการหน้าเว็บ…</p>,
 })
@@ -52,6 +56,7 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ message: string; slug?: string; failed?: boolean }>()
   const [stats, setStats] = useState(false)
+  const [center, setCenter] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [language, setLanguage] = useState<Locale>('th')
   const [settings, setSettings] = useState(false)
@@ -156,6 +161,7 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
     setSettings(false)
     setNotice({ message: 'เปลี่ยนรหัสผ่านแล้ว และออกจากระบบในอุปกรณ์อื่นแล้ว' })
   }} />
+  if (center) return <ControlCenter catalog={catalog} library={library} update={update} back={() => setCenter(false)}/>
   if (active || sharing) {
     const editor = active && <Editor initial={active.draft} imported={active.imported} catalog={catalog} expired={expired}
       library={library} sharingLocale={sharing ? language : undefined}
@@ -194,6 +200,7 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
         <p>จัดการบทความภาษาไทยและอังกฤษบนเว็บเดียวกัน</p>
       </div>
       <div className="st-actions">
+        <button disabled={busy} className="st-button" onClick={() => { setCenter(true); window.scrollTo(0,0) }}>จัดการเว็บไซต์</button>
         <button disabled={busy} className="st-button" onClick={() => {
           setSharing(true)
           setNotice(undefined)
@@ -245,7 +252,7 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
       return <li key={draft?.id || slug}>
         <Illustration visual={entry.visual} />
         <div className="st-info">
-          <span>{draft ? 'ฉบับร่าง' : categories[entry.category].th}</span>
+          <span>{draft ? (draft.at ? 'ตั้งเวลาไว้ · ' + when(draft.at) : 'ฉบับร่าง') : categories[entry.category].th}</span>
           <h2>{entry.th.title || entry.title || 'ยังไม่ได้ตั้งชื่อ'}</h2>
           <small>{slug || 'ยังไม่มี URL'} · {draft ? when(draft.saved) : articleDate(entry.updated || entry.date, 'th')}</small>
         </div>

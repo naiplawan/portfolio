@@ -1,3 +1,4 @@
+import { liveSite } from '@/lib/journal/live'
 import { renderDesignCard } from '@/app/opengraph-image/render'
 import type { Locale } from '@/lib/i18n'
 import { liveArticles, liveSettings } from '@/lib/journal/live'
@@ -17,7 +18,7 @@ async function published(path: string, locale: Locale) {
     if (post?.sharing?.image) return resolvedPage(articleInput(post, locale), locale, post.sharing)
   } else if (pagePathSchema.safeParse(path).success) {
     const settings = await liveSettings(path, locale)
-    const input = settings?.image && siteInput(path, locale)
+    const input = settings?.image && siteInput(path, locale, await liveSite())
     if (input) return resolvedPage(input, locale, settings)
   }
   return undefined

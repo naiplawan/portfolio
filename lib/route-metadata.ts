@@ -1,3 +1,4 @@
+import { liveSite } from '@/lib/journal/live'
 import { notFound } from 'next/navigation'
 import { liveArticles, liveSettings, publicVerification } from '@/lib/journal/live'
 import type { MainPath } from '@/lib/share-images'
@@ -17,7 +18,7 @@ export async function mainMetadata(path: MainPath, locale: Locale) {
 }
 
 async function detailMetadata(path: string, locale: Locale) {
-  const data = siteInput(path, locale)
+  const data = siteInput(path, locale, await liveSite())
   if (!data) notFound()
   return pageMetadata(data, locale, await liveSettings(path, locale))
 }

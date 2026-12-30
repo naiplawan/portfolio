@@ -1,5 +1,8 @@
 # Rachaphol Plookaom — Portfolio
 
+[Studio — คู่มือจัดการเว็บไซต์ สถิติ การตั้งเวลา และลูกค้า](docs/studio-center.md)
+
+
 Personal portfolio of a frontend developer in Bangkok, built with Next.js 16, React 19, TypeScript, Tailwind CSS 3.4 and Three.js.
 
 Live: https://rachaphol.vercel.app

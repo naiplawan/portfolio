@@ -9,6 +9,7 @@ export type Draft = Document & {
   id: string
   original: Entry | null
   saved: string
+  at?: string
   base: string | null
   revision: string | null
 }

@@ -15,7 +15,7 @@ function serviceNode(offer: Service, locale: Locale) {
   }
 }
 
-export function serviceCatalog(locale: Locale) {
+export function serviceCatalog(locale: Locale, offers = contentFor(locale).services.offers) {
   const url = SITE_URL + localPath(locale, '/services')
   const name = locale === 'th' ? 'บริการพัฒนาเว็บ' : 'Web development services'
   return {
@@ -23,7 +23,7 @@ export function serviceCatalog(locale: Locale) {
     url, name, inLanguage: locale, isPartOf: { '@id': SCHEMA_IDS.website },
     mainEntity: {
       '@type': 'OfferCatalog', '@id': url + '#catalog', name,
-      itemListElement: contentFor(locale).services.offers.map(offer => ({
+      itemListElement: offers.map(offer => ({
         '@type': 'Offer', url: SITE_URL + servicePath(offer, locale),
         offeredBy: { '@id': SCHEMA_IDS.person }, itemOffered: serviceNode(offer, locale),
       })),

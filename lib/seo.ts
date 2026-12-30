@@ -71,9 +71,9 @@ export function pageSeo(path: SeoPagePath, locale: Locale = 'en', settings?: Sha
 }
 
 /** Person + WebSite graph, rendered once in the root layout. */
-export function siteGraph(locale: Locale = 'en') {
+export function siteGraph(locale: Locale = 'en', site?: import('./studio/control').Site) {
   const { personSummary } = contentFor(locale).seo;
-  const education = TIMELINE.items.filter(({ type }) => type === 'education');
+  const education = (site?.timeline ?? TIMELINE).items.filter(({ type }) => type === 'education');
   const degree = education.find(({ title }) => /\bdegree\b/i.test(title));
   return {
     '@context': 'https://schema.org',
@@ -86,8 +86,8 @@ export function siteGraph(locale: Locale = 'en') {
         mainEntityOfPage: [SITE_URL + '/about', SITE_URL + '/th/about'],
         jobTitle: PROFESSIONAL_INFO.title,
         description: personSummary,
-        email: `mailto:${SOCIAL_LINKS.email}`,
-        address: PROFESSIONAL_INFO.location,
+        email: `mailto:${site?.contact.email ?? SOCIAL_LINKS.email}`,
+        address: site?.contact.location ?? PROFESSIONAL_INFO.location,
         worksFor: { '@id': SCHEMA_IDS.employer },
         alumniOf: education.map(({ organization }) => ({
           '@type': organization === degree?.organization ? 'CollegeOrUniversity' : 'EducationalOrganization',
@@ -103,7 +103,7 @@ export function siteGraph(locale: Locale = 'en') {
           },
         }),
         knowsAbout: contentFor(locale).seo.knowsAbout,
-        sameAs: SAME_AS,
+        sameAs: site ? [SOCIAL_LINKS.github, site.contact.linkedin, site.contact.facebook] : SAME_AS,
       },
       {
         '@type': 'Organization',

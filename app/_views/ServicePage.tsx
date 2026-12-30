@@ -1,3 +1,4 @@
+import { liveSite } from '@/lib/journal/live'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Link2 } from 'lucide-react'
@@ -12,16 +13,17 @@ import { localPath, type Locale } from '@/lib/i18n'
 import { serviceGraph } from '@/lib/service-schema'
 
 export default async function ServicePage({ slug, locale }: { slug: string; locale: Locale }) {
-  const offer = serviceFor(slug, locale)
+  const site = await liveSite()
+  const offer = site?.[locale].services.offers.find(o => o.slug === slug) ?? serviceFor(slug, locale)
   if (!offer) notFound()
   const th = locale === 'th'
   const parent = { path: '/services', name: th ? 'บริการ' : 'Services' }
   const contact = localPath(locale, '/contact') + '?subject=' + encodeURIComponent((th ? 'สนใจ' : 'Enquiry · ') + offer.title)
-  const example = getProjectStories(locale).find(project => offer.exampleHref === '/projects/' + project.slug)
+  const example = getProjectStories(locale, site).find(project => offer.exampleHref === '/projects/' + project.slug)
   const shot = example && 'screenshot' in example ? example.screenshot : undefined
   const articles = await liveArticles(locale)
   const guides = articles.filter(article => linkedService(article, offer))
-  const others = contentFor(locale).services.offers.filter(item => item.slug !== offer.slug)
+  const others = (site?.[locale].services ?? contentFor(locale).services).offers.filter(item => item.slug !== offer.slug)
 
   return <article className="container-premium pb-20 pt-8 sm:pt-14">
     <BreadcrumbStructuredData locale={locale} name={offer.title} path={'/services/' + slug} parent={parent} />

@@ -6,22 +6,30 @@ import { loadCatalog, publicDocuments, publicPages } from '@/lib/studio/catalog'
 import { configuredStorage } from '@/lib/studio/storage'
 import { localPath, type Locale } from '@/lib/i18n'
 
-const tag = 'journal-public-v3'
+const tag = 'journal-public-v4'
 const source = process.env.VERCEL_ENV === 'production' ? 'production' : 'sandbox'
 
 // Cache only the public projection. Passwords, draft text, history and trash never enter Next's data cache.
 const cachedJournal = unstable_cache(async () => {
   const store = configuredStorage()
-  if (!store) return { articles: publishedDocuments(), pages: [], verification: null }
+  if (!store) return { articles: publishedDocuments(), pages: [], verification: null, site: null }
   const { value } = await loadCatalog(store)
   const proofs = value.verification
   return {
+    site: value.site?.published ?? null,
     articles: publicDocuments(value),
     pages: publicPages(value),
     verification: proofs ? { google: proofs.google, bing: proofs.bing } : null,
   }
 }, [tag, source], { tags: [tag], revalidate: 300 })
 const current = cache(cachedJournal)
+
+export const liveSite = cache(async () => configuredStorage() ? (await current()).site ?? undefined : undefined)
+
+export function refreshSite() {
+  revalidateTag(tag, { expire: 0 })
+  revalidatePath('/', 'layout')
+}
 
 export const liveArticles = cache(async (locale: Locale) => {
   // The seed is part of the build. Only remote or sandbox edits need Next's shared data cache.

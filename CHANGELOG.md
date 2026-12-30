@@ -4,6 +4,8 @@
 
 ### Added
 
+- Studio now manages bilingual site content, project images, visual effects, scheduled articles, opt-in enquiries and traffic, SEO history and optional Google reports. See [the operator guide](docs/studio-center.md).
+
 - See a search title and description score for each language in Studio, compare drafts with published pages, and check the live HTML and share images for selected URLs.
 - Edit bilingual search metadata, social text, image descriptions and OG images in Studio with private drafts, live previews, templates and a reusable upload library.
 - Give every public page its own bilingual sharing preview, check Open Graph and X metadata on deployment, and open saved shortcuts in the selected language.
