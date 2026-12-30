@@ -277,6 +277,8 @@ export function Discovery({ catalog, update }: { catalog: Catalog; update: (data
       const paths = new Set(pages.flatMap((p) => [p.path, localPath('th', p.path)]))
       const errors = new Set<string>()
       const targets = new Map<string, Set<string>>()
+      const fragments = new Map<string, URL>()
+      const media = new Map<string, string>()
       let count = 0
       for (const source of paths) {
         if (controller.signal.aborted) return
@@ -294,13 +296,24 @@ export function Discovery({ catalog, update }: { catalog: Catalog; update: (data
           for (const a of doc.querySelectorAll('a[href]')) {
             const url = new URL(a.getAttribute('href')!, SITE_URL + source)
             if (url.origin !== SITE_URL || /\.(pdf|xml|txt|png|webp|json)$/i.test(url.pathname)) continue
-            if (!paths.has(url.pathname)) errors.add(source + ' → ' + url.pathname)
-            else if (url.hash && url.pathname === source && !doc.getElementById(decodeURIComponent(url.hash.slice(1))))
-              errors.add(source + ' → ' + url.hash)
+            if (/^\/media\/[a-f0-9]{24}$/.test(url.pathname)) media.set(url.pathname, source)
+            else if (!paths.has(url.pathname)) errors.add(source + ' → ' + url.pathname)
+            else if (url.hash) fragments.set(source + ' → ' + url.pathname + url.hash, url)
           }
         } catch {
           errors.add(source + ' · เปิดไม่ได้')
         }
+      }
+      for (const [label, url] of fragments) {
+        if (!targets.get(url.pathname)?.has(decodeURIComponent(url.hash.slice(1)))) errors.add(label)
+      }
+      for (const [image, source] of media) {
+        if (controller.signal.aborted) return
+        const res = await fetch(image, {
+          method: 'HEAD', credentials: 'omit', redirect: 'error', mode: 'same-origin',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
+        }).catch(() => null)
+        if (!res?.ok || !res.headers.get('content-type')?.startsWith('image/png')) errors.add(source + ' → ' + image)
       }
       setBroken([...errors])
       message('ตรวจ ' + targets.size + ' หน้า · พบลิงก์ที่ควรตรวจซ้ำ ' + errors.size + ' จุด')

@@ -188,6 +188,14 @@ test('all sitemap pages include localized metadata and readable social images fo
       await response.dispose()
     }))
   }
+  // Uploaded project images are link targets but do not belong in the page sitemap.
+  for (const path of new Set(links.map(link => link.path).filter(path => /^\/media\/[a-f0-9]{24}$/.test(path)))) {
+    const image = await request.head(path, options)
+    expect(image.status(), path).toBe(200)
+    expect(image.headers()['content-type'], path).toMatch(/^image\/png/)
+    await image.dispose()
+    anchors.set(path, new Set())
+  }
   const broken = links.filter(link => !anchors.has(link.path) || (link.hash && !anchors.get(link.path)?.has(link.hash)))
   expect(broken, 'Internal links and fragment targets').toEqual([])
 })

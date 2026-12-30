@@ -115,6 +115,8 @@ test('manage both languages, private drafts, booking requests and SEO in the own
   const publish = await action({ action: 'sitePublish', revision: catalog.site!.revision, site: changed })
   expect(publish.ok()).toBe(true)
   await expect.poll(status).toBe(200)
+  expect((await request.head(photo)).status()).toBe(200)
+  await expect.poll(() => publicHTML('/th')).toContain(photo)
   expect(await publicHTML('/projects')).not.toContain(id)
   for (const [path, value] of [
     ['/contact', changed.contact.email],
@@ -129,5 +131,9 @@ test('manage both languages, private drafts, booking requests and SEO in the own
   const reset = await action({ action: 'sitePublish', revision: (await publish.json()).site.revision, site: initial })
   expect(reset.ok()).toBe(true)
   await expect.poll(status).toBe(404)
+  for (const path of ['/th', '/', '/projects', '/projects/' + changed.projects[0].slug, '/contact', '/th/contact']) {
+    await expect.poll(() => publicHTML(path)).not.toContain(photo)
+    expect(await publicHTML(path)).not.toContain(changed.contact.email)
+  }
   expect(errors).toEqual([])
 })
