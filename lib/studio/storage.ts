@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { BlobPreconditionFailedError, del, get, put } from '@vercel/blob'
+import { BlobPreconditionFailedError, del, get, head, put } from '@vercel/blob'
 import { z, type ZodType } from 'zod'
 
 export type FileName = 'owner' | 'catalog' | 'inbox' | 'traffic'
@@ -53,6 +53,13 @@ export function privateStorage(token: string): Storage {
     },
     async write(file, value, previous) {
       try {
+        // Compressed reads can return a weak ETag. Only use the storage
+        // ETag if it matches the snapshot, then keep the atomic write guard.
+        if (previous?.startsWith('W/')) {
+          const current = await head(path(file), { token })
+          if (current.etag !== previous.slice(2)) throw new Conflict()
+          previous = current.etag
+        }
         await put(path(file), JSON.stringify(value), {
           access: 'private', token, contentType: 'application/json', addRandomSuffix: false,
           ...(previous ? { ifMatch: previous } : { allowOverwrite: false }),
