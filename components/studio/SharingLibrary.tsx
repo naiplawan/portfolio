@@ -1,3 +1,4 @@
+import type { SeoPage } from '@/lib/studio/seo-score'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, ChevronDown, ChevronRight, CircleAlert, ScanSearch, Search } from 'lucide-react'
 import { SITE_URL } from '@/lib/constants'
@@ -13,6 +14,7 @@ import type { ImageLibrary } from './ShareImages'
 const groups = { all: 'ทั้งหมด', main: 'หน้าทั่วไป', projects: 'ผลงาน', services: 'บริการ', journal: 'บทความ' }
 type Group = keyof typeof groups
 type Props = {
+  target?: SeoPage
   children?: ReactNode
   catalog: Catalog
   library: ImageLibrary
@@ -23,13 +25,13 @@ type Props = {
   setLocale: (locale: Locale) => void
 }
 
-export function SharingLibrary({ children, catalog, library, back, edit, update, locale, setLocale }: Props) {
+export function SharingLibrary({ target, children, catalog, library, back, edit, update, locale, setLocale }: Props) {
   const [group, setGroup] = useState<Group>('all')
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState('default')
   const [issuesOnly, setIssuesOnly] = useState(false)
   const { pages, images, reload, error, checks } = useDirectory()
-  const [editing, setEditing] = useState<SitePage>()
+  const [editing, setEditing] = useState<SitePage | undefined>(target && 'page' in target ? target.page : undefined)
   const [notice, setNotice] = useState('')
 
   // Keep filters, sort order and keyboard focus when returning from either editor.
@@ -43,7 +45,7 @@ export function SharingLibrary({ children, catalog, library, back, edit, update,
   }, [pages, children, editing, locale])
 
   if (children) return children
-  if (editing) return <PageEditor key={editing.path} page={editing} locale={locale} setLocale={setLocale}
+  if (editing) return <PageEditor focusField={target?.path === editing.path ? target.scores[locale].issues[0]?.field : pages?.published.get(editing.path)?.scores[locale].issues[0]?.field} key={editing.path} page={editing} locale={locale} setLocale={setLocale}
     initial={catalog.pages?.find(item => item.path === editing.path)} library={library} update={update}
     back={published => {
       if (published) {
@@ -163,6 +165,7 @@ export function SharingLibrary({ children, catalog, library, back, edit, update,
                 <span className="st-site-state">{groups[item.group]}{item.custom[locale] && ' · ปรับแล้ว'}{draft && <b>มีร่าง</b>}</span>
                 <strong lang={locale}>{item[locale].title}</strong>
                 <span className="st-path">{path}</span>
+                {score.issues[0] && <span className="desk-warning">{score.issues[0].detail}</span>}
               </span>
               <span className="st-row-score">
                 <ScoreMark score={score.score} />

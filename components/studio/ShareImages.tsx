@@ -85,8 +85,8 @@ function Crop({ bitmap, busy, submit }: {
   </>
 }
 
-export function ImagePicker({ library, choose, selected }: {
-  library: ImageLibrary; choose: (id: string) => void; selected: string[]
+export function ImagePicker({ library, choose, selected, standalone }: {
+  library: ImageLibrary; choose?: (id: string) => void; standalone?: boolean; selected: string[]
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [bitmap, setBitmap] = useState<ImageBitmap>()
@@ -113,7 +113,7 @@ export function ImagePicker({ library, choose, selected }: {
     try {
       const item = await uploadImage(file)
       library.add(item)
-      choose(item.id)
+      choose?.(item.id)
       close()
     } catch (e) { fail(e) }
     finally { setBusy(false) }
@@ -132,6 +132,26 @@ export function ImagePicker({ library, choose, selected }: {
     finally { setBusy(false) }
   }
 
+  const grid =         <ul className="st-gallery">{library.items.map((item, i) =>
+          <li key={item.id}>
+            {standalone ? <a className="st-thumb" href={privateImage(item.id)} target="_blank" rel="noreferrer" aria-label={'ดูรูปที่ ' + (i+1)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img loading="lazy" src={privateImage(item.id)} width="1200" height="630" alt="" />
+            </a> : <button className="st-thumb" disabled={busy} onClick={() => { choose?.(item.id); close() }} aria-label={'ใช้รูปที่ ' + (i + 1)}>
+              {/* The original Studio cookie is required for private thumbnails. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img loading="lazy" src={privateImage(item.id)} width="1200" height="630" alt="" />
+            </button>}
+            <div className="st-between st-photo-tools">
+              <small>{new Date(item.added).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium' })}</small>
+              <div className="st-actions">
+                <button className="st-icon" disabled={busy} onClick={() => manage(item.id, 'download')}
+                  title="ดาวน์โหลด PNG" aria-label={'ดาวน์โหลดรูปที่ ' + (i + 1)}><Download size={16} /></button>
+                <button className="st-icon" disabled={busy || selected.includes(item.id)} aria-label={'ลบรูปที่ ' + (i + 1)}
+                  onClick={() => manage(item.id, 'remove')}><Trash2 size={16} /></button>
+              </div>
+            </div>
+          </li>)}</ul>
   return <div className="st-picker">
     <div className="st-actions">
       <input type="file" hidden ref={input} accept="image/png,image/jpeg,image/webp" aria-label="เลือกรูปภาพแชร์"
@@ -146,35 +166,20 @@ export function ImagePicker({ library, choose, selected }: {
           finally { setBusy(false) }
         }} />
       <button className="st-button" disabled={busy} onClick={() => input.current?.click()}><Upload size={16}/>อัปโหลดรูป</button>
-      <button className="st-text" disabled={busy} onClick={() => { setError(''); setGallery(true) }}>
+      {!standalone && <button className="st-text" disabled={busy} onClick={() => { setError(''); setGallery(true) }}>
         <Images size={16} />คลังรูป ({library.items.length})
-      </button>
+      </button>}
     </div>
     <p className="st-hint">JPG, PNG หรือ WebP ขนาดไม่เกิน 12 MB เลือกส่วนที่จะแชร์ก่อนอัปโหลด</p>
     {error && !gallery && !bitmap && <p role="alert" className="st-error">{error}</p>}
+    {standalone && grid}
     {(bitmap || gallery) && <Modal title={bitmap ? 'จัดกรอบภาพแชร์' : 'คลังรูปส่วนตัว'} close={close} busy={busy}>
       {error && <p role="alert" className="st-error">{error}</p>}
       {bitmap ? <Crop bitmap={bitmap} busy={busy} submit={upload}/> : <>
         <p className="st-hint">{library.items.length
           ? 'เลือกภาพเพื่อใช้กับภาษานี้ รูปที่อยู่ในร่าง หน้าที่เผยแพร่ หรือประวัติรุ่นจะลบไม่ได้'
           : 'ยังไม่มีรูปในคลัง อัปโหลดรูปแรกเพื่อใช้ได้หลายหน้าและหลายภาษา'}</p>
-        <ul className="st-gallery">{library.items.map((item, i) =>
-          <li key={item.id}>
-            <button className="st-thumb" disabled={busy} onClick={() => { choose(item.id); close() }} aria-label={'ใช้รูปที่ ' + (i + 1)}>
-              {/* The original Studio cookie is required for private thumbnails. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img loading="lazy" src={privateImage(item.id)} width="1200" height="630" alt="" />
-            </button>
-            <div className="st-between st-photo-tools">
-              <small>{new Date(item.added).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium' })}</small>
-              <div className="st-actions">
-                <button className="st-icon" disabled={busy} onClick={() => manage(item.id, 'download')}
-                  title="ดาวน์โหลด PNG" aria-label={'ดาวน์โหลดรูปที่ ' + (i + 1)}><Download size={16} /></button>
-                <button className="st-icon" disabled={busy || selected.includes(item.id)} aria-label={'ลบรูปที่ ' + (i + 1)}
-                  onClick={() => manage(item.id, 'remove')}><Trash2 size={16} /></button>
-              </div>
-            </div>
-          </li>)}</ul>
+        {grid}
       </>}
     </Modal>}
   </div>

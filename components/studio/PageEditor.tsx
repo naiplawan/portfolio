@@ -1,3 +1,5 @@
+import { useLeaveGuard } from './navigationState'
+import type { SeoField } from '@/lib/studio/seo-score'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, Cloud, PenLine, Send, Trash2 } from 'lucide-react'
 import { localPath, type Locale } from '@/lib/i18n'
@@ -9,6 +11,7 @@ import { SharePreview } from './SharePreview'
 import { ReviewScore } from './SeoScore'
 
 type Props = {
+  focusField?: SeoField
   page: SitePage
   initial?: PageRecord
   locale: Locale
@@ -20,7 +23,7 @@ type Props = {
 
 const serialized = (pair: SharePair) => JSON.stringify([cleanSharing(pair.th), cleanSharing(pair.en)])
 
-export function PageEditor({ page, initial, locale, setLocale, library, back, update }: Props) {
+export function PageEditor({ focusField, page, initial, locale, setLocale, library, back, update }: Props) {
   const [record, setRecord] = useState(initial)
   const [pair, setPair] = useState(initial?.draft ?? initial?.published ?? emptyPair)
   const [review, setReview] = useState(false)
@@ -32,6 +35,7 @@ export function PageEditor({ page, initial, locale, setLocale, library, back, up
   const changed = serialized(pair) !== serialized(published)
   const path = localPath(locale, page.path)
   const disabled = busy || conflict
+  useLeaveGuard(dirty, busy)
   const saveShortcut = useEffectEvent((event: KeyboardEvent) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
       event.preventDefault()
@@ -131,7 +135,7 @@ export function PageEditor({ page, initial, locale, setLocale, library, back, up
         </button>
       </div>
     </> : <div inert={busy}>
-      <ShareFields key={locale} base={{ ...page[locale], path: page.path }} locale={locale} library={library} published
+      <ShareFields focusField={focusField} key={locale} base={{ ...page[locale], path: page.path }} locale={locale} library={library} published
         settings={pair[locale]} other={pair[locale === 'th' ? 'en' : 'th']}
         change={value => setPair(current => ({ ...current, [locale]: value }))} />
     </div>}

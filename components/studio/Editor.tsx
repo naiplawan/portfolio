@@ -1,3 +1,5 @@
+import { useLeaveGuard } from './navigationState'
+import type { SeoField } from '@/lib/studio/seo-score'
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, Check, Cloud, Download, Eye, PenLine, Send, Share2 } from 'lucide-react'
@@ -16,6 +18,7 @@ import type { ImageLibrary } from './ShareImages'
 const ArticleContent = dynamic(() => import('@/components/journal/ArticleContent').then(m => m.ArticleContent))
 type Mode = 'write' | 'preview' | 'review' | 'sharing'
 type Props = {
+  focusField?: SeoField
   initial: Draft
   imported: boolean
   catalog: Catalog
@@ -27,9 +30,12 @@ type Props = {
   sharingLocale?: Locale
 }
 
-export function Editor({ initial, imported, catalog, onSave, onPublish, back, expired, library, sharingLocale }: Props) {
+export function Editor({ focusField, initial, imported, catalog, onSave, onPublish, back, expired, library, sharingLocale }: Props) {
   const [draft, setDraft] = useState(initial)
   const [lang, setLang] = useState<Locale>(sharingLocale ?? 'th')
+  const [compare, setCompare] = useState(false)
+  const [split, setSplit] = useState(false)
+  const [mobile, setMobile] = useState(false)
   const [mode, setMode] = useState<Mode>(sharingLocale ? 'sharing' : 'write')
   const [saving, setSaving] = useState(false)
   const [publishing, setPublishing] = useState(false)
@@ -39,6 +45,7 @@ export function Editor({ initial, imported, catalog, onSave, onPublish, back, ex
   const [synced, setSynced] = useState(0)
   const dirty = edits !== synced
   const busy = saving || publishing
+  useLeaveGuard(dirty, busy)
   const { entry } = draft
   const stale = !!draft.base && !catalog.articles.some(d => !d.trashed && d.slug === draft.slug && d.revision === draft.base)
 
@@ -47,8 +54,8 @@ export function Editor({ initial, imported, catalog, onSave, onPublish, back, ex
     setEdits(n => n + 1)
     setError('')
   }
-  function edit(patch: Partial<Translation>) {
-    change({ entry: lang === 'th' ? { ...entry, th: { ...entry.th, ...patch } } : { ...entry, ...patch } })
+  function edit(patch: Partial<Translation>, locale = lang) {
+    change({ entry: locale === 'th' ? { ...entry, th: { ...entry.th, ...patch } } : { ...entry, ...patch } })
   }
   function view(next: Mode) {
     setMode(next)
@@ -114,10 +121,14 @@ export function Editor({ initial, imported, catalog, onSave, onPublish, back, ex
   function preview() {
     const post = localize(draft, lang)
     const links = post.links.filter(l => isArticleLink(l.href))
-    return <div className="j-article" lang={lang}><ArticleContent post={{ ...post, links }} locale={lang} preview /></div>
+    const sections = post.sections.map((section, i) => ({
+      ...section,
+      heading: section.heading.trim() || (lang === 'th' ? 'หัวข้อตอนที่ ' : 'Section ') + (i + 1),
+    }))
+    return <div className="j-article" lang={lang}><ArticleContent post={{ ...post, links, sections }} locale={lang} preview /></div>
   }
   return <div className="st-editor">
-    {mode !== 'preview' && <h1 className="sr-only">{mode === 'review' ? 'ตรวจและเผยแพร่บทความ' :
+    {mode !== 'preview' && !(mode === 'write' && split) && <h1 className="sr-only">{mode === 'review' ? 'ตรวจและเผยแพร่บทความ' :
       draft.original ? 'แก้ไขบทความ' : 'เขียนบทความใหม่'}</h1>}
     <div className="st-toolbar">
       <div className="st-actions">
@@ -149,22 +160,34 @@ export function Editor({ initial, imported, catalog, onSave, onPublish, back, ex
       </div>
     </div>}
     {mode !== 'review' && <div className="st-languages" role="group" aria-label="ภาษาเนื้อหา">
-      <button aria-pressed={lang === 'th'} onClick={() => setLang('th')}>ภาษาไทย</button>
-      <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>
+      <button aria-pressed={(!compare || mode !== 'write') && lang === 'th'} onClick={() => { setLang('th'); setCompare(false) }}>ภาษาไทย</button>
+      <button aria-pressed={(!compare || mode !== 'write') && lang === 'en'} onClick={() => { setLang('en'); setCompare(false) }}>English</button>
+      {mode === 'write' && <>
+        <button aria-pressed={compare} onClick={() => { setCompare(!compare); setSplit(false) }}>เทียบ TH / EN</button>
+        <button aria-pressed={split} onClick={() => { setSplit(!split); setCompare(false) }}>พรีวิวขณะเขียน</button>
+      </>}
+      {(mode === 'preview' || (mode === 'write' && split)) &&
+        <button aria-pressed={mobile} onClick={() => setMobile(!mobile)}>ขนาดมือถือ</button>}
     </div>}
-    {mode === 'write' && <div inert={leaving} className="st-edit-grid">
-      <CopyFields key={lang} data={lang === 'th' ? entry.th : entry} change={edit} />
+    {mode === 'write' && <div inert={leaving} className={'st-edit-grid' + (compare || split ? ' desk-pair' : '')}>
+      {compare ? (['th','en'] as const).map(locale =>
+        <section key={locale} aria-label={locale === 'th' ? 'ภาษาไทย' : 'English'}>
+          <h2>{locale === 'th' ? 'ภาษาไทย' : 'English'}</h2>
+          <CopyFields data={locale === 'th' ? entry.th : entry} change={patch => edit(patch, locale)} />
+        </section>) :
+        <CopyFields key={lang} data={lang === 'th' ? entry.th : entry} change={edit} />}
+      {split && <div className={'desk-reading' + (mobile ? ' narrow' : '')}>{preview()}</div>}
       <Settings item={draft} change={change} />
     </div>}
-    {mode === 'preview' && preview()}
+    {mode === 'preview' && <div className={mobile ? 'desk-reading narrow' : ''}>{preview()}</div>}
     {mode === 'sharing' && <div inert={leaving}>
       <p className="st-path">/{lang === 'th' ? 'th/' : ''}journal/{draft.slug || '…'}</p>
-      <ShareFields key={lang} base={journalSource(draft, lang)} locale={lang} library={library} published={draft.original?.status === 'published'}
+      <ShareFields focusField={focusField} key={lang} base={journalSource(draft, lang)} locale={lang} library={library} published={draft.original?.status === 'published'}
         settings={(lang === 'th' ? entry.th : entry).sharing} other={(lang === 'th' ? entry : entry.th).sharing}
         change={sharing => edit({ sharing: hasSharing(sharing) ? sharing : undefined })} />
     </div>}
     {mode === 'review' && <Publish item={draft} validation={validate(draft, catalog.articles)}
-      pending={busy || stale} publishing={publishing} fix={language => { if (language) setLang(language); view('write') }}
+      pending={busy || stale} publishing={publishing} fix={language => { if (language) setLang(language); setCompare(false); view('write') }}
       sharing={language => { setLang(language); view('sharing') }} submit={publish} />}
   </div>
 }

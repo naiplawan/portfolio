@@ -67,6 +67,7 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
   await accessible(page)
 
   // Ownership values belong to this disposable catalog only. Never submit them to external services.
+  await button(page, 'คลังบทความ').click()
   await button(page, 'ดูสถิติและการค้นหา').click()
   await page.locator('.st-setup summary').first().click()
   const proofForm = page.locator('.st-proofs')
@@ -156,6 +157,7 @@ test('an owner activates once, saves across devices, publishes, versions, hides 
   const device = await browser.newContext({ baseURL, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } })
   const second = await device.newPage()
   await signIn(second)
+  await button(second, 'คลังบทความ').click()
   await button(second, 'ร่าง (2)').click()
   const entry = (p: Page) => p.locator('.st-rows li').filter({ hasText: slug })
   await entry(second).getByRole('button', { name: 'เปิดร่าง' }).click()
