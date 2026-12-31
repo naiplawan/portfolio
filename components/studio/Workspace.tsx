@@ -60,7 +60,7 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
   const [notice, setNotice] = useState<{ message: string; slug?: string; failed?: boolean }>()
   const [stats, setStats] = useState(false)
   const [visit, setVisit] = useState(0)
-  const [view, setView] = useState<View>('home')
+  const [view, setView] = useState<View>(() => new URLSearchParams(location.search).has('google') ? 'traffic' : 'home')
   const [target, setTarget] = useState<SeoPage>()
   const guard = useRef<(() => boolean) | null>(null)
   const sharing = view === 'seo'

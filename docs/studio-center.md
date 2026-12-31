@@ -31,6 +31,18 @@
 
 ## เชื่อม Google แบบอ่านอย่างเดียว
 
+### เชื่อม Search Console ด้วยบัญชีเจ้าของเว็บ
+
+1. เปิด Search Console API ในโปรเจกต์ Google Cloud ตั้งค่า Google Auth Platform และเพิ่มบัญชีเจ้าของเว็บเป็น Test user ถ้าแอปอยู่ในโหมด Testing
+2. สร้าง OAuth client ชนิด Web application และใส่ Authorized redirect URI เป็น `https://rachaphol.vercel.app/api/studio/google/callback` ให้ตรงทุกตัวอักษร สำหรับเครื่องพัฒนาให้ใช้ client แยกและ URI `http://127.0.0.1:3377/api/studio/google/callback`
+3. ตั้ง `STUDIO_GOOGLE_CLIENT_ID` และ `STUDIO_GOOGLE_CLIENT_SECRET` ใน Vercel Production ฝั่งเซิร์ฟเวอร์ เก็บ secret เป็น Sensitive แล้ว deploy ใหม่
+4. เปิด Studio → สถิติ → เชื่อมต่อ Google เลือกบัญชีที่อ่านพร็อพเพอร์ตี้ `https://rachaphol.vercel.app/` หรือ `STUDIO_SEARCH_SITE` ได้ แล้วอนุญาตขอบเขต `webmasters.readonly`
+5. Studio เข้ารหัส refresh token โดยใช้กุญแจที่ได้จาก client secret แล้วเก็บในพื้นที่ส่วนตัวของเว็บ การเปลี่ยน secret หรือการหมดอายุของสิทธิ์ต้องเชื่อมใหม่ การลบการเชื่อมต่อจะลบ token จาก Studio ทุกอุปกรณ์ หากต้องการถอนสิทธิ์ที่ Google ด้วย ให้เปิด [การเชื่อมต่อบัญชี](https://myaccount.google.com/connections)
+
+เมื่อ OAuth ใช้งานไม่ได้ ระบบจะลองใช้บัญชีบริการเดิมถ้าตั้งค่าไว้ GA4 ใช้บัญชีบริการแยกจาก OAuth เสมอ ดู [ขั้นตอน OAuth ของ Google](https://developers.google.com/identity/protocols/oauth2/web-server)
+
+### เชื่อมผ่านบัญชีบริการ
+
 1. เปิด Search Console API และ Google Analytics Data API ใน Google Cloud สร้างบัญชีบริการสำหรับรายงานโดยเฉพาะ ใช้สิทธิ์อ่านข้อมูลที่จำเป็นเท่านั้น
 2. เพิ่มอีเมลบัญชีบริการใน Search Console ของเว็บไซต์ และให้สิทธิ์ Viewer ใน GA4 เลือกพร็อพเพอร์ตี้ที่ใช้เก็บข้อมูลเว็บนี้
 3. ตั้งค่าต่อไปนี้ใน Vercel เฉพาะ Production เก็บคีย์เป็น Sensitive และอย่าใส่ใน Git หรือข้อความสนทนา

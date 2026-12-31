@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { BlobPreconditionFailedError, del, get, head, put } from '@vercel/blob'
 import { z, type ZodType } from 'zod'
 
-export type FileName = 'owner' | 'catalog' | 'inbox' | 'traffic'
+export type FileName = 'owner' | 'catalog' | 'inbox' | 'traffic' | 'google'
 export type Snapshot<T> = { value: T; etag: string }
 export interface Storage {
   read(file: FileName): Promise<Snapshot<unknown> | null>
