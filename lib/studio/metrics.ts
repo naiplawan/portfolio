@@ -5,7 +5,7 @@ export type SearchRow = { keys: string[]; clicks: number; impressions: number; c
 export type Metrics = {
   from: string
   to: string
-  search?: { days: SearchRow[]; pages: SearchRow[]; terms: SearchRow[] }
+  search?: { days?: SearchRow[]; pages?: SearchRow[]; terms?: SearchRow[] }
   analytics?: {
     days: [string, number][]
     pages: [string, number][]
@@ -101,11 +101,21 @@ export async function metrics(): Promise<Metrics> {
     )
   }
   await Promise.all([
-    Promise.all([search(['date']), search(['page']), search(['query', 'page'])])
-      .then(([days, pages, terms]) => {
-        result.search = { days, pages, terms }
+    Promise.allSettled([search(['date']), search(['page']), search(['query', 'page'])]).then((reports) => {
+      const labels = ['รายวัน', 'หน้าเว็บ', 'คำค้น']
+      const fields = ['days', 'pages', 'terms'] as const
+      const missing: string[] = []
+      reports.forEach((report, index) => {
+        if (report.status === 'fulfilled') {
+          result.search ??= {}
+          result.search[fields[index]] = report.value
+        } else missing.push(labels[index])
       })
-      .catch(() => result.errors.push('อ่าน Search Console ไม่สำเร็จ ตรวจ URL เว็บไซต์ สิทธิ์ และการเปิด API')),
+      if (missing.length === reports.length)
+        result.errors.push('อ่าน Search Console ไม่สำเร็จ ตรวจ URL เว็บไซต์ สิทธิ์ และการเปิด API')
+      else if (missing.length)
+        result.errors.push('โหลดรายงาน Search Console ไม่ครบ ลองโหลดใหม่อีกครั้งสำหรับ ' + missing.join(' และ '))
+    }),
     property && /^\d+$/.test(property)
       ? Promise.all([
           analytics('date', 'screenPageViews'),

@@ -41,15 +41,20 @@ export async function publicVerification() {
   return configuredStorage() ? (await current()).verification : null
 }
 
+export async function livePages() {
+  return configuredStorage() ? (await current()).pages : []
+}
+
 export async function liveSettings(path: string, locale: Locale) {
-  if (!configuredStorage()) return
-  return (await current()).pages.find(page => page.path === path)?.published[locale]
+  return (await livePages()).find(page => page.path === path)?.published[locale]
 }
 
 export function refreshPage(path: string) {
   revalidateTag(tag, { expire: 0 })
   revalidatePath(path)
   revalidatePath(localPath('th', path))
+  revalidatePath('/llms.txt')
+  revalidatePath('/th/llms.txt')
 }
 
 export function refreshVerification() {

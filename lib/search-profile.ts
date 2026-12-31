@@ -1,23 +1,29 @@
-import { liveSite } from '@/lib/journal/live'
+import { liveArticles, livePages, liveSite } from '@/lib/journal/live'
 import { PROFESSIONAL_INFO, SITE_URL, SOCIAL_LINKS } from '@/lib/constants'
 import { contentFor } from '@/lib/content'
-import { servicePath } from '@/lib/content/services'
+import { displayCopy } from '@/lib/sharing'
 import { faqFor } from '@/lib/data/faq-data'
 import { getProjectStories } from '@/lib/data/featured-projects'
 import { getProjectArchive } from '@/lib/data/projects-data'
 import { formatTimelinePeriod, getTimelineSorted } from '@/lib/data/timeline-data'
 import { localPath, type Locale } from '@/lib/i18n'
-import { liveArticles } from '@/lib/journal/live'
 
 // Keep edited titles and repository descriptions inside their own Markdown list item.
 const line = (text: string) => text.replace(/\s+/g, ' ').trim().replace(/[\\[\]<>]/g, '\\$&')
 const link = (title: string, url: string) => '[' + line(title) + '](' + url.replaceAll('(', '%28').replaceAll(')', '%29') + ')'
 
 export async function searchProfile(locale: Locale) {
-  const site = await liveSite()
+  const [site, pages] = await Promise.all([liveSite(), livePages()])
   const th = locale === 'th'
   const label = (en: string, thai: string) => th ? thai : en
   const url = (path: string) => SITE_URL + localPath(locale, path)
+  const settings = new Map(pages.map(page => [page.path, page.published[locale]]))
+  const copy = (path: string, title: string, description: string) =>
+    displayCopy({ title, description }, settings.get(path))
+  const entry = (path: string, title: string, description: string) => {
+    const page = copy(path, title, description)
+    return '- ' + link(page.title, url(path)) + ' — ' + line(page.description)
+  }
   const { seo } = contentFor(locale)
   const services = site?.[locale].services ?? contentFor(locale).services
   const [{ projects, source }, articles] = await Promise.all([getProjectArchive(locale, site), liveArticles(locale)])
@@ -31,10 +37,11 @@ export async function searchProfile(locale: Locale) {
     })
   const stories = getProjectStories(locale, site)
   const archive = projects.filter(item => !stories.some(story => story.githubUrl === item.githubUrl))
+  const home = copy('/', label('Website', 'เว็บไซต์'), seo.personSummary)
   const text = [
     '# ' + PROFESSIONAL_INFO.name,
-    '> ' + line(seo.personSummary),
-    link(label('Website', 'เว็บไซต์'), url('/')) + ' · ' +
+    '> ' + line(home.description),
+    link(home.title, url('/')) + ' · ' +
       link(th ? 'English' : 'ภาษาไทย', SITE_URL + (th ? '/llms.txt' : '/th/llms.txt')) + ' · ' +
       link('RSS', url('/journal/feed.xml')),
     '## ' + label('Profile', 'ประวัติ'),
@@ -45,18 +52,20 @@ export async function searchProfile(locale: Locale) {
       '- ' + link('GitHub', SOCIAL_LINKS.github) + ' · ' + link('LinkedIn', site?.contact.linkedin ?? SOCIAL_LINKS.linkedin),
     ].join('\n'),
     '## ' + label('Pages', 'หน้าหลัก'),
-    seo.pages.map(p => '- ' + link(p.title, url(p.path)) + ' — ' + line(p.description)).join('\n'),
+    seo.pages.map(p => entry(p.path, p.title, p.description)).join('\n'),
     '## ' + label('Services', 'บริการ'),
-    services.offers.map(s => '- ' + link(s.heading, SITE_URL + servicePath(s, locale)) + ' — ' + line(s.summary)).join('\n'),
+    services.offers.map(s => entry('/services/' + s.slug, s.heading, s.summary)).join('\n'),
     '## ' + label('Case studies', 'กรณีศึกษา'),
-    stories.map(p => '- ' + link(p.title, url('/projects/' + p.slug)) + ' — ' + line(p.description) +
+    stories.map(p => entry('/projects/' + p.slug, p.title, p.description) +
       ' (' + link(label('source', 'โค้ด'), p.githubUrl) + ')').join('\n'),
     '## ' + label('Journal', 'บทความ'),
     articles.map(a => {
       const path = '/journal/' + a.slug
       const other = SITE_URL + localPath(th ? 'en' : 'th', path)
-      return '- ' + link(a.title, url(path)) + ' (' + (a.updated || a.date) + ') — ' +
-        line(a.answer) + ' ' + link(th ? 'English' : 'ภาษาไทย', other)
+      const article = displayCopy({ title: a.title, description: a.answer }, a.sharing)
+      const summary = article.description === a.answer ? a.answer : article.description + ' — ' + a.answer
+      return '- ' + link(article.title, url(path)) + ' (' + (a.updated || a.date) + ') — ' +
+        line(summary) + ' ' + link(th ? 'English' : 'ภาษาไทย', other)
     }).join('\n'),
     '## ' + label('Questions and answers', 'คำถามที่พบบ่อย'),
     (site?.[locale].faq ?? faqFor(locale)).map(({ question, answer }, i) =>
