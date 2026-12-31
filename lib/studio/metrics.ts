@@ -1,8 +1,10 @@
 import { createSign } from 'node:crypto'
-import { SITE_URL } from '@/lib/constants'
+import { readGoogle, searchSite } from './google'
+import type { Storage } from './storage'
 
 export type SearchRow = { keys: string[]; clicks: number; impressions: number; ctr: number; position: number }
 export type Metrics = {
+  google?: Awaited<ReturnType<typeof readGoogle>>['status']
   from: string
   to: string
   search?: { days?: SearchRow[]; pages?: SearchRow[]; terms?: SearchRow[] }
@@ -50,19 +52,18 @@ async function token(email: string, key: string) {
   return access_token as string
 }
 
-export async function metrics(): Promise<Metrics> {
+export async function metrics(store?: Storage): Promise<Metrics> {
   const result: Metrics = { from: day(30), to: day(3), errors: [] }
   const { STUDIO_GOOGLE_EMAIL: email, STUDIO_GOOGLE_KEY: key, STUDIO_GA_PROPERTY: property } = process.env
-  if (!email || !key) {
-    result.errors.push('ยังไม่เชื่อมบัญชี Google')
+  const google = store ? await readGoogle(store) : undefined
+  result.google = google?.status
+  const service = email && key && (!google?.access || property) ? await token(email, key).catch(() => null) : null
+  const searchToken = google?.access || service
+  if (!searchToken) {
+    result.errors.push(email && key ? 'ตรวจบัญชีบริการและกุญแจฝั่งเซิร์ฟเวอร์' : 'ยังไม่เชื่อมบัญชี Google')
     return result
   }
-  const bearer = await token(email, key).catch(() => null)
-  if (!bearer) {
-    result.errors.push('เชื่อม Google ไม่สำเร็จ ตรวจบัญชีบริการและกุญแจฝั่งเซิร์ฟเวอร์')
-    return result
-  }
-  async function post(url: string, body: object) {
+  async function post(bearer: string, url: string, body: object) {
     const res = await fetch(url, {
       method: 'POST',
       cache: 'no-store',
@@ -74,9 +75,10 @@ export async function metrics(): Promise<Metrics> {
     return res.json()
   }
   const period = { startDate: result.from, endDate: result.to }
-  const site = encodeURIComponent(process.env.STUDIO_SEARCH_SITE || SITE_URL + '/')
+  const site = encodeURIComponent(searchSite())
   async function search(dimensions: string[]): Promise<SearchRow[]> {
-    const data = await post('https://www.googleapis.com/webmasters/v3/sites/' + site + '/searchAnalytics/query', {
+    if (!searchToken) throw new Error('Search unavailable')
+    const data = await post(searchToken, 'https://www.googleapis.com/webmasters/v3/sites/' + site + '/searchAnalytics/query', {
       ...period,
       dimensions,
       rowLimit: 1000,
@@ -84,7 +86,8 @@ export async function metrics(): Promise<Metrics> {
     return data.rows ?? []
   }
   async function analytics(dimension: string, metric: string, filter?: string): Promise<[string, number][]> {
-    const data = await post('https://analyticsdata.googleapis.com/v1beta/properties/' + property + ':runReport', {
+    if (!service) throw new Error('GA4 unavailable')
+    const data = await post(service, 'https://analyticsdata.googleapis.com/v1beta/properties/' + property + ':runReport', {
       dateRanges: [period],
       dimensions: dimension ? [{ name: dimension }] : [],
       metrics: [{ name: metric }],

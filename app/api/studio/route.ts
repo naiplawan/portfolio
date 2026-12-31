@@ -4,6 +4,7 @@ import { defaults, validRoutes, saveSite } from '@/lib/studio/site'
 import { schedule } from '@/lib/studio/schedule'
 import { inbox, manage } from '@/lib/studio/inbox'
 import { traffic } from '@/lib/studio/traffic'
+import { disconnectGoogle, startGoogle } from '@/lib/studio/google'
 import { metrics } from '@/lib/studio/metrics'
 import { refreshSite } from '@/lib/journal/live'
 import { writeCatalog } from '@/lib/studio/catalog'
@@ -55,7 +56,13 @@ export async function POST(request: NextRequest) {
     if (body.action === 'read') return reply((await loadCatalog(store)).value)
     if (body.action === 'site') return reply(defaults())
     if (body.action === 'traffic') return reply((await traffic(store)).data)
-    if (body.action === 'metrics') return reply(await metrics())
+    if (body.action === 'connectGoogle' && session)
+      return startGoogle(session, request.headers.get('origin')!, production)
+    if (body.action === 'disconnectGoogle') {
+      await disconnectGoogle(store)
+      return reply({ ok: true })
+    }
+    if (body.action === 'metrics') return reply(await metrics(store))
     if (body.action === 'inbox') return reply((await inbox(store)).leads)
     if (body.action === 'lead') {
       const input = leadCommand.safeParse(body)

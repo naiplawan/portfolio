@@ -132,4 +132,4 @@ export type ControlAction =
   | z.infer<typeof siteCommand>
   | z.infer<typeof scheduleCommand>
   | z.infer<typeof leadCommand>
-  | { action: 'site' | 'inbox' | 'metrics' | 'traffic' | 'snapshot' }
+  | { action: 'site' | 'inbox' | 'metrics' | 'connectGoogle' | 'disconnectGoogle' | 'traffic' | 'snapshot' }

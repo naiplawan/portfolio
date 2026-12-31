@@ -90,6 +90,40 @@ export function Traffic() {
   })
   const [error, fail] = useState('')
   const [version, retry] = useState(0)
+  const [connecting, connect] = useState(false)
+  const [message, notify] = useState(() => {
+    switch (new URLSearchParams(location.search).get('google')) {
+      case 'denied': return 'บัญชีนี้อ่านเว็บไซต์ไม่ได้ กรุณาเลือกบัญชีที่มีสิทธิ์ใน Search Console'
+      case 'cancelled': return 'ยกเลิกการเชื่อมต่อแล้ว'
+      case 'expired': return 'คำขอหมดอายุ กรุณาเริ่มใหม่'
+      case 'failed': return 'เชื่อมต่อไม่สำเร็จ กรุณาลองอีกครั้ง'
+      default: return ''
+    }
+  })
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('google')) history.replaceState(null, '', location.pathname)
+  }, [])
+  async function changeGoogle(remove = false) {
+    if (remove && !window.confirm('ลบการเชื่อมต่อ Google ของ Studio ทุกอุปกรณ์หรือไม่?')) return
+    connect(true)
+    notify('')
+    try {
+      if (!remove) {
+        const { url } = await studioAction<{ url: string }>({ action: 'connectGoogle' })
+        location.assign(url)
+        return
+      }
+      await studioAction({ action: 'disconnectGoogle' })
+      notify('ลบการเชื่อมต่อจาก Studio แล้ว')
+      set(undefined)
+      fail('')
+      retry(n => n + 1)
+    } catch (e) {
+      notify(errorMessage(e))
+    } finally {
+      connect(false)
+    }
+  }
   useEffect(() => {
     let stop = false
     studioAction<Counts>({ action: 'traffic' })
@@ -186,6 +220,29 @@ export function Traffic() {
       <p className="st-hint" role="status">
         {error || (data ? data.from + ' – ' + data.to + ' · 28 วัน' : 'กำลังอ่านรายงาน…')}
       </p>
+      {message && <p role="status">{message}</p>}
+      {data?.google && data.google !== 'disabled' && (
+        <div className="cc-details">
+          <h3>Google Search Console</h3>
+          <p className="st-hint">
+            {data.google === 'connected' ? 'เชื่อมบัญชี Google แล้ว' :
+              data.google === 'expired' ? 'ตรวจสอบการเชื่อมต่อไม่ได้ ลองโหลดอีกครั้งหรือเชื่อมบัญชีใหม่' :
+                'เลือกบัญชีที่อ่านรายงานของเว็บไซต์นี้ได้'}
+            {' · '}Studio ขอสิทธิ์อ่านอย่างเดียวและเก็บการเชื่อมต่อไว้สำหรับเจ้าของ Studio ทุกอุปกรณ์
+          </p>
+          <div className="st-actions">
+            <button className="st-button st-primary" disabled={connecting} onClick={() => changeGoogle()}>
+              {data.google === 'available' ? 'เชื่อมต่อ Google' : 'เชื่อมต่อ Google ใหม่'}
+            </button>
+            {data.google !== 'available' && (
+              <button className="st-button" disabled={connecting} onClick={() => changeGoogle(true)}>ลบการเชื่อมต่อจาก Studio</button>
+            )}
+            <a className="st-text" href="https://myaccount.google.com/connections" target="_blank" rel="noreferrer">
+              จัดการสิทธิ์ที่ Google ↗
+            </a>
+          </div>
+        </div>
+      )}
       {data?.errors.map((e) => (
         <p key={e}>{e}</p>
       ))}
