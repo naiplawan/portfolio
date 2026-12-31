@@ -1,9 +1,10 @@
+import type { SeoPage } from '@/lib/studio/seo-score'
 import { useEffect, useRef, useState } from 'react'
 import { errorMessage, studioAction } from '@/lib/studio/client'
 import type { Counts } from '@/lib/studio/traffic'
 import type { Metrics, SearchRow } from '@/lib/studio/metrics'
 import type { Catalog } from '@/lib/studio/catalog'
-import { localPath } from '@/lib/i18n'
+import { localPath, type Locale } from '@/lib/i18n'
 import { SITE_URL } from '@/lib/constants'
 import type { SharingIndex } from '@/lib/sharing'
 import { seoDirectory } from '@/lib/studio/seo-score'
@@ -71,14 +72,21 @@ export function Traffic() {
   const [visits, counts] = useState<Counts>()
   const [period, days] = useState(28)
   const [today] = useState(() => Date.now())
+  const [source, setSource] = useState('')
   const selected = (visits ?? []).filter(
-    (r) => r.day >= new Date(today - (period - 1) * 86400000).toISOString().slice(0, 10),
+    (r) =>
+      (!source || source === r.source) && r.day >= new Date(today - (period - 1) * 86400000).toISOString().slice(0, 10),
   )
   function totals(field: 'path' | 'day') {
     const result = new Map<string, number>()
     for (const row of selected) result.set(row[field], (result.get(row[field]) ?? 0) + row.count)
     return [...result]
   }
+  const byDay = new Map(totals('day'))
+  const series: [string, number][] = Array.from({ length: period }, (_, i) => {
+    const day = new Date(today - (period - i - 1) * 86400000).toISOString().slice(0, 10)
+    return [day, byDay.get(day) ?? 0]
+  })
   const [error, fail] = useState('')
   const [version, retry] = useState(0)
   useEffect(() => {
@@ -119,8 +127,19 @@ export function Traffic() {
             {n} วัน
           </button>
         ))}
+        <label className="desk-select">
+          แหล่งที่มา
+          <select value={source} onChange={(e) => setSource(e.target.value)}>
+            <option value="">ทั้งหมด</option>
+            <option value="search">Search</option>
+            <option value="ai">AI</option>
+            <option value="direct">เข้าตรง</option>
+            <option value="internal">ภายในเว็บ</option>
+            <option value="other">อื่น ๆ</option>
+          </select>
+        </label>
       </div>
-      <p className="st-hint">นับการเปิดหน้าตามวัน UTC รวมการเปิดซ้ำ เปิดใช้งานในเว็บไซต์ → รับงานและเอฟเฟกต์</p>
+      <p className="st-hint">นับการเปิดหน้าตามวัน UTC รวมการเปิดซ้ำ เปิดใช้งานในตั้งค่าเว็บไซต์ → การเก็บสถิติ</p>
       {visits &&
         (selected.length ? (
           <>
@@ -135,7 +154,7 @@ export function Traffic() {
                 จาก AI<b>{selected.filter((r) => r.source === 'ai').reduce((sum, r) => sum + r.count, 0)}</b>
               </div>
             </div>
-            <Chart title="วันที่มีการเข้าชม" rows={totals('day').sort(([a], [b]) => a.localeCompare(b))} />
+            <Chart title="จำนวนเปิดหน้ารายวัน" rows={series} />
             <details className="cc-details">
               <summary>ยอดเปิดรายหน้า</summary>
               {totals('path')
@@ -246,7 +265,15 @@ export function Traffic() {
   )
 }
 
-export function Discovery({ catalog, update }: { catalog: Catalog; update: (data: Catalog) => void }) {
+export function Discovery({
+  catalog,
+  update,
+  repair,
+}: {
+  repair: (page: SeoPage, lang: Locale) => void
+  catalog: Catalog
+  update: (data: Catalog) => void
+}) {
   const [status, message] = useState('')
   const [busy, pending] = useState(false)
   const [broken, setBroken] = useState<string[]>([])
@@ -259,6 +286,7 @@ export function Discovery({ catalog, update }: { catalog: Catalog; update: (data
       .catch((e) => message(errorMessage(e)))
   }, [])
   const pages = index ? seoDirectory(index.pages, catalog.pages, catalog.articles).rows : []
+  const current = pages.find((page) => page.path === path)
   const history = (catalog.history ?? []).filter((r) => r.path === path).reverse()
   const offers = (catalog.site?.published[lang] ?? contentFor(lang)).services.offers
   const docs = catalog.articles.filter((item) => !item.trashed && item.entry.status === 'published')
@@ -310,7 +338,10 @@ export function Discovery({ catalog, update }: { catalog: Catalog; update: (data
       for (const [image, source] of media) {
         if (controller.signal.aborted) return
         const res = await fetch(image, {
-          method: 'HEAD', credentials: 'omit', redirect: 'error', mode: 'same-origin',
+          method: 'HEAD',
+          credentials: 'omit',
+          redirect: 'error',
+          mode: 'same-origin',
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
         }).catch(() => null)
         if (!res?.ok || !res.headers.get('content-type')?.startsWith('image/png')) errors.add(source + ' → ' + image)
@@ -359,6 +390,15 @@ export function Discovery({ catalog, update }: { catalog: Catalog; update: (data
           ))}
         </select>
       </label>
+      {current && (
+        <div className="desk-audit">
+          <strong>{current.scores[lang].score}/100</strong>
+          <div>{current.scores[lang].issues[0]?.detail ?? 'ข้อความผ่านเกณฑ์ครบแล้ว'}</div>
+          <button className="st-button" disabled={busy} onClick={() => repair(current, lang)}>
+            แก้ไข SEO หน้านี้
+          </button>
+        </div>
+      )}
       {history.length ? (
         <Chart title="คะแนนที่บันทึกไว้" rows={history.map((r) => [r.date.slice(0, 10), r[lang]])} />
       ) : (

@@ -1,3 +1,6 @@
+import { Monitor, Smartphone, Columns2, PenLine } from 'lucide-react'
+import { useLeaveGuard } from './navigationState'
+import { SitePreview } from './SitePreview'
 import { bangkok, utc } from '@/lib/studio/time'
 import { useEffect, useState } from 'react'
 import { PROJECT_CATEGORIES, PROJECT_STATUSES, TIMELINE_TYPES } from '@/lib/content/schemas'
@@ -167,7 +170,13 @@ function Fields({ label, value, change, library, path }: Props) {
           if (typeof item === 'string')
             return (
               <div key={index} className="cc-line">
-                <Fields label={title + ' ' + (index + 1)} path={path} value={item} library={library} change={update} />
+                <Fields
+                  label={title + ' ' + (index + 1)}
+                  path={path + '.' + index}
+                  value={item}
+                  library={library}
+                  change={update}
+                />
                 {actions}
               </div>
             )
@@ -208,7 +217,7 @@ function Fields({ label, value, change, library, path }: Props) {
                   )}
                 </div>
               )}
-              <Fields path={path} label={label} value={item} library={library} change={update} />
+              <Fields path={path + '.' + index} label={label} value={item} library={library} change={update} />
             </details>
           )
         })}
@@ -255,7 +264,7 @@ function Fields({ label, value, change, library, path }: Props) {
   }
   if (typeof value === 'boolean')
     return (
-      <label className="cc-switch">
+      <label className="cc-switch" data-field={path}>
         <input type="checkbox" checked={value} onChange={(e) => change(e.target.checked)} />
         {title}
       </label>
@@ -268,11 +277,11 @@ function Fields({ label, value, change, library, path }: Props) {
         : label === 'type' && path.startsWith('timeline')
           ? TIMELINE_TYPES
           : null
-  const time = path.endsWith('.slots.time')
+  const time = label === 'time' && path.startsWith('settings.slots.')
   const number = typeof value === 'number'
   const input = String(value ?? '')
   return (
-    <label className="st-field">
+    <label className="st-field" data-field={path}>
       <span>
         {title}
         {time && ' (เวลาไทย)'}
@@ -301,8 +310,16 @@ function Fields({ label, value, change, library, path }: Props) {
 }
 
 const sections = ['home', 'about', 'services', 'faq', 'booking', 'timeline', 'projects', 'contact', 'settings'] as const
-type Section = (typeof sections)[number]
+export type Section = (typeof sections)[number]
+const preferences = {
+  work: { title: 'ราคาและเวลานัด', fields: ['requests', 'prices', 'slots'] },
+  display: { title: 'เอฟเฟกต์', fields: ['effects', 'cursor', 'secrets'] },
+  extras: { title: 'ผลงานและรีวิว', fields: ['showcases', 'testimonials'] },
+  tracking: { title: 'การเก็บสถิติ', fields: ['stats'] },
+} as const
+type Preference = keyof typeof preferences
 export function SiteEditor({
+  settings,
   initial,
   catalog,
   library,
@@ -310,6 +327,7 @@ export function SiteEditor({
   dirty,
   setDirty,
 }: {
+  settings: boolean
   initial: Site
   catalog: Catalog
   library: ImageLibrary
@@ -319,11 +337,27 @@ export function SiteEditor({
 }) {
   const published = catalog.site?.published ?? initial
   const [site, setSite] = useState(catalog.site?.draft ?? published)
-  const [section, pick] = useState<Section>('home')
+  const [section, pick] = useState<Section>(settings ? 'settings' : 'home')
+  const [preference, choose] = useState<Preference>('work')
+  const [compare, setCompare] = useState(false)
+  const [mode, setMode] = useState<'desktop' | 'mobile' | 'edit'>('desktop')
   const [lang, language] = useState<'th' | 'en'>('th')
   const [status, setStatus] = useState('')
   const [busy, pending] = useState(false)
   const [review, preview] = useState(false)
+  useLeaveGuard(dirty, busy)
+
+  function focusField(path: string) {
+    const field = document.querySelector<HTMLElement>('[data-field="' + path + '"]')
+    if (!field) return
+    let parent = field.parentElement
+    while (parent) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true
+      parent = parent.parentElement
+    }
+    field.querySelector<HTMLElement>('input,textarea,select')?.focus({ preventScroll: true })
+    field.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault()
@@ -358,6 +392,19 @@ export function SiteEditor({
     const parsed = siteSchema.safeParse(site)
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
+      const [first, ...rest] = issue.path
+      const localized = first === 'th' || first === 'en'
+      const field = localized ? rest : issue.path
+      if (localized) language(first)
+      if (field[0] === 'settings') {
+        const group = (Object.keys(preferences) as Preference[]).find((k) =>
+          preferences[k].fields.some((name) => name === field[1]),
+        )
+        if (group) choose(group)
+      }
+      pick(field[0] as Section)
+      setCompare(false)
+      requestAnimationFrame(() => focusField(field.join('.')))
       setStatus(
         'ตรวจข้อมูล ' +
           issue.path.map((p) => (typeof p === 'number' ? p + 1 : (names[String(p)] ?? p))).join(' / ') +
@@ -368,6 +415,7 @@ export function SiteEditor({
     }
     if (publish && !review) {
       preview(true)
+      window.scrollTo(0, 0)
       return
     }
     pending(true)
@@ -388,6 +436,41 @@ export function SiteEditor({
       pending(false)
     }
   }
+  function form(locale: 'th' | 'en') {
+    if (section === 'settings')
+      return preferences[preference].fields.map((key) => (
+        <Fields
+          key={key}
+          path={'settings.' + key}
+          value={site.settings[key]}
+          library={library}
+          label={key}
+          change={(value) => change({ ...site, settings: { ...site.settings, [key]: value } })}
+        />
+      ))
+    if (section === 'timeline' || section === 'projects' || section === 'contact') {
+      return (
+        <Fields
+          label={section}
+          path={section}
+          library={library}
+          value={site[section]}
+          change={(value) => change({ ...site, [section]: value })}
+        />
+      )
+    }
+    return (
+      <Fields
+        label={section}
+        path={section}
+        library={library}
+        value={site[locale][section]}
+        change={(value) => change({ ...site, [locale]: { ...site[locale], [section]: value } })}
+      />
+    )
+  }
+  const comparing = !shared && compare
+  const withPreview = !comparing && mode !== 'edit' && section !== 'settings'
   return (
     <div>
       <div className="cc-save st-between">
@@ -418,43 +501,110 @@ export function SiteEditor({
       ) : (
         <fieldset disabled={busy}>
           <div className="st-actions cc-tools">
-            {sections.map((key) => (
-              <button key={key} className="st-button" aria-pressed={section === key} onClick={() => pick(key)}>
-                {names[key]}
-              </button>
-            ))}
+            {settings
+              ? (Object.keys(preferences) as Preference[]).map((key) => (
+                  <button key={key} className="st-button" aria-pressed={key === preference} onClick={() => choose(key)}>
+                    {preferences[key].title}
+                  </button>
+                ))
+              : sections
+                  .filter((key) => key !== 'settings')
+                  .map((key) => (
+                    <button key={key} className="st-button" aria-pressed={section === key} onClick={() => pick(key)}>
+                      {names[key]}
+                    </button>
+                  ))}
           </div>
-          <h2>{names[section]}</h2>
-          {!shared && (
-            <div className="st-languages">
-              {(['th', 'en'] as const).map((l) => (
-                <button key={l} aria-pressed={l === lang} onClick={() => language(l)}>
-                  {names[l]}
-                </button>
-              ))}
+          {section !== 'settings' && (
+            <div className="st-between">
+              <div className="st-languages">
+                {(['th', 'en'] as const).map((l) => (
+                  <button
+                    key={l}
+                    aria-pressed={!comparing && l === lang}
+                    onClick={() => {
+                      language(l)
+                      setCompare(false)
+                    }}
+                  >
+                    {names[l]}
+                  </button>
+                ))}
+                {!shared && (
+                  <button aria-pressed={comparing} onClick={() => setCompare(!compare)}>
+                    <Columns2 size={16} />
+                    เทียบ TH / EN
+                  </button>
+                )}
+              </div>
+              <div className="st-languages" role="group" aria-label="มุมมองตัวแก้ไข">
+                {(
+                  [
+                    ['desktop', 'เดสก์ท็อป', Monitor],
+                    ['mobile', 'มือถือ', Smartphone],
+                    ['edit', 'แก้ไข', PenLine],
+                  ] as const
+                ).map(([key, label, Icon]) => (
+                  <button
+                    key={key}
+                    aria-pressed={!comparing && mode === key}
+                    onClick={() => {
+                      setCompare(false)
+                      setMode(key)
+                    }}
+                  >
+                    <Icon size={16} />
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {section === 'contact' && (
             <p className="st-hint">
-              กรอกเบอร์โทรพร้อมรหัสประเทศ เช่น +66 และใช้ URL เต็มสำหรับโซเชียล ตรวจอีเมลในคำตอบ FAQ และผู้รับ EmailJS
+              กรอกเบอร์โทรพร้อมรหัสประเทศ เช่น +66 และใช้ URL เต็มสำหรับโซเชียล ตรวจอีเมลใน FAQ และผู้รับ EmailJS
               แยกต่างหาก
             </p>
           )}
-          {section === 'settings' && (
+          {settings && (
             <p className="st-hint">
-              เปิดรับงานเพื่อแสดงฟอร์มที่ /booking และ /th/booking ใส่ราคาจริงเป็นบาทและเวลานัดตามเวลาไทย
-              เพิ่มเฉพาะรีวิวที่ได้รับอนุญาตให้เผยแพร่
+              {
+                {
+                  work: 'ตั้งราคาเป็นบาทและเวลานัดตามเวลาไทย เปิดรับงานเพื่อแสดงฟอร์มในหน้านัดหมาย',
+                  display: 'การแสดงผลจะปรับตามการตั้งค่าลดการเคลื่อนไหวของผู้ชม',
+                  extras: 'เพิ่มเฉพาะรีวิวที่ได้รับอนุญาตให้เผยแพร่',
+                  tracking: 'ดูจำนวนเปิดหน้าแยกตามวันและแหล่งที่มาในเมนูสถิติ',
+                }[preference]
+              }
             </p>
           )}
-          <Fields
-            label={section}
-            path={section}
-            library={library}
-            value={shared ? site[section] : site[lang][section]}
-            change={(value) =>
-              change(shared ? { ...site, [section]: value } : { ...site, [lang]: { ...site[lang], [section]: value } })
-            }
-          />
+          <div key={section} className={comparing ? 'desk-compare' : withPreview ? 'desk-visual' : 'desk-single'}>
+            {withPreview && (
+              <div className="desk-stage">
+                <p className="st-hint">เลือกข้อความในตัวอย่างเพื่อแก้ไข</p>
+                <SitePreview
+                  site={site}
+                  locale={lang}
+                  section={section}
+                  mobile={mode === 'mobile'}
+                  select={focusField}
+                />
+              </div>
+            )}
+            {comparing ? (
+              (['th', 'en'] as const).map((l) => (
+                <section className="desk-form" key={l} aria-label={names[l]}>
+                  <h2>{names[l]}</h2>
+                  {form(l)}
+                </section>
+              ))
+            ) : (
+              <section className="desk-form">
+                <h2>{settings ? preferences[preference].title : names[section]}</h2>
+                {form(lang)}
+              </section>
+            )}
+          </div>
           <div className="st-actions">
             <button
               className="st-text"

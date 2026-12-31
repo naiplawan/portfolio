@@ -1,4 +1,5 @@
-import { useId, useRef, useState } from 'react'
+import type { SeoField } from '@/lib/studio/seo-score'
+import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronDown, Dna, FlaskConical, Monitor, RotateCcw } from 'lucide-react'
 import { localPath, type Locale } from '@/lib/i18n'
 import { artwork, displayCopy, hasSharing, imageDescription, limits, type Sharing } from '@/lib/sharing'
@@ -10,6 +11,7 @@ import { SeoScore } from './SeoScore'
 import { useSeoReport } from './useSeo'
 
 type Props = {
+  focusField?: SeoField
   base: PreviewSource
   locale: Locale
   published: boolean
@@ -20,7 +22,7 @@ type Props = {
 }
 const icons = { lab: FlaskConical, dna: Dna, terminal: Monitor }
 
-export function ShareFields({ base, locale, published, settings = {}, other, library, change }: Props) {
+export function ShareFields({ focusField, base, locale, published, settings = {}, other, library, change }: Props) {
   const prefix = useId()
   const fields = useRef<HTMLDivElement>(null)
   const preview = useRef<HTMLElement>(null)
@@ -28,6 +30,9 @@ export function ShareFields({ base, locale, published, settings = {}, other, lib
     target?.focus({ preventScroll: true })
     target?.scrollIntoView({ behavior: 'instant', block: 'start' })
   }
+  useEffect(() => {
+    if (focusField) jump(document.getElementById(prefix + focusField))
+  }, [prefix, focusField])
   const [social, setSocial] = useState(!!settings.socialTitle || !!settings.socialDescription)
   const text = displayCopy(base, settings)
   const review = useSeoReport({ path: base.path, text, locale, published })

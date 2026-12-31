@@ -15,26 +15,26 @@ const Workspace = dynamic(() => import('./Workspace').then(m => m.Workspace), {
 })
 
 function Loading() {
-  return <p role="status" className="py-10">กำลังเปิดคลังบทความ…<noscript> กรุณาเปิด JavaScript เพื่อใช้ Studio</noscript></p>
+  return <p role="status" className="py-10">กำลังเปิด Studio…<noscript> กรุณาเปิด JavaScript เพื่อใช้ Studio</noscript></p>
 }
 
 export function Studio({ site, services }: { site: string; services: ServiceChoice[] }) {
   const ready = useHydrated()
   return <main className="studio">
     <header className="st-top"><div className="st-width st-between">
-      <div className="st-wordmark"><BookOpenText size={20} />Journal Studio</div>
+      <div className="st-wordmark"><BookOpenText size={20} />Portfolio Studio</div>
       <div className="st-actions">
         <a className="st-open" href="/th/journal" target="_blank" rel="noreferrer">ดูบล็อก<ArrowUpRight size={15} /></a>
         <DarkModeToggle locale="th" />
       </div>
     </div></header>
-    <div className="st-width">
-      <ServiceOptions value={services}>{ready ? <Session site={site} /> : <Loading />}</ServiceOptions>
+    <div className="st-session">
+      {ready ? <Session site={site} services={services} /> : <Loading />}
     </div>
   </main>
 }
 
-function Session({ site }: { site: string }) {
+function Session({ site, services }: { site: string; services: ServiceChoice[] }) {
   const [code, setCode] = useState(() => new URLSearchParams(location.hash.slice(1)).get('activate') || undefined)
   const trusted = location.origin === site || /^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(location.origin)
   const [checking, setChecking] = useState(!code && trusted)
@@ -75,9 +75,11 @@ function Session({ site }: { site: string }) {
     {expired && <p className="st-notice">หมดเวลาใช้งาน เข้าสู่ระบบเพื่อเขียนต่อ ข้อความที่กำลังแก้ไขยังอยู่ในหน้านี้</p>}
     {(!catalog || expired) && <Access code={code} onAccess={signIn} />}
     {catalog && <div hidden={expired}>
-      <Workspace site={site} catalog={catalog} update={setCatalog}
+      <ServiceOptions value={catalog.site?.published.th.services.offers ?? services}>
+        <Workspace site={site} catalog={catalog} update={setCatalog}
         expired={expireSession}
         signedOut={() => { setCatalog(undefined); setExpired(false); window.scrollTo({ top: 0, behavior: 'instant' }) }} />
+      </ServiceOptions>
     </div>}
   </>
 }

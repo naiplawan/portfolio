@@ -66,11 +66,11 @@ export function Access({ code, onAccess, changing, cancel }: Props) {
       <div className="st-cover-mark"><span>Rachaphol Plookaom</span><span>TH / EN</span></div>
     </div>
     <div className="st-login">
-      <span className="st-kicker"><LockKeyhole size={15} /> ~/journal / studio</span>
+      <span className="st-kicker"><LockKeyhole size={15} /> Portfolio Studio</span>
       <h1>{title}</h1>
-      <p>{login ? 'พื้นที่เขียนและเผยแพร่บทความสำหรับเจ้าของเว็บไซต์' :
+      <p>{login ? 'จัดการเว็บไซต์ บทความ และลูกค้า' :
         changing ? 'หลังเปลี่ยนรหัสผ่าน อุปกรณ์อื่นจะออกจากระบบ' :
-        'กำหนดรหัสผ่านสำหรับจัดการบทความบนเว็บ ใช้รหัสนี้ทุกครั้งที่กลับมา'}</p>
+        'กำหนดรหัสผ่านสำหรับจัดการเว็บไซต์ ใช้รหัสนี้ทุกครั้งที่กลับมา'}</p>
       <form onSubmit={submit} key={mode}>
         <input type="text" name="username" value="owner" readOnly hidden autoComplete="username" />
         {mode === 'activate' && !code && <label className="st-field">รหัสเปิดใช้งาน
