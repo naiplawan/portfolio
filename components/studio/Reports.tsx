@@ -2,6 +2,7 @@ import type { SeoPage } from '@/lib/studio/seo-score'
 import { useEffect, useRef, useState } from 'react'
 import { errorMessage, studioAction } from '@/lib/studio/client'
 import type { Counts } from '@/lib/studio/traffic'
+import { competingPages } from '@/lib/studio/competing'
 import type { Metrics, SearchRow } from '@/lib/studio/metrics'
 import type { Catalog } from '@/lib/studio/catalog'
 import { localPath, type Locale } from '@/lib/i18n'
@@ -111,13 +112,12 @@ export function Traffic() {
   }, [version])
   const { search, analytics } = data ?? {}
   const [query, filter] = useState('')
-  const terms = search?.terms.filter((r) => r.keys.join(' ').toLowerCase().includes(query.trim().toLowerCase())) ?? []
+  const needle = query.trim().toLowerCase()
+  const terms = search?.terms?.filter((r) => r.keys.join(' ').toLowerCase().includes(needle)) ?? []
   const candidates = terms
     .filter((row) => row.impressions >= 10 && row.position > 10 && !row.clicks)
     .sort((a, b) => b.impressions - a.impressions)
-  const competing = terms.filter((row) =>
-    terms.some((other) => row.keys[0] === other.keys[0] && row.keys[1] !== other.keys[1]),
-  )
+  const competing = competingPages(terms)
   return (
     <div>
       <h2>การเปิดหน้าเว็บ</h2>
@@ -243,22 +243,28 @@ export function Traffic() {
       )}
       {search && (
         <>
-          <Chart title="คลิกจากผลค้นหา" rows={search.days.map((r) => [r.keys[0], r.clicks])} />
-          <label className="st-field">
-            <span>ค้นหาหน้าหรือคีย์เวิร์ด</span>
-            <input value={query} onChange={(e) => filter(e.target.value)} />
-          </label>
-          <Queries rows={search.pages.filter((r) => r.keys[0].toLowerCase().includes(query.toLowerCase()))} />
-          <h3>โอกาสเพิ่มเนื้อหา · {candidates.length}</h3>
-          <p>แสดงอย่างน้อย 10 ครั้ง อันดับเฉลี่ยเกิน 10 และยังไม่มีคลิก ลองตรวจว่าหน้าปัจจุบันตอบคำถามครบหรือยัง</p>
-          <Queries rows={candidates} />
-          <h3>คำค้นที่มีหลายหน้าปรากฏ · {new Set(competing.map((r) => r.keys[0])).size}</h3>
-          <p>เปรียบเทียบเจตนาของแต่ละหน้าก่อนตัดสินใจรวมเนื้อหา</p>
-          <Queries rows={competing} />
-          <details className="cc-details">
-            <summary>คำค้นและหน้าเว็บ · สูงสุด 1,000 คู่</summary>
-            <Queries rows={terms} />
-          </details>
+          {search.days && <Chart title="คลิกจากผลค้นหา" rows={search.days.map((r) => [r.keys[0], r.clicks])} />}
+          {(search.pages || search.terms) && (
+            <label className="st-field">
+              <span>ค้นหาหน้าหรือคีย์เวิร์ด</span>
+              <input value={query} onChange={(e) => filter(e.target.value)} />
+            </label>
+          )}
+          {search.pages && <Queries rows={search.pages.filter((r) => r.keys[0].toLowerCase().includes(needle))} />}
+          {search.terms && (
+            <>
+              <h3>โอกาสเพิ่มเนื้อหา · {candidates.length}</h3>
+              <p>แสดงอย่างน้อย 10 ครั้ง อันดับเฉลี่ยเกิน 10 และยังไม่มีคลิก ลองตรวจว่าหน้าปัจจุบันตอบคำถามครบหรือยัง</p>
+              <Queries rows={candidates} />
+              <h3>คำค้นที่มีหลายหน้าปรากฏ · {new Set(competing.map((r) => r.keys[0])).size}</h3>
+              <p>เปรียบเทียบเจตนาของแต่ละหน้าก่อนตัดสินใจรวมเนื้อหา</p>
+              <Queries rows={competing} />
+              <details className="cc-details">
+                <summary>คำค้นและหน้าเว็บ · สูงสุด 1,000 คู่</summary>
+                <Queries rows={terms} />
+              </details>
+            </>
+          )}
         </>
       )}
     </div>

@@ -115,6 +115,11 @@ test('a Studio owner stages, publishes and resets search and sharing tags withou
   await row('/th/about').click()
   const title = 'ทำเว็บสองภาษา & ระบบจัดการเนื้อหา'
   const description = 'รายละเอียดสำหรับผลค้นหา'
+  const profile = async (prefix = '/th') => {
+    const response = await request.get(prefix + '/llms.txt')
+    expect(response.ok()).toBe(true)
+    return response.text()
+  }
   const social = 'ตัวอย่างเมื่อแชร์ "เรื่องของเรา"'
   const summary = 'ข้อความสำหรับโซเชียล'
   const alt = 'โมเดลดีเอ็นเอกับหลอดทดลอง'
@@ -140,6 +145,7 @@ test('a Studio owner stages, publishes and resets search and sharing tags withou
   await page.keyboard.press('Control+s')
   await expect(page.locator('.st-save')).toContainText('บันทึกร่างแล้ว')
   expect(await metadata(page, request, '/th/about')).toEqual(original)
+  expect(await profile()).not.toContain(title)
   expect((await action(pageAction)).status()).toBe(409)
 
   await open()
@@ -154,6 +160,9 @@ test('a Studio owner stages, publishes and resets search and sharing tags withou
   await expect(publishedScore).toHaveAttribute('data-score', draftScore!)
   const live = await metadata(page, request, '/th/about')
   expect(live).toMatchObject({ title, description, social, summary, alt, heading: original.heading, canonical: original.canonical })
+  expect(await profile()).toContain(title)
+  expect(await profile()).toContain(description)
+  expect(await profile('')).not.toContain(title)
   expect(live.image).toMatch(/\/social-image\/th\/[a-f0-9]{20}\/about$/)
   expect((await card(request, live.image)).equals(rendered)).toBe(true)
   expect(await metadata(page, request, '/about')).toEqual(english)
@@ -198,6 +207,7 @@ test('a Studio owner stages, publishes and resets search and sharing tags withou
   await publish()
   await expect(publishedScore).toHaveAttribute('data-score', baseline!)
   expect(await metadata(page, request, '/th/about')).toEqual(original)
+  expect(await profile()).not.toContain(title)
   expect((await request.get(new URL(uploaded.image).pathname)).status()).toBe(404)
 
   // Reuse the private image in an article. Its draft and article history must keep it alive.
@@ -237,6 +247,7 @@ test('a Studio owner stages, publishes and resets search and sharing tags withou
   await button('อัปเดตบทความ').click()
   await expect(page.locator('.st-notice')).toContainText('เผยแพร่ทั้งสองภาษาแล้ว')
   const changed = await metadata(page, request, path, id)
+  expect(await profile()).toContain(title)
   expect(changed).toMatchObject({
     title, social: title, description, summary: description, heading: article.heading, canonical: article.canonical,
     post: { headline: article.post.headline, description, image: changed.image },
