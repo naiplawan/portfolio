@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { articleSchema, isArticleLink, linkedService, localize, relatedTo } from '@/lib/journal/model'
-import { draftEntry, legacyDrafts, newEntry, serialize, validate, type Draft } from '../drafts'
+import { serialize } from '../client'
+import { draftEntry, legacyDrafts, newEntry, validate, type Draft } from '../drafts'
 
 const copy = { title: 'A test', topic: 'Topic', answer: 'An answer', summary: 'Summary',
   measurement: '', caption: '', sections: [{ heading: 'Start', body: 'Body', code: '', language: 'bash' }], links: [] }

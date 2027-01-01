@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { IntentLink } from '@/components/ui/intent-link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { ProjectPreview } from '@/components/projects/ProjectPreview'
 import type { getFeaturedProjects } from '@/lib/data/featured-projects'
@@ -10,9 +10,9 @@ export default function ProjectsSection({ locale, featured }: LocalizedProps & {
     <section id="projects" className="container-premium" aria-labelledby="work-title" data-walk="laptop">
       <div className="work-heading flex items-center justify-between gap-3 border-t border-foreground">
         <h2 id="work-title" className="pixel-label text-accent">{th ? 'ผลงานเด่น' : 'Selected work'}</h2>
-        <Link href={localPath(locale, '/projects')} className="ed-link inline-flex min-h-11 items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
+        <IntentLink href={localPath(locale, '/projects')} className="ed-link inline-flex min-h-11 items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
           {th ? 'ผลงานทั้งหมด' : 'All projects'} <ArrowUpRight size={16} aria-hidden />
-        </Link>
+        </IntentLink>
       </div>
       <ol>
         {featured.map((p, index) => {
@@ -25,7 +25,7 @@ export default function ProjectsSection({ locale, featured }: LocalizedProps & {
                   <span className="font-medium text-accent">EXP–{String(index + 1).padStart(2, '0')}</span><span className="hidden md:inline"> / </span> <span>{p.label}</span>
                 </p>
                 <h3 className="mt-2 text-[clamp(2.375rem,4vw,3.25rem)] leading-none tracking-[-0.045em]">
-                  <Link href={url} className="hover:text-accent">{p.title}</Link>
+                  <IntentLink href={url} className="hover:text-accent">{p.title}</IntentLink>
                 </h3>
               </div>
               <ProjectPreview eager={index === 0} slug={p.slug} src={p.image} title={p.title} locale={locale}
@@ -35,13 +35,13 @@ export default function ProjectsSection({ locale, featured }: LocalizedProps & {
                 <p className="text-pretty leading-relaxed text-muted-foreground">{p.description}</p>
                 <p className="mt-4 font-mono text-xs leading-relaxed text-muted-foreground">{p.technologies.slice(0, 4).join(' · ')}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 text-sm font-medium sm:gap-x-6">
-                  <Link href={url} className="ed-link inline-flex min-h-11 items-center gap-1 text-accent">
+                  <IntentLink href={url} className="ed-link inline-flex min-h-11 items-center gap-1 text-accent">
                     {th ? 'อ่านกรณีศึกษา' : 'Case study'} <ArrowRight size={16} aria-hidden />
-                  </Link>
+                  </IntentLink>
                   {demo ? (
-                    <Link href="#playground" className="ed-link inline-flex min-h-11 items-center gap-1">
+                    <a href="#playground" className="ed-link inline-flex min-h-11 items-center gap-1">
                       {th ? 'ลองคำนวณ' : 'Try the simulator'} ↓
-                    </Link>
+                    </a>
                   ) : p.liveUrl && (
                     <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="ed-link inline-flex min-h-11 items-center gap-1">
                       {th ? 'เปิดเว็บไซต์' : 'Live site'} <ArrowUpRight size={16} aria-hidden />

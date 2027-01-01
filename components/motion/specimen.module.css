@@ -1,0 +1,23 @@
+/* The router includes the 404 fallback even on successful requests. */
+@media (prefers-reduced-motion: no-preference) {
+  .bacterium { animation: swim 1.2s steps(2) infinite; }
+  .magnifier { animation: scan 5.6s steps(11) infinite; }
+  .flagellum { animation: flick 0.5s steps(1) infinite; }
+  .flagellum:last-child { animation-delay: -0.25s; }
+}
+
+@keyframes swim {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2px, -1px); }
+}
+
+/* Each 2.4s sweep pauses for 0.4s at the edge of the slide. */
+@keyframes scan {
+  0%, 92.857%, 100% { transform: translateX(0); }
+  42.857%, 50% { transform: translateX(-22px); }
+}
+
+@keyframes flick {
+  0%, 100% { visibility: visible; }
+  50% { visibility: hidden; }
+}

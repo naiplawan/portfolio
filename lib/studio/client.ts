@@ -4,7 +4,6 @@ import type { ProofRequest } from './verification'
 import type { Edit } from './catalog'
 import type { CardPreview, PageEdit, SavedImage } from '@/lib/sharing'
 import type { Locale } from '@/lib/i18n'
-import { serialize } from './drafts'
 
 export class StudioError extends Error {
   constructor(public status: number, message: string) { super(message) }
@@ -73,6 +72,10 @@ function downloadFile(fileName: string, file: Blob) {
 
 export function downloadJson(fileName: string, json: string) {
   downloadFile(fileName, new Blob([json], { type: 'application/json' }))
+}
+
+export function serialize(entry: Entry) {
+  return JSON.stringify(entry, null, 2) + '\n'
 }
 
 export function downloadEntry(slug: string, entry: Entry) {

@@ -9,9 +9,10 @@ import './seo-score.css'
 import './center.css'
 import './workspace.css'
 
-const thai = Noto_Sans_Thai({ subsets: ['thai'], variable: '--font-thai' })
+// Next can share font preload hints across layouts. Load Studio faces on use.
+const thai = Noto_Sans_Thai({ subsets: ['thai'], variable: '--font-thai', preload: false })
 const geist = Geist({ subsets: ['latin'], variable: '--font-display' })
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', preload: false })
 
 export const metadata: Metadata = {
   title: 'จัดการเว็บไซต์ · Portfolio Studio',

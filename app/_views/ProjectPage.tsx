@@ -1,6 +1,7 @@
 import { CaseWalk } from '@/components/projects/CaseWalk'
 import { liveSite } from '@/lib/journal/live'
 import Link from 'next/link'
+import { IntentLink } from '@/components/ui/intent-link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { ProjectPreview } from '@/components/projects/ProjectPreview'
@@ -47,9 +48,9 @@ export default async function ProjectPage({ slug, locale }: { slug: string; loca
         url, image: SITE_URL + p.image,
         about: { '@type': 'SoftwareSourceCode', name: p.title, codeRepository: p.githubUrl },
       }} />
-      <Link href={localPath(locale, parent.path)} className="ed-link inline-flex min-h-11 items-center gap-2 text-sm">
+      <IntentLink href={localPath(locale, parent.path)} className="ed-link inline-flex min-h-11 items-center gap-2 text-sm">
         <ArrowLeft size={16} aria-hidden /> {parent.name}
-      </Link>
+      </IntentLink>
       <header className="mb-9 mt-6 border-t border-foreground pt-4">
         <p className="font-mono text-sm text-accent">{p.label} / {p.completedYear}</p>
         <h1 className="my-4 text-[clamp(3rem,7vw,5rem)] leading-none">{p.title}</h1>
@@ -85,9 +86,9 @@ export default async function ProjectPage({ slug, locale }: { slug: string; loca
           {service.title} <ArrowUpRight size={16} aria-hidden />
         </Link>}
         {projects.length > 1 &&
-          <Link href={localPath(locale, '/projects/' + next.slug)} className="ed-link inline-flex min-h-11 items-center gap-2">
+          <IntentLink href={localPath(locale, '/projects/' + next.slug)} className="ed-link inline-flex min-h-11 items-center gap-2">
             {th ? 'ถัดไป' : 'Next'} · {next.title} <ArrowRight aria-hidden size={16} />
-          </Link>}
+          </IntentLink>}
       </div>
     </article>
   )

@@ -2,16 +2,11 @@
 
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import { useGSAP } from '@gsap/react'
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, ScrambleTextPlugin)
+gsap.registerPlugin(useGSAP, ScrollTrigger)
 
-/**
- * Media query every motion asset runs under. Without it (reduced motion, or no JS)
- * the server-rendered final frame stays on screen.
- */
-export const MOTION_OK = '(prefers-reduced-motion: no-preference)'
+export { MOTION_OK } from './media'
 
 /** Frame-by-frame easing for the 8-bit look. */
 export const stepped = (frames: number) => `steps(${frames})`

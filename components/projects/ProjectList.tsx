@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { IntentLink } from '@/components/ui/intent-link'
 import { ArrowUpRight } from 'lucide-react'
 import { RevealRows } from '@/components/motion/RevealRows'
 import { PixelSprite } from '@/components/pixel/PixelSprite'
@@ -81,9 +81,9 @@ function ProjectRow({ project, index, locale }: { project: Project & { slug?: st
               </span>
             )}
             {project.slug && (
-              <Link href={localPath(locale, '/projects/' + project.slug)} className="ed-link text-accent">
+              <IntentLink href={localPath(locale, '/projects/' + project.slug)} className="ed-link text-accent">
                 {th ? 'อ่านกรณีศึกษา' : 'Case study'}
-              </Link>
+              </IntentLink>
             )}
             <a
               href={project.githubUrl}

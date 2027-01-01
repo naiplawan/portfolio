@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { Fragment, useRef } from 'react'
 import { MOTION_OK, gsap, useGSAP } from './gsap'
 
 const COLUMNS = 160
@@ -82,7 +82,7 @@ export function DnaDivider() {
         {Array.from({ length: COLUMNS }, (_, column) => {
           const dy = offset(column, 0)
           return (
-            <g key={column}>
+            <Fragment key={column}>
               {column % 4 === 0 && Math.abs(dy) > 1 && (
                 <rect
                   className="rung px-m"
@@ -94,7 +94,7 @@ export function DnaDivider() {
               )}
               <rect className="strand-a px-l" x={column} y={MID - dy} width={1} height={1} />
               <rect className="strand-b px-m" x={column} y={MID + dy} width={1} height={1} />
-            </g>
+            </Fragment>
           )
         })}
       </svg>

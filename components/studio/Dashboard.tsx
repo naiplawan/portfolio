@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import {
   ArrowRight,
   CalendarClock,
@@ -71,6 +72,10 @@ export function Dashboard({ catalog, articles, go, edit, resume, create, drafts,
   return (
     <div className="desk-dashboard">
       <section className="desk-hero">
+        <div className="desk-hero-art" aria-hidden>
+          <Image src="/assets/lab/lab-dark.webp" alt="" fill sizes="(max-width: 670px) 42vw, 420px"
+            className="object-contain" loading="eager" fetchPriority="high" />
+        </div>
         <div>
           <p>
             {new Date().toLocaleDateString('th-TH', {

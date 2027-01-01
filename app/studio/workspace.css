@@ -393,21 +393,19 @@
   padding: clamp(1.4rem, 3vw, 3.2rem);
   border-radius: 18px;
 }
-.desk-hero::before,
-.desk-hero::after {
+.desk-hero::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-}
-.desk-hero::before {
   background:
     radial-gradient(circle at 76% 52%, #72b79333, transparent 38%),
     radial-gradient(#c6f4d838 0.9px, transparent 1px) 0 0/15px 15px;
   mask-image: linear-gradient(110deg, transparent 10%, black 86%);
 }
-.desk-hero::after {
-  background: url('/assets/lab/lab-dark.webp') center/contain no-repeat;
+.desk-hero-art {
+  position: absolute;
+  z-index: -1;
   inset: -7% 4% -7% 50%;
 }
 .desk-hero h1 {
@@ -899,7 +897,7 @@
   .desk .st-toolbar {
     position: static;
   }
-  .desk-hero::after {
+  .desk-hero-art {
     right: 0;
   }
 }
@@ -1037,8 +1035,7 @@
   .desk-grid {
     gap: 1rem;
   }
-  .desk-hero::after {
-    background-image: url('/assets/lab/lab-mobile-dark.webp');
+  .desk-hero-art {
     inset: 0 0 28% 58%;
   }
   .desk-hero p {
@@ -1171,7 +1168,7 @@
   .desk-hero .st-button svg {
     display: none;
   }
-  .desk-hero::after {
+  .desk-hero-art {
     left: 62%;
   }
 }

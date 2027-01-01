@@ -30,7 +30,7 @@ const silkscreen = Silkscreen({
   subsets: ['latin'],
   variable: '--font-pixel',
   display: 'swap',
-  preload: true,
+  preload: false,
   weight: ['400'],
 })
 
@@ -38,7 +38,7 @@ const inter = Inter({
   subsets: ['latin'],
   variable: '--font-body',
   display: 'swap',
-  preload: true,
+  preload: false,
   weight: ['400', '500', '600'],
 })
 
@@ -47,7 +47,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-mono',
   display: 'swap',
   preload: false,
-  weight: ['400', '500'],
+  weight: ['400', '500', '600'],
 })
 
 const thai = Noto_Sans_Thai({

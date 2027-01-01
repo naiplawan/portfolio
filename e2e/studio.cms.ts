@@ -41,6 +41,18 @@ test('deployed card and preview renderers include the relevant fonts and illustr
   }
 })
 
+test('the Studio cover can render before session validation without granting access', async ({ page, request, baseURL }) => {
+  const anonymous = await request.get('/studio')
+  expect(anonymous.headers()['cache-control']).toContain('no-store')
+  expect(await anonymous.text()).toContain('class="st-cover"')
+  await page.context().addCookies([{ name: 'journal-sandbox', value: 'expired', url: baseURL!, httpOnly: true }])
+  const response = await page.goto('/studio')
+  expect(await response!.text()).not.toContain('class="st-cover"')
+  await expect(button(page, 'เข้าสู่ระบบ')).toBeVisible()
+  await expect(page.locator('.st-cover')).toBeVisible()
+  await expect(button(page, 'เขียนบทความ')).toHaveCount(0)
+})
+
 test('an owner activates once, saves across devices, publishes, versions, hides and restores without a build', async ({ page, browser, request, baseURL }) => {
   const api = '/api/studio'
   const headers = { Origin: baseURL!, 'X-Journal-Studio': '1', 'Sec-Fetch-Site': 'same-origin' }

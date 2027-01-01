@@ -77,6 +77,24 @@ test('legacy privacy links serve the same bilingual document', async ({ request 
   }
 })
 
+test('case studies wait for intent and prefetch the focused project before navigation', async ({ page }) => {
+  const path = '/projects/perd-wai'
+  const requested = new Set<string>()
+  page.on('request', request => {
+    const url = new URL(request.url())
+    if (url.pathname.startsWith('/projects/') && request.headers().rsc) requested.add(url.pathname)
+  })
+  await page.goto('/projects', { waitUntil: 'networkidle' })
+  const story = page.getByRole('navigation', { name: 'Case studies' }).locator(`a[href="${path}"]`)
+  await expect(story).toBeVisible()
+  expect(requested.size).toBe(0)
+  await story.focus()
+  await expect.poll(() => [...requested]).toEqual([path])
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(path)
+  await expect(page.locator('main h1')).toBeVisible()
+})
+
 test('first Tab exposes the skip link above the fixed header', async ({ page }) => {
   await page.goto('/')
   await page.locator('nav button[aria-label]').waitFor()

@@ -1,13 +1,23 @@
+import Image from 'next/image'
 import type { Article } from '@/lib/journal/model'
 
 type Visual = Article['visual']
 
 /** Pure SVG and prerendered posters keep the index independent of WebGL. */
-export function Illustration({ visual, className = '' }: { visual: Visual; className?: string }) {
+export function Illustration({ visual, className = '', thumbnail = false }: {
+  visual: Visual; className?: string; thumbnail?: boolean
+}) {
+  const sizes = thumbnail ? 'auto, (max-width: 680px) 80px, 212px' : 'auto, (max-width: 680px) 320px, 540px'
   return (
     <div aria-hidden className={'j-illustration ' + className} data-visual={visual}>
       {['lab', 'dna', 'terminal'].includes(visual)
-        ? <div className="j-poster" />
+        ? <div className="j-poster" style={{ backgroundImage: 'none' }}>
+          {/* Native lazy loading skips the hidden theme. Auto sizes to each card and Studio preview. */}
+          <Image src={`/assets/lab/${visual}.webp`} alt="" fill sizes={sizes}
+            loading="lazy" className="object-contain dark:hidden" />
+          <Image src={`/assets/lab/${visual}-dark.webp`} alt="" fill sizes={sizes}
+            loading="lazy" className="hidden object-contain dark:block" />
+        </div>
         : <svg viewBox="0 0 100 76" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round">
           <path d="M9 63h82" opacity=".25" />
           <g stroke="var(--leaf)" strokeWidth="2"><path d="M14 16v10m-5-5h10m68 20v8m-4-4h8M78 8v6m-3-3h6" /></g>
