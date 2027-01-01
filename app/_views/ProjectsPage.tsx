@@ -1,6 +1,6 @@
 import { photoPath } from '@/lib/data/featured-projects'
 import { liveSite } from '@/lib/journal/live'
-import Link from 'next/link'
+import { IntentLink } from '@/components/ui/intent-link'
 import { ArrowUpRight } from 'lucide-react'
 import { ProjectList } from '@/components/projects/ProjectList'
 import { PageStructuredData, BreadcrumbStructuredData, ProjectsStructuredData } from '@/components/seo/structured-data'
@@ -46,9 +46,9 @@ export default async function ProjectsPage({ locale = 'en' }: { locale?: Locale 
         <nav aria-label={th ? 'กรณีศึกษา' : 'Case studies'} className="mb-10 mt-6 flex flex-wrap items-center gap-x-6 gap-y-1">
           <p className="section-label">{th ? 'กรณีศึกษา' : 'Case studies'}</p>
           {stories.map(p => (
-            <Link key={p.slug} href={localPath(locale, '/projects/' + p.slug)} className="ed-link inline-flex min-h-11 items-center gap-1 text-sm">
+            <IntentLink key={p.slug} href={localPath(locale, '/projects/' + p.slug)} className="ed-link inline-flex min-h-11 items-center gap-1 text-sm">
               {p.title} <ArrowUpRight aria-hidden size={15} />
-            </Link>
+            </IntentLink>
           ))}
         </nav>
       )}

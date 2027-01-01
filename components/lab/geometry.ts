@@ -32,6 +32,33 @@ export function part(parent: Group, at: Point = [0, 0, 0], yaw = 0) {
 const matte = () => new MeshPhongMaterial({ vertexColors: true, shininess: 5, specular: 0x454545 })
 const up = new Vector3(0, 1, 0)
 
+/** Solid blocks need neither UV seams nor a separate vertex for every triangle. */
+function blockGeometry(size: Point, bevel: number, finish: Finish) {
+  if (bevel < 0.02) return new BoxGeometry(...size)
+  const segments = bevel > 0.09 ? 2 : 1
+  if (typeof finish !== 'string') return new RoundedBoxGeometry(...size, segments, bevel)
+
+  // The central cell spans each flat side. Project the surrounding grid
+  // onto the rounded edges and corners of the inset box.
+  const cells = 2 * segments + 1
+  const geometry = new BoxGeometry(1, 1, 1, cells, cells, cells)
+  const { position, normal } = geometry.attributes
+  const radius = Math.min(bevel, Math.min(...size) / 2)
+  const core = new Vector3(...size).multiplyScalar(0.5).subScalar(radius)
+  const half = 0.5 / cells
+  const corner = new Vector3()
+  const direction = new Vector3()
+  for (let i = 0; i < position.count; i++) {
+    direction.fromBufferAttribute(position, i)
+    corner.copy(direction).clampScalar(-half, half)
+    direction.sub(corner).normalize()
+    corner.multiplyScalar(1 / half).multiply(core).addScaledVector(direction, radius)
+    position.setXYZ(i, corner.x, corner.y, corner.z)
+    normal.setXYZ(i, direction.x, direction.y, direction.z)
+  }
+  return geometry
+}
+
 /** Geometry and materials are local to one viewer and disposed on unmount. */
 export class Workshop {
   private clay = matte()
@@ -46,6 +73,8 @@ export class Workshop {
     let material
     if (typeof finish === 'string') {
       material = glossy ? this.enamel : this.clay
+      // Clay and enamel only use vertex colors. Keep UVs on custom materials.
+      geometry.deleteAttribute('uv')
       const shade = new Color(finish)
       const colors = new Float32Array(geometry.getAttribute('position').count * 3)
       for (let i = 0; i < colors.length; i += 3) shade.toArray(colors, i)
@@ -59,10 +88,7 @@ export class Workshop {
   }
 
   block(parent: Group, p: Point, size: Point, finish: Finish, bevel = 0.03, glossy = false) {
-    const geometry = bevel >= 0.02
-      ? new RoundedBoxGeometry(...size, bevel > 0.09 ? 2 : 1, bevel)
-      : new BoxGeometry(...size)
-    return this.mesh(parent, geometry, p, finish, glossy)
+    return this.mesh(parent, blockGeometry(size, bevel, finish), p, finish, glossy)
   }
 
   ball(parent: Group, p: Point, radius: number, finish: Finish) {
@@ -145,11 +171,17 @@ export function batch(root: Group, moving: Object3D[]) {
     const toLocal = joint.matrixWorld.clone().invert()
     for (const [material, pieces] of byFinish) {
       if (pieces.length < 2) continue
+      // Three requires a consistent index layout. Give expanded shapes (e.g.
+      // rounded boxes) an identity index instead of duplicating every other vertex.
+      const indexed = pieces.some(piece => piece.geometry.index !== null)
       const geometries = pieces.map(piece => {
         const local = piece.matrixWorld.clone().premultiply(toLocal)
         const geometry = piece.geometry.applyMatrix4(local)
         piece.removeFromParent()
-        return geometry.index ? geometry.toNonIndexed() : geometry
+        if (indexed && !geometry.index) {
+          geometry.setIndex(Array.from({ length: geometry.getAttribute('position').count }, (_, i) => i))
+        }
+        return geometry
       })
       const merged = new Mesh(mergeGeometries(geometries), material)
       merged.castShadow = merged.receiveShadow = pieces[0].castShadow

@@ -1,6 +1,7 @@
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import dynamic from 'next/dynamic'
 import { Navigation } from './Navigation'
+import { ServiceOptions, type ServiceChoice } from './ServiceOptions'
 import type { View } from './navigationState'
 import { Dashboard } from './Dashboard'
 import type { SeoPage } from '@/lib/studio/seo-score'
@@ -27,6 +28,7 @@ const SharingLibrary = dynamic(() => import('./SharingLibrary').then(module => m
 
 type Props = {
   catalog: Catalog
+  services: ServiceChoice[]
   site: string
   update: Dispatch<SetStateAction<Catalog | undefined>>
   expired: () => void
@@ -52,7 +54,7 @@ function when(value: string) {
   })
 }
 
-export function Workspace({ catalog, site, update, expired, signedOut }: Props) {
+export function Workspace({ catalog, services, site, update, expired, signedOut }: Props) {
   const [folder, setFolder] = useState<Folder>('published')
   const [active, setActive] = useState<{ draft: Draft; imported: boolean }>()
   const [query, setQuery] = useState('')
@@ -301,10 +303,12 @@ export function Workspace({ catalog, site, update, expired, signedOut }: Props) 
       {!results.length && <p className="st-blank">{query ? 'ไม่พบบทความที่ตรงกับคำค้น' : 'ไม่มีบทความในรายการนี้'}</p>}
     </div>
   }
-  return <Navigation view={view} guard={guard} busy={busy} catalog={catalog} go={go} editing={!!active}
-    newPost={create} edit={item => navigate('posts', () => edit(item))}
-    account={() => navigate('posts', () => setSettings(true))}
-    logout={() => navigate('posts', () => void refresh(true))}>
-    <SeoProvider key={view + visit} catalog={catalog} expired={expired}>{content()}</SeoProvider>
-  </Navigation>
+  return <ServiceOptions value={catalog.site?.published.th.services.offers ?? services}>
+    <Navigation view={view} guard={guard} busy={busy} catalog={catalog} go={go} editing={!!active}
+      newPost={create} edit={item => navigate('posts', () => edit(item))}
+      account={() => navigate('posts', () => setSettings(true))}
+      logout={() => navigate('posts', () => void refresh(true))}>
+      <SeoProvider key={view + visit} catalog={catalog} expired={expired}>{content()}</SeoProvider>
+    </Navigation>
+  </ServiceOptions>
 }

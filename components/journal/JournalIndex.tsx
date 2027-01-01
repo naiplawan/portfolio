@@ -34,7 +34,7 @@ function update(key?: string, value?: string) {
 function Post({ post, locale, featured }: { post: Summary; locale: Locale; featured?: boolean }) {
   const th = locale === 'th'
   return <Link prefetch={false} className={featured ? 'j-feature' : 'j-result'} href={localPath(locale, '/journal/' + post.slug)}>
-    <Illustration visual={post.visual} />
+    <Illustration visual={post.visual} thumbnail={!featured} />
     <div className="j-details">
       <div className="j-meta">
         <span>{featured ? (th ? 'บทความแนะนำ' : 'Featured') : categories[post.category][locale]}</span>

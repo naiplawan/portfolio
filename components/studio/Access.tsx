@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowRight, Eye, EyeOff, KeyRound, LockKeyhole } from 'lucide-react'
 import { Illustration } from '@/components/journal/Illustration'
 import { errorMessage, studioAction } from '@/lib/studio/client'
@@ -29,7 +29,17 @@ function Secret({ label, name, current = false, hint }: {
   </div>
 }
 
-export function Access({ code, onAccess, changing, cancel }: Props) {
+export function Access({ loading, ...props }: Props & { loading?: ReactNode }) {
+  return <div className="st-access">
+    <div className="st-cover" aria-hidden>
+      <Illustration visual="lab" />
+      <div className="st-cover-mark"><span>Rachaphol Plookaom</span><span>TH / EN</span></div>
+    </div>
+    <div className="st-login">{loading ?? <AccessForm {...props} />}</div>
+  </div>
+}
+
+function AccessForm({ code, onAccess, changing, cancel }: Props) {
   const [mode, setMode] = useState<AccessMode>(changing ? 'changePassword' : code ? 'activate' : 'login')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -60,37 +70,31 @@ export function Access({ code, onAccess, changing, cancel }: Props) {
     finally { setPending(false) }
   }
 
-  return <div className="st-access">
-    <div className="st-cover" aria-hidden>
-      <Illustration visual="lab" />
-      <div className="st-cover-mark"><span>Rachaphol Plookaom</span><span>TH / EN</span></div>
-    </div>
-    <div className="st-login">
-      <span className="st-kicker"><LockKeyhole size={15} /> Portfolio Studio</span>
-      <h1>{title}</h1>
-      <p>{login ? 'จัดการเว็บไซต์ บทความ และลูกค้า' :
-        changing ? 'หลังเปลี่ยนรหัสผ่าน อุปกรณ์อื่นจะออกจากระบบ' :
-        'กำหนดรหัสผ่านสำหรับจัดการเว็บไซต์ ใช้รหัสนี้ทุกครั้งที่กลับมา'}</p>
-      <form onSubmit={submit} key={mode}>
-        <input type="text" name="username" value="owner" readOnly hidden autoComplete="username" />
-        {mode === 'activate' && !code && <label className="st-field">รหัสเปิดใช้งาน
-          <input required name="code" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={50} />
-          <small>ดูรหัสในไฟล์ Activate.html ของเจ้าของเว็บไซต์</small>
-        </label>}
-        {changing && <Secret name="current" label="รหัสผ่านปัจจุบัน" current />}
-        <Secret name="password" label={login ? 'รหัสผ่าน' : 'รหัสผ่านใหม่'} current={login}
-          hint={login ? undefined : 'ใช้ประโยคหรือรหัสผ่านยาวอย่างน้อย 15 ตัวอักษร'} />
-        {!login && <Secret name="confirm" label="ยืนยันรหัสผ่านใหม่" />}
-        {error && <p className="st-error" role="alert">{error}</p>}
-        <button className="st-button st-primary" disabled={pending}>
-          {pending ? 'กำลังตรวจสอบ…' : login ? 'เข้าสู่ระบบ' : 'บันทึกรหัสผ่าน'} <ArrowRight size={18} />
-        </button>
-      </form>
-      <button className="st-text" disabled={pending} onClick={() => {
-        if (changing) return cancel?.()
-        setMode(login ? 'activate' : 'login')
-        setError('')
-      }}><KeyRound size={15} />{changing ? 'ยกเลิก' : login ? 'ตั้งรหัสผ่านครั้งแรก' : 'กลับไปเข้าสู่ระบบ'}</button>
-    </div>
-  </div>
+  return <>
+    <span className="st-kicker"><LockKeyhole size={15} /> Portfolio Studio</span>
+    <h1>{title}</h1>
+    <p>{login ? 'จัดการเว็บไซต์ บทความ และลูกค้า' :
+      changing ? 'หลังเปลี่ยนรหัสผ่าน อุปกรณ์อื่นจะออกจากระบบ' :
+      'กำหนดรหัสผ่านสำหรับจัดการเว็บไซต์ ใช้รหัสนี้ทุกครั้งที่กลับมา'}</p>
+    <form onSubmit={submit} key={mode}>
+      <input type="text" name="username" value="owner" readOnly hidden autoComplete="username" />
+      {mode === 'activate' && !code && <label className="st-field">รหัสเปิดใช้งาน
+        <input required name="code" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={50} />
+        <small>ดูรหัสในไฟล์ Activate.html ของเจ้าของเว็บไซต์</small>
+      </label>}
+      {changing && <Secret name="current" label="รหัสผ่านปัจจุบัน" current />}
+      <Secret name="password" label={login ? 'รหัสผ่าน' : 'รหัสผ่านใหม่'} current={login}
+        hint={login ? undefined : 'ใช้ประโยคหรือรหัสผ่านยาวอย่างน้อย 15 ตัวอักษร'} />
+      {!login && <Secret name="confirm" label="ยืนยันรหัสผ่านใหม่" />}
+      {error && <p className="st-error" role="alert">{error}</p>}
+      <button className="st-button st-primary" disabled={pending}>
+        {pending ? 'กำลังตรวจสอบ…' : login ? 'เข้าสู่ระบบ' : 'บันทึกรหัสผ่าน'} <ArrowRight size={18} />
+      </button>
+    </form>
+    <button className="st-text" disabled={pending} onClick={() => {
+      if (changing) return cancel?.()
+      setMode(login ? 'activate' : 'login')
+      setError('')
+    }}><KeyRound size={15} />{changing ? 'ยกเลิก' : login ? 'ตั้งรหัสผ่านครั้งแรก' : 'กลับไปเข้าสู่ระบบ'}</button>
+  </>
 }

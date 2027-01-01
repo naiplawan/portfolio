@@ -38,9 +38,9 @@ export default function DeveloperHero({ locale, site }: LocalizedProps & { site?
         </p>
 
         <div className="intro-links">
-          <Link href="#projects" className="primary-link">
+          <a href="#projects" className="primary-link">
             {th ? 'ดูผลงาน' : 'View work'} <ArrowDown aria-hidden />
-          </Link>
+          </a>
           <Link href={localPath(locale, '/contact')} className="ed-link">
             {th ? 'ติดต่อผม' : 'Get in touch'} <ArrowUpRight aria-hidden />
           </Link>

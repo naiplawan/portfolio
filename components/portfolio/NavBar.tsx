@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import Link from 'next/link';
+import { IntentLink } from '@/components/ui/intent-link';
 import { usePathname } from 'next/navigation';
 import { useHydrated } from '@/components/ui/use-hydrated';
 import { DarkModeToggle } from '@/components/ui/dark-mode-toggle';
@@ -109,7 +109,7 @@ function NavBar({ locale = 'en', email = SOCIAL_LINKS.email }: { locale?: Locale
         aria-label={th ? 'เมนูหลัก' : 'Main navigation'}
       >
         <div className="container-premium flex h-14 items-center justify-between">
-          <Link
+          <IntentLink
             href={localPath(locale, '/')}
             aria-label={PROFESSIONAL_INFO.name}
             className="brand min-w-0 truncate font-mono text-xs font-medium tracking-tight text-foreground min-[375px]:text-sm"
@@ -117,14 +117,14 @@ function NavBar({ locale = 'en', email = SOCIAL_LINKS.email }: { locale?: Locale
           >
             <span className="text-[hsl(var(--accent))]" aria-hidden="true">~/</span>
             {FIRST_NAME}<span className="surname">{PROFESSIONAL_INFO.name.slice(FIRST_NAME.length)}</span>
-          </Link>
+          </IntentLink>
           {pathname === localPath(locale, '/') && <SectionGuide locale={locale} />}
 
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <ul ref={desktopLinksRef} className="hidden items-center gap-4 md:flex lg:gap-6">
               {navItems.map((item) => (
                 <li key={item.href}>
-                  <Link
+                  <IntentLink
                     href={item.href}
                     aria-current={isActiveRoute(item.href) ? 'page' : undefined}
                     className={cn(
@@ -135,7 +135,7 @@ function NavBar({ locale = 'en', email = SOCIAL_LINKS.email }: { locale?: Locale
                     )}
                   >
                     {item.label}
-                  </Link>
+                  </IntentLink>
                 </li>
               ))}
             </ul>
@@ -174,9 +174,9 @@ function NavBar({ locale = 'en', email = SOCIAL_LINKS.email }: { locale?: Locale
                 <ul className="absolute right-0 top-full min-w-40 border bg-background p-2">
                   {navItems.map(({ href, label }) => (
                     <li key={href}>
-                      <Link href={href} className="block p-3" aria-current={isActiveRoute(href) ? 'page' : undefined}>
+                      <IntentLink href={href} className="block p-3" aria-current={isActiveRoute(href) ? 'page' : undefined}>
                         {label}
-                      </Link>
+                      </IntentLink>
                     </li>
                   ))}
                 </ul>
@@ -208,7 +208,7 @@ function NavBar({ locale = 'en', email = SOCIAL_LINKS.email }: { locale?: Locale
           <ul className="container-premium flex-1 pt-6">
             {navItems.map((item, index) => (
               <li key={item.href} className="border-b border-[hsl(var(--rule))]">
-                <Link
+                <IntentLink
                   href={item.href}
                   onClick={() => setIsOpen(false)}
                   aria-current={isActiveRoute(item.href) ? 'page' : undefined}
@@ -223,7 +223,7 @@ function NavBar({ locale = 'en', email = SOCIAL_LINKS.email }: { locale?: Locale
                   >
                     {item.label}
                   </span>
-                </Link>
+                </IntentLink>
               </li>
             ))}
           </ul>

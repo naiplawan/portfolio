@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { MOTION_OK } from './gsap'
+import { MOTION_OK } from './media'
 
 interface RevealRowsProps {
   children: React.ReactNode

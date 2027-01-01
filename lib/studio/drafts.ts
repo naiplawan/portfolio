@@ -122,10 +122,6 @@ export function validate(item: Draft, articles: Document[]) {
     notes: result.success && !issues.length ? searchNotes(slug, result.data, articles) : [] }
 }
 
-export function serialize(entry: Entry) {
-  return JSON.stringify(entry, null, 2) + '\n'
-}
-
 export const coverLabels: Record<keyof typeof visuals, string> = {
   lab: 'แล็บ 3D', dna: 'ดีเอ็นเอ', terminal: 'คอมพิวเตอร์', window: 'เบราว์เซอร์', budget: 'เครื่องคิดเลข',
   stack: 'ชั้นข้อมูล', chart: 'กราฟ', globe: 'โลก', bio: 'กล้องจุลทรรศน์', build: 'ขั้นตอน CI/CD',
