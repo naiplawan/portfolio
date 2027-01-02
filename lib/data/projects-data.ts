@@ -15,7 +15,12 @@ export function applyProjectOverrides(projects: readonly Project[], locale: Loca
     : undefined;
   const corrections = new Map(PROJECT_OVERRIDES.items.map((item) => [`${owner}/${item.repo}`, item]));
 
-  return projects.map((project) => {
+  const visible = projects.filter((project) => {
+    const key = repositoryKey(project.githubUrl);
+    return curated.has(key) || !corrections.get(key)?.hidden;
+  });
+
+  return visible.map((project) => {
     const key = repositoryKey(project.githubUrl);
     const study = curated.get(key);
     if (study) {

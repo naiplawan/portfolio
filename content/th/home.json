@@ -1,16 +1,16 @@
 {
   "headline": [
     {
-      "word": "เว็บและแอป",
+      "word": "นักพัฒนา Frontend",
       "accent": false
     },
     {
-      "word": "ที่มี AI ช่วยงาน",
+      "word": "ที่มาจากสายชีวะ",
       "accent": true
     }
   ],
-  "lead": "ผม {{firstName}} นักพัฒนาในกรุงเทพฯ รับทำเว็บไซต์ เว็บแอป และแอปมือถือให้ธุรกิจขนาดเล็ก พร้อม AI ที่ช่วยทำงานซ้ำๆ แทนทีม",
-  "detail": "เปิดรับงานฟรีแลนซ์และงานประจำ · Landing page เริ่มต้น ฿5,000",
+  "lead": "ผม {{firstName}} นักพัฒนา Frontend ในกรุงเทพฯ ทำหน้าเว็บและแอปมือถือด้วย React, Next.js และ Flutter และเคยทำงาน Full-stack มาก่อน",
+  "detail": "ตอนนี้เป็น Frontend Developer ที่ Unixdev · กรุงเทพฯ",
   "config": [
     {
       "key": "role",
@@ -30,7 +30,7 @@
     },
     {
       "key": "open_to",
-      "value": "\"ฟรีแลนซ์และงานประจำ\""
+      "value": "\"งานฟรีแลนซ์\""
     }
   ],
   "capabilities": [

@@ -9,6 +9,9 @@ export const SOCIAL_LINKS = {
   linkedin: SITE.linkedin,
   facebook: SITE.facebook,
   email: SITE.email,
+  x: SITE.x ?? '',
+  instagram: SITE.instagram ?? '',
+  threads: SITE.threads ?? '',
   /** Empty until a LINE add-friend link is set in Site & contact. */
   line: SITE.line ?? '',
 } as const;

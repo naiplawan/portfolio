@@ -32,6 +32,9 @@ export const siteSchema = z.object({
   github: webUrl.regex(PROFILE_PATTERN),
   linkedin: webUrl,
   facebook: webUrl,
+  x: webUrl.optional(),
+  instagram: webUrl.optional(),
+  threads: webUrl.optional(),
   /** LINE add-friend link. Leave empty to hide the LINE button. */
   line: z.union([webUrl.regex(LINE_PATTERN), z.literal('')]).optional(),
 })
@@ -144,6 +147,7 @@ export const projectOverridesSchema = z.object({
       repo: repositoryName,
       title: z.string(),
       description: z.string(),
+      hidden: z.boolean().optional(),
       liveUrl: liveUrlOverrideSchema,
     })
   ).refine(uniqueRepos, {

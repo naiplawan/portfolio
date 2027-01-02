@@ -2,7 +2,7 @@
   "personSummary": "Rachaphol Plookaom is a Bangkok-based frontend developer at Unixdev Co., Ltd. who moved into software from biology: a B.Sc. in Biological Sciences from Mahidol University, then the TechUp coding bootcamp in 2023.",
   "homeTitle": "Rachaphol Plookaom | Frontend Developer in Bangkok",
   "defaultTitle": "Rachaphol Plookaom — Frontend Developer",
-  "defaultDescription": "Bangkok frontend developer building business websites and web apps with React, Next.js and TypeScript. Explore projects, services and engineering notes.",
+  "defaultDescription": "Bangkok frontend developer building web and mobile interfaces with React, Next.js and Flutter. Explore projects, services and engineering notes.",
   "socialDescription": "Biologist turned frontend developer in Bangkok, building fast, accessible web and mobile products.",
   "keywords": [
     "frontend developer",
@@ -62,7 +62,7 @@
     {
       "path": "/contact",
       "title": "Contact a Bangkok frontend developer",
-      "description": "Discuss a freelance website, web app or full-time role with Rachaphol Plookaom in Bangkok. Send a brief by email or use the contact form."
+      "description": "Discuss a freelance website or web app with Rachaphol Plookaom in Bangkok. Send a brief by email or use the contact form."
     },
     {
       "path": "/journal",
