@@ -18,7 +18,8 @@ export const PERSON_SUMMARY = SEO.personSummary;
 
 export const KNOWS_ABOUT = SEO.knowsAbout;
 
-export const SAME_AS = [SOCIAL_LINKS.github, SOCIAL_LINKS.linkedin, SOCIAL_LINKS.facebook];
+const OTHER_PROFILES = [SOCIAL_LINKS.x, SOCIAL_LINKS.instagram, SOCIAL_LINKS.threads].filter(Boolean);
+export const SAME_AS = [SOCIAL_LINKS.github, SOCIAL_LINKS.linkedin, SOCIAL_LINKS.facebook, ...OTHER_PROFILES];
 
 export function alternates(path: string, locale: Locale) {
   return {
@@ -103,7 +104,7 @@ export function siteGraph(locale: Locale = 'en', site?: import('./studio/control
           },
         }),
         knowsAbout: contentFor(locale).seo.knowsAbout,
-        sameAs: site ? [SOCIAL_LINKS.github, site.contact.linkedin, site.contact.facebook] : SAME_AS,
+        sameAs: site ? [SOCIAL_LINKS.github, site.contact.linkedin, site.contact.facebook, ...OTHER_PROFILES] : SAME_AS,
       },
       {
         '@type': 'Organization',

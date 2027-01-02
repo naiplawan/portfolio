@@ -91,6 +91,9 @@ const singletons = {
       }),
       linkedin: fields.url({ label: 'LinkedIn URL', validation: { isRequired: true } }),
       facebook: fields.url({ label: 'Facebook URL', validation: { isRequired: true } }),
+      x: fields.url({ label: 'X URL' }),
+      instagram: fields.url({ label: 'Instagram URL' }),
+      threads: fields.url({ label: 'Threads URL' }),
       line: fields.text({
         label: 'LINE add-friend link',
         description: 'A https://line.me/… or https://lin.ee/… link. Leave empty to hide the LINE button.',
@@ -357,6 +360,7 @@ const singletons = {
       items: fields.array(
         fields.object({
           repo: repositoryName,
+          hidden: fields.checkbox({ label: 'Hide from the Projects page' }),
           title: fields.text({ label: 'Title', description: 'Leave empty to keep the repository name.' }),
           description: fields.text({
             label: 'Description',

@@ -6,6 +6,8 @@ function Footer({ locale = 'en', contact }: { locale?: Locale; contact?: Contact
   const links = [
     { label: 'GitHub', href: SOCIAL_LINKS.github, external: true },
     { label: 'LinkedIn', href: (contact?.linkedin ?? SOCIAL_LINKS.linkedin), external: true },
+    ...([['X', SOCIAL_LINKS.x], ['Instagram', SOCIAL_LINKS.instagram], ['Threads', SOCIAL_LINKS.threads]] as const)
+      .filter(([, href]) => href).map(([label, href]) => ({ label, href, external: true })),
     { label: 'Email', href: `mailto:${(contact?.email ?? SOCIAL_LINKS.email)}`, external: false },
   ];
   const year = new Date().getFullYear();

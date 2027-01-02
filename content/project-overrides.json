@@ -3,6 +3,7 @@
   "items": [
     {
       "repo": "layer-3d",
+      "hidden": false,
       "title": "Layer 3D",
       "description": "Website for Layer, a Bangkok 3D-printing service: prototypes, finished parts and small production runs, quoted over LINE in about 10 minutes.",
       "liveUrl": {
@@ -12,6 +13,7 @@
     },
     {
       "repo": "rob-ban",
+      "hidden": false,
       "title": "Rob Baan",
       "description": "Rob Baan (รอบบ้าน): a wildlife dex for Bangkok's public parks. Spot the animals and plants around you and collect them like a field guide.",
       "liveUrl": {
@@ -21,6 +23,7 @@
     },
     {
       "repo": "kiddugorn-backend",
+      "hidden": true,
       "title": "",
       "description": "",
       "liveUrl": {
@@ -30,6 +33,7 @@
     },
     {
       "repo": "to-do-list-next-js",
+      "hidden": true,
       "title": "",
       "description": "",
       "liveUrl": {
@@ -39,11 +43,84 @@
     },
     {
       "repo": "tourist-attraction-webpage",
+      "hidden": true,
       "title": "",
       "description": "",
       "liveUrl": {
         "discriminant": "remove",
         "value": null
+      }
+    },
+    {
+      "repo": "naiplawan",
+      "hidden": true,
+      "title": "",
+      "description": "",
+      "liveUrl": {
+        "discriminant": "keep"
+      }
+    },
+    {
+      "repo": "fx-craft",
+      "hidden": true,
+      "title": "",
+      "description": "",
+      "liveUrl": {
+        "discriminant": "keep"
+      }
+    },
+    {
+      "repo": "ux-code",
+      "hidden": true,
+      "title": "",
+      "description": "",
+      "liveUrl": {
+        "discriminant": "keep"
+      }
+    },
+    {
+      "repo": "learn-wagtail",
+      "hidden": true,
+      "title": "",
+      "description": "",
+      "liveUrl": {
+        "discriminant": "keep"
+      }
+    },
+    {
+      "repo": "learn-django",
+      "hidden": true,
+      "title": "",
+      "description": "",
+      "liveUrl": {
+        "discriminant": "keep"
+      }
+    },
+    {
+      "repo": "todo-react-django",
+      "hidden": true,
+      "title": "",
+      "description": "",
+      "liveUrl": {
+        "discriminant": "keep"
+      }
+    },
+    {
+      "repo": "intro-rag-101",
+      "hidden": true,
+      "title": "",
+      "description": "",
+      "liveUrl": {
+        "discriminant": "keep"
+      }
+    },
+    {
+      "repo": "my-book-list-react-native",
+      "hidden": true,
+      "title": "",
+      "description": "",
+      "liveUrl": {
+        "discriminant": "keep"
       }
     }
   ]

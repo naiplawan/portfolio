@@ -1,28 +1,32 @@
 {
   "headline": [
     {
-      "word": "Websites",
+      "word": "Frontend",
       "accent": false
     },
     {
-      "word": "and",
+      "word": "Developer",
       "accent": false
     },
     {
-      "word": "apps",
+      "word": "who",
       "accent": false
     },
     {
-      "word": "with",
+      "word": "came",
       "accent": false
     },
     {
-      "word": "AI",
+      "word": "from",
+      "accent": false
+    },
+    {
+      "word": "biology",
       "accent": true
     }
   ],
-  "lead": "I’m {{firstName}}, a developer in Bangkok. I build websites, web apps and mobile apps for small businesses, with AI that takes over repetitive work.",
-  "detail": "Open to freelance and full-time work · Landing pages from ฿5,000",
+  "lead": "I’m {{firstName}}. I build web and mobile interfaces with React, Next.js and Flutter, with full-stack experience behind them.",
+  "detail": "Frontend Developer at Unixdev · Bangkok",
   "config": [
     {
       "key": "role",
@@ -42,7 +46,7 @@
     },
     {
       "key": "open_to",
-      "value": "\"freelance + full-time\""
+      "value": "\"freelance projects\""
     }
   ],
   "capabilities": [

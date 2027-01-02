@@ -16,6 +16,9 @@ export default function ContactSection({ index, locale, contact }: LocalizedProp
     { label: 'LinkedIn', value: profileName((contact?.linkedin ?? SOCIAL_LINKS.linkedin)), href: (contact?.linkedin ?? SOCIAL_LINKS.linkedin), external: true },
     { label: 'Facebook', value: profileName((contact?.facebook ?? SOCIAL_LINKS.facebook)), href: (contact?.facebook ?? SOCIAL_LINKS.facebook), external: true },
   ]
+  for (const [label, href] of [['X', SOCIAL_LINKS.x], ['Instagram', SOCIAL_LINKS.instagram], ['Threads', SOCIAL_LINKS.threads]] as const) {
+    if (href) channels.push({ label, value: profileName(href), href, external: true })
+  }
   // Hidden until a LINE add-friend link is set in Site & contact.
   if (SOCIAL_LINKS.line) channels.push({ label: 'LINE', value: locale === 'th' ? 'เพิ่มเพื่อน' : 'Add friend', href: SOCIAL_LINKS.line, external: true })
   const th = locale === 'th'

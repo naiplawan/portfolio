@@ -324,7 +324,7 @@ export default function ContactPage({ locale = 'en', contact }: { locale?: Local
             ))}
           </dl>
           <p className="mt-6 text-sm text-muted-foreground">
-            {th ? 'เปิดรับทั้งงานฟรีแลนซ์และงานประจำ' : 'Open to freelance projects and full-time opportunities.'}
+            {th ? 'เปิดรับงานฟรีแลนซ์' : 'Open to freelance projects.'}
           </p>
         </aside>
       </div>
