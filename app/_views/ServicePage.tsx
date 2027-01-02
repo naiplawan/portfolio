@@ -36,6 +36,7 @@ export default async function ServicePage({ slug, locale }: { slug: string; loca
         <p className="code-comment font-mono text-sm text-accent">{th ? 'บริการพัฒนาเว็บ' : 'Web development'}</p>
         <h1 className="my-5 max-w-3xl text-balance text-[clamp(2.1rem,4.55vw,4rem)] leading-[1.09] tracking-tight">{offer.heading}</h1>
         <p id="answer" className="max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">{offer.summary}</p>
+        {offer.startingPrice && <p className="mt-5 text-sm"><span className="mono-tag mr-2">{th ? 'ราคาเริ่มต้น' : 'Starting price'}</span><span className="font-medium">{offer.startingPrice}</span></p>}
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
           <Link href={contact} className="primary-link">{th ? 'ขอประเมินงาน' : 'Request a quote'} <ArrowUpRight size={16} aria-hidden /></Link>
           <a href="#brief" className="ed-link inline-flex min-h-11 items-center">{th ? 'ข้อมูลที่ควรเตรียม' : 'What to prepare'} ↓</a>

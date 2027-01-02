@@ -289,10 +289,11 @@ export default function ContactPage({ locale = 'en', contact }: { locale?: Local
   // Only the first line belongs in a mail header. Keep the draft out of the URL.
   const subject = Array.from((input ?? '').split(/[\r\n]/, 1)[0]).slice(0, 180).join('');
   const mailto = 'mailto:' + recipient + (subject ? '?subject=' + encodeURIComponent(subject) : '');
-  const translated = { Email: 'อีเมล', Phone: 'โทรศัพท์', Location: 'ที่ตั้ง' };
+  const translated = { Email: 'อีเมล', Phone: 'โทรศัพท์', LINE: 'LINE', Location: 'ที่ตั้ง' };
   const channels = [
     ...(EMAILJS_CONFIG_READY ? [{ label: 'Email' as const, value: recipient, href: mailto }] : []),
     { label: 'Phone', value: contact?.phone ?? PHONE.label, href: contact ? 'tel:' + contact.phone.replaceAll(' ','') : PHONE.href },
+    ...(SOCIAL_LINKS.line ? [{ label: 'LINE' as const, value: th ? 'เพิ่มเพื่อน' : 'Add friend', href: SOCIAL_LINKS.line }] : []),
     { label: 'Location', value: contact?.location ?? PROFESSIONAL_INFO.location, href: undefined },
   ] as const;
 
