@@ -25,7 +25,7 @@
       "accent": true
     }
   ],
-  "lead": "I’m {{firstName}}, a frontend developer in Bangkok. I build web and mobile interfaces with React, Next.js and Flutter, with full-stack experience behind them.",
+  "lead": "I’m {{firstName}}. I build web and mobile interfaces with React, Next.js and Flutter, with full-stack experience behind them.",
   "detail": "Frontend Developer at Unixdev · Bangkok",
   "config": [
     {
