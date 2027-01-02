@@ -37,7 +37,8 @@
         "website-budget",
         "nextjs-or-wordpress",
         "bilingual-nextjs-seo"
-      ]
+      ],
+      "startingPrice": "One-page landing page from ฿5,000 · full business website from ฿25,000"
     },
     {
       "title": "Interactive web products",
@@ -76,7 +77,8 @@
         "cafe-calculator",
         "first-screen",
         "without-javascript"
-      ]
+      ],
+      "startingPrice": "From ฿45,000"
     },
     {
       "title": "Connected business tools",
@@ -114,7 +116,44 @@
       "guides": [
         "github-actions-vercel",
         "website-budget"
-      ]
+      ],
+      "startingPrice": "From ฿60,000"
+    },
+    {
+      "title": "AI features for your business",
+      "suitableFor": "Small businesses that repeat the same reading, typing or answering work every day and want AI to do the first pass.",
+      "deliverable": "A working AI feature inside your website, web app or LINE, with a review step, usage limits and the source code.",
+      "features": [
+        "Reads photos, receipts or documents in Thai and English",
+        "People check and correct the AI’s result before it is used",
+        "API keys stay on the server, with usage limits to control cost"
+      ],
+      "exampleName": "Harndi — AI reads Thai receipts, splits the bill and creates PromptPay QR codes",
+      "exampleHref": "https://harndi.vercel.app/",
+      "slug": "ai-features",
+      "heading": "AI features for business websites, web apps and LINE",
+      "summary": "I add AI to the tools your customers and staff already use, such as reading Thai receipts and documents or answering questions, with a step where people check the result.",
+      "questions": [
+        {
+          "question": "What can AI do for a small business?",
+          "answer": "Start with a task your team repeats every day, such as typing in receipts, answering the same customer questions or sorting documents. AI does the first pass and a person checks it. In Harndi, AI reads the items on a Thai receipt and the host checks every share before the bill is locked."
+        },
+        {
+          "question": "How much does an AI feature cost to run?",
+          "answer": "Most AI services charge per request. The proposal estimates the monthly cost from how many photos or messages you expect, and the feature includes limits so a busy day cannot create a surprise bill."
+        },
+        {
+          "question": "What happens to my customers’ data?",
+          "answer": "API keys stay on the server and are never sent to the browser. The proposal lists which AI service receives the data, what is stored and for how long, so you can update your privacy notice before launch."
+        }
+      ],
+      "brief": [
+        "One task you want AI to help with and how it is done today",
+        "A few real examples, such as photos, documents or customer messages",
+        "Where the result should go: your website, LINE or an admin page"
+      ],
+      "guides": [],
+      "startingPrice": "From ฿15,000"
     }
   ],
   "process": [

@@ -1,20 +1,28 @@
 {
   "headline": [
     {
-      "word": "Biologist",
+      "word": "Websites",
       "accent": false
     },
     {
-      "word": "turned",
+      "word": "and",
       "accent": false
     },
     {
-      "word": "developer",
+      "word": "apps",
+      "accent": false
+    },
+    {
+      "word": "with",
+      "accent": false
+    },
+    {
+      "word": "AI",
       "accent": true
     }
   ],
-  "lead": "I’m {{firstName}}, a frontend developer in Bangkok. I build websites and product interfaces with React and Next.js.",
-  "detail": "Open to freelance and full-time work",
+  "lead": "I’m {{firstName}}, a developer in Bangkok. I build websites, web apps and mobile apps for small businesses, with AI that takes over repetitive work.",
+  "detail": "Open to freelance and full-time work · Landing pages from ฿5,000",
   "config": [
     {
       "key": "role",

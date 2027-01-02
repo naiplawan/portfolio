@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { BreadcrumbStructuredData, JsonLd } from '@/components/seo/structured-data';
+import { SOCIAL_LINKS } from '@/lib/constants';
 import { ROUTES } from '@/lib/constants/routes';
 import { serviceCatalog } from '@/lib/service-schema'
 import { servicePath } from '@/lib/content/services'
@@ -28,6 +29,9 @@ export default async function ServicesPage({ locale }: LocalizedProps) {
             {th ? 'ปรึกษาโปรเจกต์' : 'Discuss your project'} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <Link href={localPath(locale, ROUTES.BOOKING)} className="ed-link">{th ? 'นัดคุย' : 'Book a call'}</Link>
+          {SOCIAL_LINKS.line && (
+            <a href={SOCIAL_LINKS.line} target="_blank" rel="noopener noreferrer" className="ed-link">{th ? 'ทักทาง LINE' : 'Chat on LINE'}</a>
+          )}
         </div>
       </section>
 
@@ -48,6 +52,7 @@ export default async function ServicesPage({ locale }: LocalizedProps) {
               </div>
               <div>
                 <dl className="space-y-5 leading-relaxed">
+                  {service.startingPrice && <div><dt className="mono-tag mb-1">{th ? 'ราคาเริ่มต้น' : 'Starting price'}</dt><dd className="font-medium">{service.startingPrice}</dd></div>}
                   <div><dt className="mono-tag mb-1">{th ? 'เหมาะกับ' : 'For'}</dt><dd className="text-muted-foreground">{service.suitableFor}</dd></div>
                   <div><dt className="mono-tag mb-1">{th ? 'สิ่งที่ได้รับ' : 'You receive'}</dt><dd>{service.deliverable}</dd></div>
                 </dl>
@@ -66,7 +71,7 @@ export default async function ServicesPage({ locale }: LocalizedProps) {
 
       <section className="container-premium pb-[clamp(4rem,10vw,8rem)]">
         <SectionHeading index="02" label={th ? 'วิธีทำงาน' : 'Process'} title={th ? 'ขั้นตอนการทำงาน' : 'How a project runs'}>
-          {th ? 'ใบเสนอราคาจะระบุค่าใช้จ่าย วันส่งมอบ และข้อตกลงในการดูแลระบบหลังส่งงาน' : 'Pricing, delivery dates and any ongoing support are agreed in the proposal.'}
+          {th ? 'ราคาเริ่มต้นเป็นราคาสำหรับงานขอบเขตเล็กที่สุด ใบเสนอราคาจะระบุค่าใช้จ่ายจริง วันส่งมอบ และข้อตกลงในการดูแลระบบหลังส่งงาน' : 'Starting prices cover the smallest scope. The proposal confirms the final price, delivery dates and any ongoing support.'}
         </SectionHeading>
         <ol className="grid border-t border-[hsl(var(--rule))] sm:grid-cols-2 lg:grid-cols-4">
           {process.map((item, index) => (

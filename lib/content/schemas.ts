@@ -18,6 +18,7 @@ export const PROFILE_PATTERN = /^https:\/\/github\.com\/[a-z0-9-]+\/?$/i
 export const REPOSITORY_PATTERN = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/i
 export const REPOSITORY_NAME_PATTERN = /^[a-z0-9._-]+$/
 export const SLUG_PATTERN = /^[a-z0-9-]+$/
+export const LINE_PATTERN = /^https:\/\/(?:line\.me|lin\.ee)\//i
 export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
 const webUrl = z.url({ protocol: /^https?$/ })
 
@@ -31,6 +32,8 @@ export const siteSchema = z.object({
   github: webUrl.regex(PROFILE_PATTERN),
   linkedin: webUrl,
   facebook: webUrl,
+  /** LINE add-friend link. Leave empty to hide the LINE button. */
+  line: z.union([webUrl.regex(LINE_PATTERN), z.literal('')]).optional(),
 })
 
 export const seoSchema = z.object({
@@ -220,6 +223,8 @@ export const servicesSchema = z.object({
       features: z.array(text),
       exampleName: text,
       exampleHref: link(SERVICE_LINK_PATTERN),
+      /** Optional starting price shown on the services pages, e.g. "From ฿25,000". */
+      startingPrice: z.string().trim().optional(),
     })
   ).min(1).refine(offers => new Set(offers.map(item => item.slug)).size === offers.length, {
     message: 'Each service needs a distinct URL',

@@ -91,6 +91,10 @@ const singletons = {
       }),
       linkedin: fields.url({ label: 'LinkedIn URL', validation: { isRequired: true } }),
       facebook: fields.url({ label: 'Facebook URL', validation: { isRequired: true } }),
+      line: fields.text({
+        label: 'LINE add-friend link',
+        description: 'A https://line.me/… or https://lin.ee/… link. Leave empty to hide the LINE button.',
+      }),
     },
   }),
   seo: singleton({
@@ -317,6 +321,10 @@ const singletons = {
           features: textList('Features', 'Feature'),
           exampleName: fields.text({ label: 'Example link text', validation: required }),
           exampleHref: linkTarget('Example link target', SERVICE_LINK_PATTERN),
+          startingPrice: fields.text({
+            label: 'Starting price',
+            description: 'Shown on the services pages, e.g. "From ฿25,000". Leave empty to hide it.',
+          }),
         }),
         { label: 'Offers', itemLabel: (props) => props.fields.title.value }
       ),
